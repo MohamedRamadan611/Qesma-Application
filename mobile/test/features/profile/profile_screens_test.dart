@@ -60,7 +60,7 @@ void main() {
 
         await tester.tap(find.text(l10n.legalTerms));
         await tester.tap(find.text(l10n.legalPrivacy));
-        expect(opened.map((u) => u.toString()), ['https://qesma.app/terms', 'https://qesma.app/privacy']);
+        expect(opened.map((u) => u.toString()), ['https://sites.google.com/view/qassemha-terms/terms-and-conditions', 'https://sites.google.com/view/qassemha-privacy/policy-privacy']);
       });
 
       testWidgets('omitted: role badge, avatar photo, notifications, currency, payment handles, export, devices, delete account, phone', (tester) async {

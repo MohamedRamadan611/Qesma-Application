@@ -10,7 +10,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'قسمة';
+  String get appTitle => 'قسّمها';
 
   @override
   String get bootstrapReady =>
@@ -205,7 +205,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'مش قادرين نتواصل مع جوجل دلوقتي. جرّب تاني بعد شوية.';
 
   @override
-  String get brandWordmark => 'قِسْمَة';
+  String get brandWordmark => 'قسّمها';
 
   @override
   String get brandTagline =>
@@ -1723,7 +1723,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String inviteShareText(String group, String link, String code) {
-    return 'انضم لجروب «$group» على قسمة:\n$link\nأو اكتب الكود: $code';
+    return 'انضم لجروب «$group» على قسّمها:\n$link\nأو اكتب الكود: $code';
   }
 
   @override
@@ -2554,7 +2554,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupShareText =>
-      'نسخة قسمة الاحتياطية. الملف فيه أسماء ومبالغ، فاحتفظ بيه في مكان آمن وماتبعتوش غير لحد بتثق فيه.';
+      'نسخة قسّمها الاحتياطية. الملف فيه أسماء ومبالغ، فاحتفظ بيه في مكان آمن وماتبعتوش غير لحد بتثق فيه.';
 
   @override
   String get backupExportDone => 'النسخة الاحتياطية اتجهزت.';
@@ -2598,7 +2598,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupErrorNewer =>
-      'النسخة دي اتعملت بإصدار أحدث من قسمة. حدّث التطبيق وجرّب تاني. بياناتك زي ما هي.';
+      'النسخة دي اتعملت بإصدار أحدث من قسّمها. حدّث التطبيق وجرّب تاني. بياناتك زي ما هي.';
 
   @override
   String get backupErrorInvalid =>
@@ -2793,10 +2793,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'عند تسجيل مصاريف في هذه المجموعة، سيظهر ملخص الرحلة هنا.';
 
   @override
-  String get recapWatermark => 'قسمة • Qesma';
-
-  @override
-  String get recapPlayLink => 'qesma.app';
+  String get recapWatermark => 'قسّمها • Qassemha';
 
   @override
   String get recapViewButton => 'عرض ملخص الرحلة';
@@ -2823,8 +2820,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recapTextSummaryAllSettled => 'تمت تسوية جميع المصاريف!';
 
   @override
-  String get recapTextSummaryFooter =>
-      'تم الحساب بواسطة تطبيق قسمة • qesma.app';
+  String get recapTextSummaryFooter => 'تم الحساب بواسطة تطبيق قسّمها';
 
   @override
   String get reminderSheetTitle => 'تذكير بالتحويل';
@@ -3126,7 +3122,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get calcPriceDialogHint =>
-      'اكتب السعر اللي دفعته في البنزينة. قسمة مش بتجيب الأسعار من أي مكان.';
+      'اكتب السعر اللي دفعته في البنزينة. قسّمها مش بتجيب الأسعار من أي مكان.';
 
   @override
   String get calcPriceError => 'اكتب سعر لحد 1,000 جنيه';
@@ -3318,7 +3314,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scanConsentKept =>
-      'قسمة مش بتحتفظ بالصورة. بتتمسح بعد القراءة على طول.';
+      'قسّمها مش بتحتفظ بالصورة. بتتمسح بعد القراءة على طول.';
 
   @override
   String get scanConsentAvoid =>

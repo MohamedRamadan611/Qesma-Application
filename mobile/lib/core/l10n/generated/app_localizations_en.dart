@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Qesma';
+  String get appTitle => 'Qassemha';
 
   @override
   String get bootstrapReady =>
@@ -209,7 +209,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'We can\'t reach Google right now. Please try again in a moment.';
 
   @override
-  String get brandWordmark => 'Qesma';
+  String get brandWordmark => 'Qassemha';
 
   @override
   String get brandTagline =>
@@ -1738,7 +1738,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteShareText(String group, String link, String code) {
-    return 'Join the group “$group” on Qesma:\n$link\nOr enter the code: $code';
+    return 'Join the group “$group” on Qassemha:\n$link\nOr enter the code: $code';
   }
 
   @override
@@ -2582,7 +2582,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupShareText =>
-      'Qesma backup. This file contains names and amounts: keep it somewhere safe and share it only with people you trust.';
+      'Qassemha backup. This file contains names and amounts: keep it somewhere safe and share it only with people you trust.';
 
   @override
   String get backupExportDone => 'Your backup is ready.';
@@ -2618,7 +2618,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupErrorUnreadable =>
-      'This isn\'t a Qesma backup, or the file is damaged. Your data is unchanged.';
+      'This isn\'t a Qassemha backup, or the file is damaged. Your data is unchanged.';
 
   @override
   String get backupErrorTooLarge =>
@@ -2626,7 +2626,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupErrorNewer =>
-      'This backup was made by a newer version of Qesma. Update the app and try again. Your data is unchanged.';
+      'This backup was made by a newer version of Qassemha. Update the app and try again. Your data is unchanged.';
 
   @override
   String get backupErrorInvalid =>
@@ -2815,10 +2815,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'When expenses are recorded in this group, the trip recap will appear here.';
 
   @override
-  String get recapWatermark => 'قسمة • Qesma';
-
-  @override
-  String get recapPlayLink => 'qesma.app';
+  String get recapWatermark => 'قسّمها • Qassemha';
 
   @override
   String get recapViewButton => 'View Trip Recap';
@@ -2845,7 +2842,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recapTextSummaryAllSettled => 'All expenses are settled!';
 
   @override
-  String get recapTextSummaryFooter => 'Calculated by Qesma • qesma.app';
+  String get recapTextSummaryFooter => 'Calculated by Qassemha';
 
   @override
   String get reminderSheetTitle => 'Send reminder';
@@ -3149,7 +3146,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calcPriceDialogHint =>
-      'Type the price you paid at the pump. Qesma doesn\'t look prices up.';
+      'Type the price you paid at the pump. Qassemha doesn\'t look prices up.';
 
   @override
   String get calcPriceError => 'Enter a price up to 1,000 EGP';
@@ -3343,7 +3340,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanConsentKept =>
-      'Qesma doesn\'t keep the photo. It is deleted right after reading.';
+      'Qassemha doesn\'t keep the photo. It is deleted right after reading.';
 
   @override
   String get scanConsentAvoid =>

@@ -64,7 +64,7 @@ The local backend is the authority in local mode (ADR-011): invariants 3 and 4 h
 
 Without a server the phone holds the only copy, so backup is a **launch requirement**.
 
-1. **Export:** `qesma-backup-v1.json` with `formatVersion`, `schemaVersion`, `exportedAt`, app version and every table needed to rebuild the ledger (groups, members, expenses with children, revisions, settlements, profile, own handles). Ids are preserved; idempotency keys are not exported. The file contains names and amounts; the share text says so.
+1. **Export:** `qassemha-backup-v1.json` with `formatVersion`, `schemaVersion`, `exportedAt`, app version and every table needed to rebuild the ledger (groups, members, expenses with children, revisions, settlements, profile, own handles). Ids are preserved; idempotency keys are not exported. The file contains names and amounts; the share text says so.
 2. **Import:** replace-all after an explicit confirmation (merge is out of scope). Validation **before** anything is written: format/schema version, referential integrity, limits, and a **recompute check**: balances recomputed by the engine sum to 0 and each expense's shares sum to its total. One transaction; on any failure nothing changes. A newer `formatVersion` is refused with a clear message.
 3. **Android auto-backup** includes the drift database file and excludes caches and secure storage. This **replaces** the FL2 `android:allowBackup="false"` rule (A128); SA5 changes the manifest, the guard and the ADR-006 addendum together.
 4. A dismissible reminder banner after 10 new expenses or 14 days since the last export (SA5, A165); dismiss snoozes it 7 days.

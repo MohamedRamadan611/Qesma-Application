@@ -6,10 +6,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// SA12: the Firebase config is downloaded from the Firebase console (not a secret, never edited by hand). Without it
-// the app still builds; receipt scanning then reports itself unavailable and the user types manually.
-if (file("google-services.json").exists()) {
+// SA12: the Firebase config is downloaded from the Firebase console (not a secret, never edited by hand). Without one
+// for this applicationId the app still builds; receipt scanning then reports itself unavailable and the user types manually.
+val firebaseConfig = file("google-services.json")
+if (firebaseConfig.exists() && firebaseConfig.readText().contains("\"app.qassemha.app\"")) {
     apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.warn("No Firebase config for app.qassemha.app in google-services.json: receipt scanning is disabled.")
 }
 
 // Release signing: read from android/key.properties (git-ignored) or, for CI, from the QESMA_KEYSTORE_* environment
@@ -24,7 +27,7 @@ val storePath = signingValue("storeFile", "QESMA_KEYSTORE_FILE")
 
 
 android {
-    namespace = "app.qesma.app"
+    namespace = "app.qassemha.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -34,7 +37,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.qesma.app"
+        applicationId = "app.qassemha.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 24 // Android 7.0; raise only if a plugin requires it (see mobile/README.md)
@@ -47,7 +50,7 @@ android {
         versionName = flutter.versionName
         // Host of the invite App Link https://<host>/join/<code> (one place; must equal the backend's
         // qesma.invites.link-base). Override with -PqesmaLinkHost=... or in gradle.properties.
-        manifestPlaceholders["qesmaLinkHost"] = (project.findProperty("qesmaLinkHost") as String?) ?: "qesma.app"
+        manifestPlaceholders["qesmaLinkHost"] = (project.findProperty("qesmaLinkHost") as String?) ?: "qassemha.app"
     }
 
     signingConfigs {

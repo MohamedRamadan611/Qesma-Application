@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// App name shown in the task switcher and as the home title.
   ///
   /// In ar, this message translates to:
-  /// **'قسمة'**
+  /// **'قسّمها'**
   String get appTitle;
 
   /// Placeholder text on the bootstrap home screen (FL0 only).
@@ -425,7 +425,7 @@ abstract class AppLocalizations {
   /// The app name as a wordmark (Arabic with diacritics, as in the logo).
   ///
   /// In ar, this message translates to:
-  /// **'قِسْمَة'**
+  /// **'قسّمها'**
   String get brandWordmark;
 
   /// Tagline on the splash screen.
@@ -3023,7 +3023,7 @@ abstract class AppLocalizations {
   /// Text sent through the share sheet.
   ///
   /// In ar, this message translates to:
-  /// **'انضم لجروب «{group}» على قسمة:\n{link}\nأو اكتب الكود: {code}'**
+  /// **'انضم لجروب «{group}» على قسّمها:\n{link}\nأو اكتب الكود: {code}'**
   String inviteShareText(String group, String link, String code);
 
   /// Expiry text computed from the server expiry time.
@@ -4409,7 +4409,7 @@ abstract class AppLocalizations {
   /// Text sent with the backup file in the share sheet.
   ///
   /// In ar, this message translates to:
-  /// **'نسخة قسمة الاحتياطية. الملف فيه أسماء ومبالغ، فاحتفظ بيه في مكان آمن وماتبعتوش غير لحد بتثق فيه.'**
+  /// **'نسخة قسّمها الاحتياطية. الملف فيه أسماء ومبالغ، فاحتفظ بيه في مكان آمن وماتبعتوش غير لحد بتثق فيه.'**
   String get backupShareText;
 
   /// Snackbar after the backup file was handed to the share sheet.
@@ -4481,7 +4481,7 @@ abstract class AppLocalizations {
   /// Restore error: newer format version.
   ///
   /// In ar, this message translates to:
-  /// **'النسخة دي اتعملت بإصدار أحدث من قسمة. حدّث التطبيق وجرّب تاني. بياناتك زي ما هي.'**
+  /// **'النسخة دي اتعملت بإصدار أحدث من قسّمها. حدّث التطبيق وجرّب تاني. بياناتك زي ما هي.'**
   String get backupErrorNewer;
 
   /// Restore error: invalid structure.
@@ -4803,14 +4803,8 @@ abstract class AppLocalizations {
   /// العلامة المائية للتطبيق
   ///
   /// In ar, this message translates to:
-  /// **'قسمة • Qesma'**
+  /// **'قسّمها • Qassemha'**
   String get recapWatermark;
-
-  /// رابط تحميل التطبيق في أسفل الصورة
-  ///
-  /// In ar, this message translates to:
-  /// **'qesma.app'**
-  String get recapPlayLink;
 
   /// زر فتح شاشة ملخص الرحلة
   ///
@@ -4851,7 +4845,7 @@ abstract class AppLocalizations {
   /// تذييل الملخص النصي
   ///
   /// In ar, this message translates to:
-  /// **'تم الحساب بواسطة تطبيق قسمة • qesma.app'**
+  /// **'تم الحساب بواسطة تطبيق قسّمها'**
   String get recapTextSummaryFooter;
 
   /// عنوان نافذة إرسال تذكير بالتحويل
@@ -5370,7 +5364,7 @@ abstract class AppLocalizations {
   /// SA11: price dialog helper (A142: no fetched price).
   ///
   /// In ar, this message translates to:
-  /// **'اكتب السعر اللي دفعته في البنزينة. قسمة مش بتجيب الأسعار من أي مكان.'**
+  /// **'اكتب السعر اللي دفعته في البنزينة. قسّمها مش بتجيب الأسعار من أي مكان.'**
   String get calcPriceDialogHint;
 
   /// SA11: invalid price.
@@ -5706,7 +5700,7 @@ abstract class AppLocalizations {
   /// SA12: consent, the photo is not kept.
   ///
   /// In ar, this message translates to:
-  /// **'قسمة مش بتحتفظ بالصورة. بتتمسح بعد القراءة على طول.'**
+  /// **'قسّمها مش بتحتفظ بالصورة. بتتمسح بعد القراءة على طول.'**
   String get scanConsentKept;
 
   /// SA12: consent, how to avoid it.

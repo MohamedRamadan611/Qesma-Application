@@ -1,4 +1,4 @@
-# mobile/ — Qesma (قسمة) Flutter app
+# mobile/ — Qassemha (قسّمها) Flutter app
 
 Android-only Flutter app. Arabic first (RTL), English secondary. It records who paid what; it never moves money. Rules: `AGENTS.md` here, `../.claude/mobile/SCREEN_MAP.md`, decisions: `../docs/adr/ADR-006-mobile-stack.md`.
 
@@ -101,7 +101,7 @@ flutter run --dart-define=API_BASE_URL=http://localhost:18080
 ### Google Cloud setup — NOT VERIFIED (needs the owner's Google Cloud console)
 Real Google sign-in cannot work until this is done; everything else is verified against the backend's `fake-auth` profile.
 1. **OAuth consent screen:** configure it (external, testing mode is fine for development) and add your Google accounts as test users.
-2. **Android OAuth client:** type "Android", package name `app.qesma.app`, and the **SHA-1 of the signing key**. Debug key: `keytool -list -v -alias androiddebugkey -keystore %USERPROFILE%\.android\debug.keystore -storepass android -keypass android` (PowerShell) and copy the SHA1 line. Add the release keystore's SHA-1 later.
+2. **Android OAuth client:** type "Android", package name `app.qassemha.app`, and the **SHA-1 of the signing key**. Debug key: `keytool -list -v -alias androiddebugkey -keystore %USERPROFILE%\.android\debug.keystore -storepass android -keypass android` (PowerShell) and copy the SHA1 line. Add the release keystore's SHA-1 later.
 3. **Web OAuth client:** type "Web application". Its **client id** is the `serverClientId`: it becomes the `aud` of the ID token.
 4. **Tell both sides the same id:**
    - app: `--dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>.apps.googleusercontent.com`
@@ -117,7 +117,7 @@ MSYS_NO_PATHCONV=1 flutter test test/integration --dart-define=API_BASE_URL=http
 Runs the real login, `GET /me`, refresh rotation, reuse detection and logout. Skipped when `API_BASE_URL` is not given. The backend allows 10 `/auth/**` requests per minute per IP: wait a minute between repeated runs.
 
 ### Open items from FL2
-- Terms and Privacy links point to placeholder pages (`https://qesma.app/terms`, `/privacy`, see `LegalLinks`); real pages and a Play Store privacy policy are needed before release.
+- Terms and Privacy links open Google Sites pages (see `LegalLinks`; text in `docs/legal/`). The privacy URL also goes in the Play listing.
 - The logo is a code-drawn placeholder (`BrandLogo`); the welcome hero photo from the mock-up is omitted (no licensed image).
 
 ## Groups and members (FL3)
@@ -184,10 +184,10 @@ Runs the real login, `GET /me`, refresh rotation, reuse detection and logout. Sk
 - **Invite sheet** (`features/invites/presentation/invite_sheet.dart`): opened from the group header icon and the members tab, only when `Permissions.canManageInvites` (Owner/Admin). Code `XXXX-XXXX`, link, copy, system share sheet (`share_plus` 13.3.1, behind `InviteSharer`), expiry 1/7/30 days (text computed from the server's `expiresAt`), approval toggle, revoke with confirm, other active invites.
 - **Join screen** (`join_screen.dart`) at `/join/:code`, code entry at `/join`. Unclaimed names only, no balances (the preview has none). States: expired, revoked, unknown, already a member, waiting for approval (refresh status), rate limited, offline.
 - **Pending invite**: a signed-out person opening a link has the code kept in memory and in secure storage (`qesma.pending_invite`) until it is used or found dead; sign-in leads back to the join screen (also after the process was killed). The code is never logged (`RequestLogInterceptor.redactSecrets` hides `/invites/<code>`).
-- **App Link**: `AndroidManifest.xml` has an `autoVerify` intent filter for `https://${qesmaLinkHost}/join/`. The host is the Gradle property `qesmaLinkHost` (default `qesma.app`) and must equal the backend's `qesma.invites.link-base`.
-- Try it on a phone: `adb shell am start -a android.intent.action.VIEW -d "https://qesma.app/join/ABCD2345"` (warm: app open; cold: app closed).
+- **App Link**: `AndroidManifest.xml` has an `autoVerify` intent filter for `https://${qesmaLinkHost}/join/`. The host is the Gradle property `qesmaLinkHost` (default `qassemha.app`) and must equal the backend's `qesma.invites.link-base`.
+- Try it on a phone: `adb shell am start -a android.intent.action.VIEW -d "https://qassemha.app/join/ABCD2345"` (warm: app open; cold: app closed).
 
 ### Open items (not done here)
-- **`https://<host>/.well-known/assetlinks.json`** (package `app.qesma.app` + release signing SHA-256) must be served by the backend/infra, otherwise Android asks "open with" instead of opening the app directly. The Play Store landing page for "app not installed" is out of scope.
-- **Production link host** is unconfirmed (`qesma.app` is the design's value).
+- **`https://<host>/.well-known/assetlinks.json`** (package `app.qassemha.app` + release signing SHA-256) must be served by the backend/infra, otherwise Android asks "open with" instead of opening the app directly. The Play Store landing page for "app not installed" is out of scope.
+- **Production link host** is unconfirmed (`qassemha.app` is the design's value).
 - `InvitePreview` has no group id, so "already a member -> open the group" finds the group by name in the refreshed list (opens the list when the name is not unique). Suggest `groupId` in the preview for members (B11 follow-up).

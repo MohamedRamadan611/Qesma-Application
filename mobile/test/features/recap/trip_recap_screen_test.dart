@@ -172,7 +172,7 @@ void main() {
       expect(text, contains('Ahmed'));
       expect(text, contains('Mona'));
       expect(text, contains('125.00'));
-      expect(text, contains('qesma.app'));
+      expect(text, contains(l10n.recapTextSummaryFooter));
       expect(hasNonWesternDigits(text), isFalse, reason: 'Must use Western digits');
     });
 
@@ -190,7 +190,7 @@ void main() {
       );
 
       expect(text, contains(l10n.recapTextSummaryAllSettled));
-      expect(text, contains('qesma.app'));
+      expect(text, contains(l10n.recapTextSummaryFooter));
     });
   });
 

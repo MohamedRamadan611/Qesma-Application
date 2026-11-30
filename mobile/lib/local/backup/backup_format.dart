@@ -1,10 +1,10 @@
 import '../db/local_database.dart';
 
 /// The backup file format (STANDALONE_SPEC 6, A127 and the SA5 decisions). One UTF-8 JSON object named
-/// `qesma-backup-v1.json`; rows use the database column names (snake_case); money, basis points and timestamps are
+/// `qassemha-backup-v1.json`; rows use the database column names (snake_case); money, basis points and timestamps are
 /// JSON integers; ids are preserved. Idempotency keys and `local_meta` (per-device state) are not exported.
 const int backupFormatVersion = 1;
-const String backupFileName = 'qesma-backup-v1.json';
+const String backupFileName = 'qassemha-backup-v1.json';
 
 /// Limits applied before anything is decoded or written (a hostile or corrupted file must not exhaust memory).
 const int maxBackupBytes = 50 * 1024 * 1024;

@@ -11,7 +11,7 @@ import '../../../local/backup/backup_format.dart';
 /// The two system dialogs backup needs: the share sheet and the file picker. A seam so the flows can be tested
 /// without a platform.
 abstract class BackupFileGateway {
-  /// Hands the backup [bytes] to the share sheet as `qesma-backup-v1.json` with [text]. The file lives in the temporary
+  /// Hands the backup [bytes] to the share sheet as `qassemha-backup-v1.json` with [text]. The file lives in the temporary
   /// directory only while the sheet is open and is always deleted. False when the user dismissed the sheet.
   Future<bool> share(Uint8List bytes, String text);
 

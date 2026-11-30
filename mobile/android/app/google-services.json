@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:183241765398:android:9fd3563377ffaa6198bb37",
+        "android_client_info": {
+          "package_name": "app.qassemha.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCy5P9O7XwI0soSV7inju0Y_-9bAJuwUPM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:183241765398:android:dc80ef5bd805138198bb37",
         "android_client_info": {
           "package_name": "app.qesma.app"

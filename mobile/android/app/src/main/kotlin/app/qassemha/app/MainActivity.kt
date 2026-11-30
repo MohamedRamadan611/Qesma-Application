@@ -1,4 +1,4 @@
-package app.qesma.app
+package app.qassemha.app
 
 import io.flutter.embedding.android.FlutterActivity
 

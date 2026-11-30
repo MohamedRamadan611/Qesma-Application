@@ -1,6 +1,6 @@
-# Qesma (قسمة)
+# Qassemha (قسّمها)
 
-Group expense splitting for trips, shared housing and outings. **Arabic first** (RTL), English second, default currency EGP, Android first (Flutter). Qesma only **records** who paid what and who owes whom; it never holds, moves or processes money. All interaction happens inside the app.
+Group expense splitting for trips, shared housing and outings. **Arabic first** (RTL), English second, default currency EGP, Android first (Flutter). Qassemha only **records** who paid what and who owes whom; it never holds, moves or processes money. All interaction happens inside the app.
 
 ## Status
 

@@ -406,7 +406,7 @@ class TripRecapCard extends StatelessWidget {
             ),
             const Spacer(),
 
-            // 5. Footer: App branding and link
+            // 5. Footer: App branding
             Row(
               children: [
                 Text(
@@ -416,16 +416,6 @@ class TripRecapCard extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: colors.textSecondary,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  l10n.recapPlayLink,
-                  style: TextStyle(
-                    fontFamily: kFontFamily,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: colors.primary,
                   ),
                 ),
               ],
