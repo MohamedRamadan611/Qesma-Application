@@ -16,6 +16,7 @@ void main() {
   _instapayLinkMigrationTests(() => verifier);
   _archiveMigrationTests(() => verifier);
   _sharesBudgetMigrationTests(() => verifier);
+  _avatarMigrationTests(() => verifier);
 
   test('the exported v1 snapshot matches the schema in code', () async {
     final connection = await verifier.startAt(1);
@@ -360,6 +361,39 @@ void _archiveMigrationTests(SchemaVerifier Function() verifier) {
       }
       for (final bad in [0, 1, 10, 31, 60]) {
         await expectLater(db.metaDao.setArchiveRetentionDays(bad), throwsA(anything), reason: '$bad');
+      }
+      await db.close();
+    });
+  });
+}
+
+/// v12 -> v13: avatar keys on members and the local profile (SA21, Java V24). Two nullable columns with a format CHECK.
+void _avatarMigrationTests(SchemaVerifier Function() verifier) {
+  group('v12 -> v13 avatars (SA21, Java V24)', () {
+    const p = '00000000-0000-4000-8000-000000000001';
+    const g = '00000000-0000-4000-8000-0000000000a1';
+    const m = '00000000-0000-4000-8000-0000000000b1';
+
+    test('keeps the rows with a NULL key; the CHECK accepts only the key format', () async {
+      final schema = await verifier().schemaAt(12);
+      final raw = schema.rawDatabase;
+      raw.execute('INSERT INTO local_meta (id, created_schema_version, created_at) VALUES (1, 12, 1000)');
+      raw.execute("INSERT INTO local_profile (id, display_name, created_at, updated_at) VALUES ('$p', 'Mona', 1, 1)");
+      raw.execute("INSERT INTO expense_groups (id, owner_user_id, name, type, created_at, updated_at) VALUES ('$g', '$p', 'Flat', 'HOUSING', 1, 1)");
+      raw.execute("INSERT INTO members (id, group_id, display_name, name_key, sort_order, created_at) VALUES ('$m', '$g', 'Ali', 'ali', 1, 1)");
+
+      final db = LocalDatabase(schema.newConnection());
+      await verifier().migrateAndValidate(db, 13);
+
+      expect(raw.select('SELECT display_name, avatar_key FROM local_profile').single.values, ['Mona', null]);
+      expect(raw.select('SELECT display_name, avatar_key FROM members').single.values, ['Ali', null]);
+      for (final table in ['local_profile', 'members']) {
+        for (final good in ['person_01', 'x', 'a' * 32]) {
+          raw.execute("UPDATE $table SET avatar_key = '$good'");
+        }
+        for (final bad in ['', ' ', 'Person_01', 'person-01', 'a' * 33]) {
+          expect(() => raw.execute("UPDATE $table SET avatar_key = '$bad'"), throwsA(anything), reason: '$table "$bad"');
+        }
       }
       await db.close();
     });

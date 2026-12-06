@@ -48,11 +48,12 @@ Future<void> assignAsem(WidgetTester tester, AppLocalizations l10n, List<String>
     // One item is open at a time: a collapsed row is tapped open first; the open one has the member button.
     final row = find.widgetWithText(ItemSummaryRow, name);
     if (row.evaluate().isNotEmpty) {
-      await tester.ensureVisible(row);
+      await Scrollable.ensureVisible(tester.element(row), alignment: 0.5); // clear of the bars at 2x text
+      await tester.pumpAndSettle();
       await tester.tap(row);
       await tester.pumpAndSettle();
     }
-    await tester.ensureVisible(find.byType(AssigneeSummaryChip).first);
+    await Scrollable.ensureVisible(tester.element(find.byType(AssigneeSummaryChip).first), alignment: 0.5);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byType(AssigneeSummaryChip).first);
     await tester.pumpAndSettle();

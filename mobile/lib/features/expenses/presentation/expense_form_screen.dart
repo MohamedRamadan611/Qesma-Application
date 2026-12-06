@@ -411,6 +411,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
           if (isItemized) ...[
             const SizedBox(height: QesmaSpacing.md),
             ItemizedEditor(
+              // Keyed: banners above it come and go, and a shifted unkeyed child would lose the chosen mode and person.
+              key: const ValueKey('itemized-editor'),
               formKey: _key,
               form: form,
               members: members,

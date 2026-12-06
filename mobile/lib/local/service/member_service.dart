@@ -17,9 +17,10 @@ final class MemberService {
 
   LocalDatabase get _db => _ctx.db;
 
-  Future<MemberDto> add(String groupId, String? displayName) => _db.transaction(() async {
+  Future<MemberDto> add(String groupId, String? displayName, {String? avatarKey}) => _db.transaction(() async {
         final access = await _ctx.requireGroup(groupId);
         final name = FieldRules.name(displayName, FieldRules.memberNameMax, 'displayName');
+        FieldRules.avatarKey(avatarKey);
         await _requireUniqueName(groupId, name, exceptMemberId: null);
         final sortOrder = await _db.groupsDao.nextMemberSeq(groupId); // never reused (A20)
         final id = _ctx.newId();
@@ -29,26 +30,31 @@ final class MemberService {
           displayName: name,
           sortOrder: sortOrder,
           createdAt: _ctx.clock(),
+          avatarKey: avatarKey,
         );
-        return memberDto((await _db.membersDao.findById(id))!, access.profile.id);
+        return memberDto((await _db.membersDao.findById(id))!, access.profile);
       });
 
-  /// Renames a member and/or sets or clears its default SHARES weight (A188, A193; Java `MemberService.update`).
+  /// Renames a member and/or sets or clears its default SHARES weight (A188, A193) or avatar (A202); a port of Java
+  /// `MemberService.update`.
   /// Every check runs before the first write, so a rejected field means nothing is applied.
   Future<MemberDto> update(String groupId, String memberId,
           {String? displayName,
           String? role,
           String? status,
           int? defaultShareUnits,
-          bool clearDefaultShareUnits = false}) =>
+          bool clearDefaultShareUnits = false,
+          String? avatarKey,
+          bool clearAvatarKey = false}) =>
       _db.transaction(() async {
         final access = await _ctx.requireGroup(groupId);
         final member = access.member(memberId);
         if (member == null) throw LocalApiException.notFound();
         final touchesDefault = defaultShareUnits != null || clearDefaultShareUnits;
-        if (displayName == null && role == null && status == null && !touchesDefault) {
-          throw LocalApiException.validation(
-              'Send at least one of displayName, role, status, defaultShareUnits or clearDefaultShareUnits');
+        final touchesAvatar = avatarKey != null || clearAvatarKey;
+        if (displayName == null && role == null && status == null && !touchesDefault && !touchesAvatar) {
+          throw LocalApiException.validation('Send at least one of displayName, role, status, defaultShareUnits, '
+              'clearDefaultShareUnits, avatarKey or clearAvatarKey');
         }
         if (role != null || status != null) {
           throw LocalApiException.validation('Roles and member status cannot be changed in this app');
@@ -61,6 +67,10 @@ final class MemberService {
           throw LocalApiException.validation(
               'defaultShareUnits must be between ${Limits.minShareUnits} and ${Limits.maxShareUnits}');
         }
+        FieldRules.avatarPatch(avatarKey, clearAvatarKey);
+        if (touchesAvatar && member.userId != null) {
+          throw LocalApiException.validation('A member with an account uses the avatar of their profile');
+        }
         String? name;
         if (displayName != null) {
           name = FieldRules.name(displayName, FieldRules.memberNameMax, 'displayName');
@@ -68,7 +78,8 @@ final class MemberService {
         }
         if (name != null && name != member.displayName) await _db.membersDao.rename(memberId, name);
         if (touchesDefault) await _db.membersDao.setDefaultShareUnits(memberId, defaultShareUnits);
-        return memberDto((await _db.membersDao.findById(memberId))!, access.profile.id);
+        if (touchesAvatar) await _db.membersDao.setAvatarKey(memberId, avatarKey); // null here means clearAvatarKey
+        return memberDto((await _db.membersDao.findById(memberId))!, access.profile);
       });
 
   /// A member with an account (the owner, "you") is protected; a member used anywhere in the ledger (payer, share,

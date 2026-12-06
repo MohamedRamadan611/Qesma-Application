@@ -40,6 +40,15 @@ Discipline (same as Phase 1 and 2): one prompt per fresh session; Step 0 plan an
 
 Rows 20–23 were added on 2026-11-22 and also run before `/sa13-release`. Verification: `/bsa3` then `/r-review` and `/v-verify bsa3`; `/sa18` and `/sa20` then `/flr-review` and `/flv-verify` (money); `/sa19` then `/flr-review`. Models: Opus for BSA3, SA18 and the SA20 engine/repository; Sonnet for SA19 and the SA20 UI.
 
+| Order | Command | What | Needs | Money risk |
+|---|---|---|---|---|
+| 24 | `/bsa4-avatars-contract` | Java: `avatarKey` on members and users; V24; OpenAPI; regenerate client (STANDALONE_SPEC 21) | SA20, Docker | low |
+| 25 | `/sa21-avatars-local` | drift schema 13, local services, backup | BSA4 | low |
+| 26 | `/sa22-avatars-ui` | 20 illustrations, picker, screens | SA21 | none |
+| 27 | `/sa23-settle-reminders` | Local "not settled" reminders, schema 14, Android setup (ADR-013 accepted) | SA22 | low (reads balances) |
+
+Rows 24–27 were added on 2026-12-05 and run before `/sa13-release`. Verification: `/bsa4` then `/r-review`; `/sa21`–`/sa23` then `/flr-review`.
+
 Rows 16–19 were added on 2026-11-20 and run before `/sa13-release`. Their command files are in `.claude/commands/`. Verification: `/bsa2` then `/r-review` and `/v-verify bsa2`; `/sa15` then `/flr-review` and `/flv-verify sa15` (money); `/sa16` and `/sa17` then `/flr-review`.
 
 SA9, SA11 and SA12 do not depend on each other's code; the order above only keeps one change in flight at a time. SA12 may move earlier if the Firebase setup is ready.

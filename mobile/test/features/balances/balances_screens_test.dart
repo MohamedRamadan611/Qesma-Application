@@ -43,7 +43,7 @@ void main() {
         expect(find.text(money(locale, 8000)), findsOneWidget, reason: 'the 80.00 transfer');
         expect(find.text(money(locale, 2000)), findsOneWidget, reason: 'the 20.00 transfer');
         // Nets 100.00 / -80.00 / -20.00 with the word, the sign and the amount together.
-        expect(find.text('${l10n.balanceOwed} ${money(locale, 10000, signed: true)}'), findsOneWidget);
+        expect(find.text('${l10n.balanceOwed} ${money(locale, 10000, signed: true)}'), findsNWidgets(2), reason: 'your net: summary card and your row');
         expect(find.text('${l10n.balanceOwes} ${money(locale, -8000, signed: true)}'), findsOneWidget);
         expect(find.text('${l10n.balanceOwes} ${money(locale, -2000, signed: true)}'), findsOneWidget);
         expect(find.text('Mohamed ${l10n.membersYouTag}'), findsOneWidget, reason: 'the "(you)" badge');
@@ -55,7 +55,7 @@ void main() {
         server.seedV2();
         await openBalances(tester, server, locale: locale);
         expect(find.text(l10n.balancesNeedOne), findsOneWidget);
-        expect(find.text('${l10n.balanceOwed} ${money(locale, 2000, signed: true)}'), findsOneWidget);
+        expect(find.text('${l10n.balanceOwed} ${money(locale, 2000, signed: true)}'), findsNWidgets(2), reason: 'your net: summary card and your row');
         expect(find.text('${l10n.balanceSettled} ${money(locale, 0, signed: true)}'), findsOneWidget);
         expect(find.text('${l10n.balanceOwes} ${money(locale, -2000, signed: true)}'), findsOneWidget);
         expect(find.text(money(locale, 8000)), findsOneWidget, reason: 'the recorded payment');
@@ -284,8 +284,13 @@ void main() {
 
       testWidgets('no overflow at text scale 2.0 and the confirm button stays reachable', (tester) async {
         await openBalances(tester, server, locale: locale, textScale: 2.0, height: 1400);
-        await reveal(tester, find.text(l10n.payReceived).first);
-        await tester.tap(find.text(l10n.payReceived).first);
+        // The group header scrolls away with the list: drag in steps until the transfer button can be tapped.
+        final record = find.text(l10n.payReceived).hitTestable();
+        for (var i = 0; i < 30 && record.evaluate().isEmpty; i++) {
+          await tester.drag(find.byType(NestedScrollView), const Offset(0, -150));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(record.first);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.text(l10n.paymentConfirm(money(locale, 8000))), findsOneWidget);

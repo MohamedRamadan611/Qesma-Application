@@ -115,6 +115,7 @@ class _ItemizedEditorState extends ConsumerState<ItemizedEditor> {
           match: match,
           matchKey: matchKey,
           nameOf: widget.nameOf,
+          avatarOf: (id) => widget.members.where((m) => m.id == id).firstOrNull?.avatarKey,
           yourMemberId: widget.members.where((m) => m.isYou).firstOrNull?.id,
         ),
       ],

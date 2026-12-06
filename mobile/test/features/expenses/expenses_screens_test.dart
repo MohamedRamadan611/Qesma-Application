@@ -98,7 +98,7 @@ void main() {
 
     testWidgets('empty group: friendly empty state, no filters shown as active, the add button is there', (tester) async {
       await pumpExpensesApp(tester, server);
-      expect(find.text('لسه مفيش مصاريف'), findsOneWidget);
+      expect(find.text('لسه مفيش مصاريف'), findsNWidgets(2), reason: 'summary card status and the empty state');
       expect(find.text('ضيف أول مصروف وقسّمه على الشلة.'), findsOneWidget);
       expect(find.text('إضافة مصروف'), findsOneWidget);
       expect(find.text('امسح الفلاتر'), findsNothing);

@@ -73,7 +73,7 @@ class ProfileHubScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    MemberAvatar(memberId: user?.id ?? 'me', name: name, size: 56),
+                    MemberAvatar(memberId: user?.id ?? 'me', name: name, avatarKey: user?.avatarKey, size: 56),
                     const SizedBox(width: QesmaSpacing.md),
                     Expanded(
                       child: Column(

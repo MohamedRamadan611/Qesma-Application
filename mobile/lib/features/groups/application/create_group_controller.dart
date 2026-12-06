@@ -58,9 +58,10 @@ class CreateGroupController extends Notifier<CreateGroupState> {
   ///
   /// [members] are name-only members added one by one after the group exists. A failure
   /// there never undoes the group: the names that failed are in [CreateGroupState.failedMemberNames].
-  Future<String?> submit({required String name, required String type, String currencyCode = 'EGP', List<String> members = const [], bool poolOn = false, String? treasurerName, int? budgetMinor, Date? tripStart, Date? tripEnd}) async {
+  Future<String?> submit({required String name, required String type, String currencyCode = 'EGP', List<String> members = const [], Map<String, String> memberAvatars = const {}, bool poolOn = false, String? treasurerName, int? budgetMinor, Date? tripStart, Date? tripEnd}) async {
     if (state.submitting) return null;
     state = const CreateGroupState(submitting: true);
+    _avatars = memberAvatars;
     try {
       // Snapshot before the first attempt (also proves we are online).
       _before ??= {for (final g in await _repo.listAll()) g.id};
@@ -97,6 +98,9 @@ class CreateGroupController extends Notifier<CreateGroupState> {
 
   bool _attempted = false;
 
+  /// Avatar chosen per member name on the form.
+  Map<String, String> _avatars = const {};
+
   Future<String?> _findCreated(String name, String type) async {
     final now = await _repo.listAll();
     for (final g in now) {
@@ -118,7 +122,7 @@ class CreateGroupController extends Notifier<CreateGroupState> {
     final failed = <String>[];
     for (final member in members) {
       try {
-        await _repo.addMember(id, member);
+        await _repo.addMember(id, member, avatarKey: _avatars[member]);
       } on ApiFailure {
         failed.add(member);
       }

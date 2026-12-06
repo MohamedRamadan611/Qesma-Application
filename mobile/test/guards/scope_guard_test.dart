@@ -25,6 +25,7 @@ const enabledFeatures = <String>{
   'receiptScan', // SA12: receipt photo -> unsaved itemized bill (consent, scan entry points, profile switch)
   'shares', // SA19: shares split (units per person, billing period, days present, member default share)
   'budget', // SA20: trip budget (edit-group section, budget card and screen)
+  'avatars', // SA22: bundled avatar picker (no photos, no uploads)
 };
 
 /// Words, Arabic words, phrases, icons and routes of one Phase 2 feature.
@@ -102,6 +103,11 @@ const phase2Features = <String, Phase2Feature>{
     arabic: ['حصص', 'حصة'],
     phrases: ['days present', 'أيام الإقامة'],
   ),
+  // SA22: bundled illustrations (STANDALONE_SPEC 21). Photo upload stays in the permanent list.
+  'avatars': Phase2Feature(
+    words: ['avatar', 'avatars'],
+    phrases: ['صورة رمزية', 'الصورة الرمزية'],
+  ),
 };
 
 /// Omitted for good (not Phase 2): never enabled.
@@ -113,7 +119,7 @@ const _permanentWords = <String, String>{
   'subscribe': 'not a concept of the app',
   'ads': 'not a concept of the app',
 };
-const _permanentPhrases = <String>['coming soon', 'sign out everywhere', 'cover photo', 'pay now', 'ready to settle'];
+const _permanentPhrases = <String>['coming soon', 'sign out everywhere', 'cover photo', 'upload photo', 'upload a photo', 'رفع صورة', 'pay now', 'ready to settle'];
 const _permanentArabic = <String>['ضيف', 'قريبا', 'قريباً'];
 const _permanentIcons = <String>[
   'Icons.qr_code', 'Icons.contacts',
@@ -127,6 +133,8 @@ const _allowedKeys = <String, String>{
   'payInstapayLabel': 'label of the receiver\x27s InstaPay address on the transfer card',
   'payWalletLabel': 'label of the receiver\x27s mobile wallet number on the transfer card',
   'expensesEmptyBody': 'Arabic "ضيف" here is the imperative "add", not "guest"',
+  'expenseItzPersonByPersonHint': 'imperative "add", as above',
+  'expenseItzCopyItemSpoken': 'imperative "add", as above',
 };
 
 Iterable<Phase2Feature> _notBuilt(Set<String> enabled) =>

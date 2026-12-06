@@ -67,7 +67,7 @@ class ArchiveScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(QesmaSpacing.margin, QesmaSpacing.margin, QesmaSpacing.margin, 0),
+            padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, QesmaSpacing.margin, QesmaSpacing.margin, 0),
             child: AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,7 +101,7 @@ class ArchiveScreen extends ConsumerWidget {
             data: (groups) => groups.isEmpty
                 ? EmptyState(icon: Icons.inventory_2_outlined, title: l10n.archiveEmptyTitle, message: l10n.archiveEmptyBody)
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(QesmaSpacing.margin, 0, QesmaSpacing.margin, QesmaSpacing.margin),
+                    padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, 0, QesmaSpacing.margin, QesmaSpacing.margin),
                     children: [
                       for (final g in groups) ...[
                         AppCard(

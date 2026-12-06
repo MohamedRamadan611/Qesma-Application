@@ -410,7 +410,7 @@ public class OpenApiConfig {
             Map.entry("ExpenseView", java.util.Set.of("items", "charges", "periodFrom", "periodTo")),
             Map.entry("ShareView", java.util.Set.of("itemsMinor", "discountMinor", "serviceMinor", "taxMinor", "adjustmentMinor",
                     "deliveryMinor", "shareUnits", "presentFrom", "presentTo")),
-            Map.entry("MemberDto", java.util.Set.of("defaultShareUnits")),
+            Map.entry("MemberDto", java.util.Set.of("defaultShareUnits", "avatarKey")),
             Map.entry("Charges", java.util.Set.of("discount", "service", "tax")),
             // BSA2: bps is null when the charge was given as an amount.
             Map.entry("DiscountCharge", java.util.Set.of("bps")),
@@ -422,7 +422,7 @@ public class OpenApiConfig {
             Map.entry("GroupDto", java.util.Set.of("lastExpenseAt", "treasurerMemberId", "poolBalanceMinor", "budgetMinor",
                     "tripStartDate", "tripEndDate")),
             Map.entry("GroupSummaryDto", java.util.Set.of("lastExpenseAt")),
-            Map.entry("UserDto", java.util.Set.of("email", "username")),
+            Map.entry("UserDto", java.util.Set.of("email", "username", "avatarKey")),
             Map.entry("TransferView", java.util.Set.of("receiverHandles", "canRemindAt")),
             Map.entry("PaymentHandlesView", java.util.Set.of("instapay", "wallet")),
             // B15: the feed shapes. Which payload fields are set depends on the event type, so none is required.

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:qesma/features/groups/data/group_type.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,7 +97,7 @@ void main() {
         ..seed(net: 6500)
         ..seed(net: -3200);
       await pumpGroupsApp(tester, server);
-      expect(find.text('صافي رصيدك في كل الجروبات'), findsOneWidget);
+      expect(find.text('موقفك'), findsOneWidget);
     });
 
     testWidgets('empty list: friendly empty state whose button opens create', (tester) async {
@@ -172,7 +173,7 @@ void main() {
     testWidgets('name counter counts to 60, EGP is fixed, the button needs a name, there is no contacts or photo option', (tester) async {
       await openCreate(tester);
       expect(find.text('0/60'), findsOneWidget);
-      expect(find.text('جنيه مصري (ج.م)'), findsOneWidget);
+      expect(find.text('جنيه مصري (EGP)'), findsOneWidget);
       expect(find.textContaining('جهات الاتصال'), findsNothing);
       final button = find.widgetWithText(FilledButton, 'إنشاء الجروب');
       expect(tester.widget<FilledButton>(button).onPressed, isNull);
@@ -186,7 +187,10 @@ void main() {
     testWidgets('submitting creates the group and opens it with the chosen type', (tester) async {
       await openCreate(tester);
       await tester.enterText(find.byType(TextField).first, 'رحلة سيوة');
-      await tapText(tester, 'سكن');
+      await tester.tap(find.byType(DropdownButtonFormField<GroupType>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('سكن').last);
+      await tester.pumpAndSettle();
       await tapText(tester, 'إنشاء الجروب');
       expect(server.groups.values.single.name, 'رحلة سيوة');
       expect(server.groups.values.single.type, 'HOUSING');
@@ -377,8 +381,8 @@ void main() {
     test('neither ARB file has such copy', () {
       for (final (file, words) in [('ar', forbiddenAr), ('en', forbiddenEn)]) {
         final arb = jsonDecode(File('lib/core/l10n/app_$file.arb').readAsStringSync()) as Map<String, dynamic>;
-        // SA7 "My share" (per-month consumption) and SA8 "recap" (shares an image) are standalone features, not the omitted design items; so is SA12's receipt scan (photo, camera). SA12 receipt scan (photo, camera) is a standalone feature too.
-        for (final entry in arb.entries.where((e) => !e.key.startsWith('@') && !e.key.startsWith('myShare') && !e.key.startsWith('recap') && !e.key.startsWith('scan'))) {
+        // SA7 "My share" (per-month consumption) and SA8 "recap" (shares an image) are standalone features, not the omitted design items; so is SA12's receipt scan (photo, camera). SA12 receipt scan (photo, camera) is a standalone feature too. SA22 avatars are bundled drawings ("صورة رمزية"), not photos.
+        for (final entry in arb.entries.where((e) => !e.key.startsWith('@') && !e.key.startsWith('myShare') && !e.key.startsWith('recap') && !e.key.startsWith('scan') && !e.key.startsWith('avatar'))) {
           for (final word in words) {
             expect((entry.value as String).toLowerCase(), isNot(contains(word)), reason: '${entry.key} in $file');
           }

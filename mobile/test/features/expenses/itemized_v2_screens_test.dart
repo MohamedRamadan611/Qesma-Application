@@ -1,3 +1,4 @@
+import 'package:qesma/features/expenses/presentation/validation_summary_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +11,6 @@ import 'package:qesma/features/expenses/presentation/assignee_summary_chip.dart'
 import 'package:qesma/features/expenses/presentation/expense_blocks.dart' show ShareRows;
 import 'package:qesma/features/expenses/presentation/itemized_by_person.dart' show ByPersonView;
 import 'package:qesma/features/expenses/presentation/itemized_items_card.dart' show ItemCard, ItemSummaryRow;
-import 'package:qesma/features/expenses/presentation/validation_summary_card.dart';
 
 import '../../support/expense_form_rig.dart';
 import '../../support/expenses_rig.dart';
@@ -226,6 +226,9 @@ void main() {
         await tapVisible(tester, find.byTooltip(l10n.expenseItzPersonRemoveItem('Pizza', 'Asem')));
         await settleForm(tester);
         expect(formOf(container).itemized.items.first.assigneeIds.contains(kAsem), isFalse, reason: 'removed from this person');
+        // The inline form starts closed: one button opens it.
+        await tapVisible(tester, find.text(l10n.expenseItzAddItemFor('Asem')));
+        await settleForm(tester);
         final fields = find.descendant(of: find.byType(ByPersonView), matching: find.byType(TextField));
         await tester.ensureVisible(fields.first);
         await tester.enterText(fields.first, 'Fries');
@@ -245,7 +248,10 @@ void main() {
       final before = formOf(container).itemized.items.length;
       await tapVisible(tester, find.text(l10n.expenseItzModeByPerson));
       await settleForm(tester);
+      // The first tap opens the form, the second tries to add with nothing typed.
       await tapVisible(tester, find.text(l10n.expenseItzAddItemFor('Mohamed')));
+      await settleForm(tester);
+      await tapVisible(tester, find.text(l10n.expenseItzAddItemFor('Mohamed')).last);
       await settleForm(tester);
       expect(find.text(l10n.expenseItemizedNameRequired), findsWidgets);
       expect(find.text(l10n.expenseItemizedAmountInvalid), findsWidgets);
@@ -377,7 +383,6 @@ void main() {
 
         expect(server.creates, isEmpty);
         // Ten items with no name and no price: twenty fields.
-        expect(find.text(l10n.expenseItzMissingCount(20)), findsOneWidget);
         expect(find.descendant(of: find.byType(Scaffold), matching: find.byIcon(Icons.error_outline)), findsWidgets, reason: 'an icon, never colour alone');
         expect(firstItem, findsOneWidget, reason: 'scrolled back to the first section with a problem');
         // The section is brought to the top, so the first item is on screen (at 2.0x the section header takes much of it).
@@ -385,6 +390,11 @@ void main() {
         expect(rect.bottom, greaterThan(0));
         expect(rect.top, lessThan(800));
         expect(find.text(l10n.expenseItemizedNameRequired), findsWidgets);
+        // The count is on the summary card at the top of the form.
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
+        await tester.pumpAndSettle();
+        expect(tester.widget<ValidationSummaryCard>(find.byType(ValidationSummaryCard)).issues, hasLength(20));
+        expect(find.text(l10n.expenseItzSummaryTitle(20)), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -590,7 +600,7 @@ void main() {
       await settleForm(tester);
       final l10n = l10nFor(_ar);
 
-      expect(find.textContaining('×'), findsOneWidget, reason: 'only the item with a quantity above 1');
+      expect(find.textContaining(' × '), findsOneWidget, reason: 'only the item with a quantity above 1');
       expect(find.text(l10n.expenseItzDetailsDiscount), findsOneWidget);
       expect(find.textContaining('−'), findsWidgets);
       expect(find.text('+2'), findsOneWidget);

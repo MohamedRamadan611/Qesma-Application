@@ -13,7 +13,7 @@ import '../../expenses/presentation/status_banner.dart';
 import '../application/update_profile_controller.dart';
 import '../../../core/theme/palette.dart';
 
-/// Edit profile (P10-02): the display name only (required, at most 60 characters, trimmed). The email
+/// Edit profile (P10-02): the avatar and the display name (required, at most 60 characters, trimmed). The email
 /// is shown read only. Leaving with a changed name asks first.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -75,6 +75,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         body: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, QesmaSpacing.sm, QesmaSpacing.margin, QesmaSpacing.xl),
           children: [
+            AvatarField(
+              memberId: auth is AuthSignedIn ? auth.user.id : 'me',
+              name: form.name,
+              avatarKey: form.avatarKey,
+              onChanged: state.saving ? null : ref.read(updateProfileControllerProvider.notifier).setAvatar,
+            ),
+            const SizedBox(height: QesmaSpacing.md),
             AppTextField(
               controller: _name,
               label: l10n.profileNameLabel,

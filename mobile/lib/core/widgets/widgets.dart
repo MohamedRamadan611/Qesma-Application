@@ -9,6 +9,8 @@ export 'app_overlays.dart';
 export 'app_scaffold.dart';
 export 'app_states.dart';
 export 'app_text_field.dart';
+export 'avatar_picker.dart';
+export 'avatars.dart';
 export 'balance_status_chip.dart';
 export 'bidi.dart';
 export 'bps_bar.dart';

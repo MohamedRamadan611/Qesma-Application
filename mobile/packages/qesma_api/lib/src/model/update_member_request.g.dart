@@ -8,6 +8,10 @@ part of 'update_member_request.dart';
 
 class _$UpdateMemberRequest extends UpdateMemberRequest {
   @override
+  final String? avatarKey;
+  @override
+  final bool? clearAvatarKey;
+  @override
   final bool? clearDefaultShareUnits;
   @override
   final int? defaultShareUnits;
@@ -23,7 +27,9 @@ class _$UpdateMemberRequest extends UpdateMemberRequest {
       (UpdateMemberRequestBuilder()..update(updates))._build();
 
   _$UpdateMemberRequest._(
-      {this.clearDefaultShareUnits,
+      {this.avatarKey,
+      this.clearAvatarKey,
+      this.clearDefaultShareUnits,
       this.defaultShareUnits,
       this.displayName,
       this.role,
@@ -42,6 +48,8 @@ class _$UpdateMemberRequest extends UpdateMemberRequest {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is UpdateMemberRequest &&
+        avatarKey == other.avatarKey &&
+        clearAvatarKey == other.clearAvatarKey &&
         clearDefaultShareUnits == other.clearDefaultShareUnits &&
         defaultShareUnits == other.defaultShareUnits &&
         displayName == other.displayName &&
@@ -52,6 +60,8 @@ class _$UpdateMemberRequest extends UpdateMemberRequest {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, avatarKey.hashCode);
+    _$hash = $jc(_$hash, clearAvatarKey.hashCode);
     _$hash = $jc(_$hash, clearDefaultShareUnits.hashCode);
     _$hash = $jc(_$hash, defaultShareUnits.hashCode);
     _$hash = $jc(_$hash, displayName.hashCode);
@@ -64,6 +74,8 @@ class _$UpdateMemberRequest extends UpdateMemberRequest {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'UpdateMemberRequest')
+          ..add('avatarKey', avatarKey)
+          ..add('clearAvatarKey', clearAvatarKey)
           ..add('clearDefaultShareUnits', clearDefaultShareUnits)
           ..add('defaultShareUnits', defaultShareUnits)
           ..add('displayName', displayName)
@@ -76,6 +88,15 @@ class _$UpdateMemberRequest extends UpdateMemberRequest {
 class UpdateMemberRequestBuilder
     implements Builder<UpdateMemberRequest, UpdateMemberRequestBuilder> {
   _$UpdateMemberRequest? _$v;
+
+  String? _avatarKey;
+  String? get avatarKey => _$this._avatarKey;
+  set avatarKey(String? avatarKey) => _$this._avatarKey = avatarKey;
+
+  bool? _clearAvatarKey;
+  bool? get clearAvatarKey => _$this._clearAvatarKey;
+  set clearAvatarKey(bool? clearAvatarKey) =>
+      _$this._clearAvatarKey = clearAvatarKey;
 
   bool? _clearDefaultShareUnits;
   bool? get clearDefaultShareUnits => _$this._clearDefaultShareUnits;
@@ -106,6 +127,8 @@ class UpdateMemberRequestBuilder
   UpdateMemberRequestBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _avatarKey = $v.avatarKey;
+      _clearAvatarKey = $v.clearAvatarKey;
       _clearDefaultShareUnits = $v.clearDefaultShareUnits;
       _defaultShareUnits = $v.defaultShareUnits;
       _displayName = $v.displayName;
@@ -132,6 +155,8 @@ class UpdateMemberRequestBuilder
   _$UpdateMemberRequest _build() {
     final _$result = _$v ??
         _$UpdateMemberRequest._(
+          avatarKey: avatarKey,
+          clearAvatarKey: clearAvatarKey,
           clearDefaultShareUnits: clearDefaultShareUnits,
           defaultShareUnits: defaultShareUnits,
           displayName: displayName,

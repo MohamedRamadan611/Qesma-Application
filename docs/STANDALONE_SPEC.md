@@ -15,6 +15,7 @@ The first public release is a **standalone Android app for one organizer**: no d
 | **Launch (1.0.0)** | Phase 1 core (groups, ghost members, equal / exact / itemized, multi-payer, revisions, balances, simplified transfers, payments); categories; My share; trip recap image; reminder tones (WhatsApp); pool & treasurer (أمين الصندوق); Khorouga fuel / ride calculator; receipt OCR; backup | SA1–SA13, BSA1 |
 | **Update 1** | Voice entry | SA14 |
 | **Fair-share & budget** (run before SA13) | SHARES split with proration by days present (section 19); trip budget (section 20) | BSA3, SA18–SA20 |
+| **Avatars & reminders** (run before SA13) | Member avatars (section 21); local "not settled" reminders (section 22) | BSA4, SA21–SA23 |
 | **Server phase** (not written yet) | To-buy checklist (members claim items); multi-user features (invites, join, roles management, settlement confirm/dispute, remind, notifications, activity, push B18/FL17, FL15, FL16, B19/FL18); "upload my local data" import endpoint and the `RemoteRepository` switch; server endpoints for My share and recap | later |
 
 Out of the standalone release (not built): accounts and sign-in, any server call except the OCR request (section 13) and, in update 1, the speech service (section 14), analytics, crash reporting, ads, iOS, web, multi-currency conversion, percent splits, refunds, user-defined categories, offline queue (the app is offline by design), exports other than the backup (section 6).
@@ -170,6 +171,8 @@ A 20-item restaurant bill is unusable by hand. The AI only **proposes**; the use
 | `voice` | SA14 | `voice`, `microphone`; Icons.mic |
 | `shares` | SA19 | `shares`, `حصص`, `حصة`, `days present`, `أيام الإقامة`; the "Shares" split label (section 19) |
 | `budget` | SA20 | `budget`, `ميزانية`, `per day`, `في اليوم`, `cost per head`; Icons.savings; route `'/budget` (section 20) |
+| `avatars` | SA22 | avatar words (`avatar` picker copy, `صورة رمزية`); photo upload stays banned |
+| `settleReminders` | SA23 | local reminder copy and settings (`تذكير التصفية`); the Phase 2 `notifications` center stays hidden in local mode |
 
 SA4 adds a **per-mode allow-list**: in local mode the server-only features (`invites`, `settlements` pending/dispute copy, server `reminders`, `notifications`, `accountDeletion`, sign-in copy) must be unreachable. The `_permanent*` lists keep `guest`, `contacts`, `coupon`, `premium`, `subscribe`, `ads`, `coming soon`, `قريبا`, `pay now`, `ready to settle`, `cover photo`; `receipt`, `scan`, `export`, `إيصال`, `monthly spend` and the camera/photo/receipt/scanner/download/upload icons move out of the permanent lists into the keys above.
 
@@ -214,6 +217,8 @@ SA4 adds a **per-mode allow-list**: in local mode the server-only features (`inv
 | Itemized v2 (discount, quantity, charges as amounts, editor UX, OCR v2) | 18 | A171–A176 | BSA2, SA15, SA16, SA17 |
 | Fair-share (SHARES split, proration by days present) | 19 | A185–A189, A192 | BSA3, SA18, SA19 |
 | Trip budget | 20 | A190, A191, A199 | BSA3, SA18 (schema), SA20 |
+| Member avatars | 21 | A201, A202 | BSA4, SA21, SA22 |
+| "Not settled" reminders | 22 | A203–A206 | SA23 |
 | Release, privacy | all | — | SA13 |
 
 ## 18. Itemized bill v2: discount, quantity, charges as amounts (BSA2, SA15–SA17)
@@ -356,3 +361,29 @@ Computed by a pure engine function `TripBudget` from the live expenses, the sett
 | `budget-overspent` | Budget 1,000.00; spent 1,250.50 | remaining −250.50, progress 12,505 bps, no per day left |
 | `budget-no-dates` | No trip dates; expenses on 11-01 and 11-03 | daily average over 3 days; no per day left |
 | `budget-cost-per-head-rounding` | Budget 100.00; 3 ACTIVE members (one LEFT member ignored) | cost per head 33.34 |
+
+## 21. Member avatars (BSA4, SA21, SA22)
+
+Decision Log A201, A202.
+
+1. 20 bundled illustrations of adults, keys `person_01`..`person_20`. AI-generated originals in `mobile/assets_src/avatars/sheets/` (A201), 256 px PNGs in the app. No photos, uploads or new libraries.
+2. Optional everywhere. No key, or a key the app does not know, shows the initial on the tinted circle (today's look).
+3. **Contract:** `avatarKey` (`^[a-z0-9_]{1,32}$`, nullable) on member and user views, create member, update member and update me; `clearAvatarKey: true` removes it; sending both is `422 VALIDATION_ERROR`.
+4. **"You":** the linked member's `avatarKey` is the profile's. The member PATCH rejects it for a linked member (`422`); the UI opens the profile instead.
+5. **Storage:** `avatar_key` on `members` and the user table (Java V24; drift schema 13: `members`, `local_profile`), with the format CHECK.
+6. **Backup:** optional fields; files without them import unchanged.
+7. **UI:** picker (grid, "no avatar" first, each option with an Arabic and English semantic label, selected state not by colour alone) on create group, add/edit member, local name screen and edit profile.
+
+## 22. "Not settled" reminders (SA23, local mode only)
+
+Decision Log A203–A206; dependencies and permissions ADR-013.
+
+1. **Qualifies:** not archived, not muted, and not settled (the rule of the group delete and archive: any non-zero net, or a non-empty pool).
+2. **Anchor:** the later of `tripEndDate` and the device date of the group's last ledger change (expense or payment created, edited or deleted).
+3. **Dates:** anchor + 2, 4, 6, 8, 10 days, about 20:00 device time, inexact. Past dates are skipped.
+4. **Combining:** sort the union of all groups' dates; keep a date only if it is at least 2 days after the previously kept date (past dates take part in this walk). A kept date covers the groups whose anchor+2..anchor+10 window contains it.
+5. **Copy:** one group: "رحلة دهب لسه ما اتقفلتش 🌴" (the group's own name; wording per group type via ux-copy); several: "عندك 3 مجموعات لسه ما اتقفلتش". Never amounts or people's names.
+6. **Resync:** cancel everything and schedule again on app start, on resume and after any database write (debounced). Data only changes in the app, so there is no background worker.
+7. **Tap:** one group opens its balances tab; several open the groups list; also when the app was closed.
+8. **Controls:** A205. Schema (drift 14): `expense_groups.reminders_muted`, `local_meta.reminders_enabled`, `local_meta.reminder_permission_asked`; the mute is in the backup (optional on import), device settings follow `archive_retention_days`.
+9. **Test cases (planner, tests first):** dates 2/4/6/8/10 and nothing after; trip end in the future; a new change restarts; two groups one day apart keep the 2-day gap; settled, archived and muted excluded; non-empty pool counts as open; global switch off schedules nothing.

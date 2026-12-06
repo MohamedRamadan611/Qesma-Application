@@ -112,21 +112,27 @@ class GroupsRepository {
         _etags.forget(gid);
       });
 
-  Future<MemberDto> addMember(String gid, String name) => _run(() async {
+  Future<MemberDto> addMember(String gid, String name, {String? avatarKey}) => _run(() async {
         final response = await _api.getMemberControllerApi().addMember(
               gid: gid,
-              createMemberRequest: CreateMemberRequest((b) => b.displayName = name),
+              createMemberRequest: CreateMemberRequest((b) => b
+                ..displayName = name
+                ..avatarKey = avatarKey),
             );
         final member = response.data;
         if (member == null) throw const ApiUnexpected();
         return member;
       });
 
-  Future<MemberDto> renameMember(String gid, String mid, String name) => _run(() async {
+  /// `PATCH` with only what changed: [name] null keeps it; [avatar] null keeps it, `(key: null)` removes it.
+  Future<MemberDto> renameMember(String gid, String mid, String? name, {({String? key})? avatar}) => _run(() async {
         final response = await _api.getMemberControllerApi().renameMember(
               gid: gid,
               mid: mid,
-              updateMemberRequest: UpdateMemberRequest((b) => b.displayName = name),
+              updateMemberRequest: UpdateMemberRequest((b) => b
+                ..displayName = name
+                ..avatarKey = avatar?.key
+                ..clearAvatarKey = avatar != null && avatar.key == null ? true : null),
             );
         final member = response.data;
         if (member == null) throw const ApiUnexpected();

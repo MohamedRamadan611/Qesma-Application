@@ -40,7 +40,7 @@ void main() {
     await tester.tap(find.text(l10n.onboardingContinue));
     await tester.pumpAndSettle();
     expect(find.text(l10n.profileNameRequired), findsOneWidget, reason: 'blank name is refused in place');
-    await tester.enterText(find.byType(TextField), '  Mona  ');
+    await tester.enterText(find.byType(TextField).first, '  Mona  ');
     await tester.tap(find.text(l10n.onboardingContinue));
     await tester.pumpAndSettle();
 
@@ -52,11 +52,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Siwa trip');
     await tester.pump();
+    await tester.ensureVisible(find.text(l10n.groupCreateButton));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.groupCreateButton));
     await tester.pumpAndSettle();
 
     // Group home -> Members: add one member; the owner sees no role/invite/leave/transfer controls.
     expect(find.text('Siwa trip'), findsWidgets);
+    await tester.ensureVisible(find.text(l10n.groupTabMembers, skipOffstage: false));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.groupTabMembers));
     await tester.pumpAndSettle();
     expect(find.text('Mona'), findsOneWidget, reason: 'member #1 is the profile name');
@@ -118,7 +122,7 @@ void main() {
     final first = await _boot(tester, db);
     await tester.tap(find.text(_l10n(tester).welcomeStart));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Mona');
+    await tester.enterText(find.byType(TextField).first, 'Mona');
     await tester.tap(find.text(_l10n(tester).onboardingContinue));
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox());

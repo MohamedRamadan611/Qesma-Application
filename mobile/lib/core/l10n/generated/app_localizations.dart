@@ -5229,25 +5229,25 @@ abstract class AppLocalizations {
   /// **'قسّم البنزين والكارتة، أو مشوار مشترك فيه محطات'**
   String get calcMenuCalculatorHint;
 
-  /// No description provided for @calcMenuFlatShare.
+  /// Calculator menu: entry for a shared-housing bill.
   ///
   /// In ar, this message translates to:
   /// **'فاتورة السكن المشترك'**
   String get calcMenuFlatShare;
 
-  /// No description provided for @calcMenuFlatShareHint.
+  /// Calculator menu: what the shared-housing bill entry is for.
   ///
   /// In ar, this message translates to:
   /// **'إيجار أو كهرباء أو إنترنت، بالحصص أو بأيام الإقامة'**
   String get calcMenuFlatShareHint;
 
-  /// No description provided for @expenseFilterButton.
+  /// Button that opens the expense filters.
   ///
   /// In ar, this message translates to:
   /// **'تصفية'**
   String get expenseFilterButton;
 
-  /// No description provided for @expenseFilterSheetTitle.
+  /// Title of the expense filter sheet.
   ///
   /// In ar, this message translates to:
   /// **'تصفية المصاريف'**
@@ -6842,6 +6842,168 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لسه مفيش مصاريف.'**
   String get budgetNoExpenses;
+
+  /// SA22: title of the avatar picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار صورة رمزية'**
+  String get avatarPickerTitle;
+
+  /// SA22: button that opens the picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة رمزية'**
+  String get avatarButton;
+
+  /// SA22: first choice of the picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير صورة (أول حرف)'**
+  String get avatarNone;
+
+  /// SA22: spoken label and chip tooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الصورة الرمزية لـ {name}'**
+  String avatarChangeFor(String name);
+
+  /// SA22: hint under the member chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الاسم لاختيار صورة رمزية'**
+  String get avatarHintChips;
+
+  /// SA22: own member in the edit sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورتك بتتغير من حسابك'**
+  String get avatarYoursInProfile;
+
+  /// SA22: linked member in the edit sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة من حساب صاحبها'**
+  String get avatarFromTheirAccount;
+
+  /// SA22: what avatar 1 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بشعر أسود مموج وبيريه مرجاني'**
+  String get avatarPerson01;
+
+  /// SA22: what avatar 2 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بحجاب مرجاني'**
+  String get avatarPerson02;
+
+  /// SA22: what avatar 3 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بشعر بني محمر وكنزة كحلي'**
+  String get avatarPerson03;
+
+  /// SA22: what avatar 4 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بقبعة قش وقميص أزرق'**
+  String get avatarPerson04;
+
+  /// SA22: what avatar 5 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بشعر أسود مجعد ولحية'**
+  String get avatarPerson05;
+
+  /// SA22: what avatar 6 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بشعر نحاسي قصير ونظارة'**
+  String get avatarPerson06;
+
+  /// SA22: what avatar 7 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بحجاب تركواز ونظارة'**
+  String get avatarPerson07;
+
+  /// SA22: what avatar 8 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بتوربان وردي وحلق ذهبي'**
+  String get avatarPerson08;
+
+  /// SA22: what avatar 9 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بحجاب بنفسجي فاتح'**
+  String get avatarPerson09;
+
+  /// SA22: what avatar 10 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بحجاب كحلي'**
+  String get avatarPerson10;
+
+  /// SA22: what avatar 11 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بحجاب وردي منقط'**
+  String get avatarPerson11;
+
+  /// SA22: what avatar 12 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بشعر مجعد وبلوزة خضراء'**
+  String get avatarPerson12;
+
+  /// SA22: what avatar 13 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بشعر مرفوع ونظارة'**
+  String get avatarPerson13;
+
+  /// SA22: what avatar 14 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بشعر قصير جدا وهودي مرجاني'**
+  String get avatarPerson14;
+
+  /// SA22: what avatar 15 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بشعر مفروق على الجنب وقميص أزرق'**
+  String get avatarPerson15;
+
+  /// SA22: what avatar 16 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل حليق الرأس بلحية ونظارة'**
+  String get avatarPerson16;
+
+  /// SA22: what avatar 17 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بطاقية بيضاء ولحية'**
+  String get avatarPerson17;
+
+  /// SA22: what avatar 18 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بشعر طويل ناعم'**
+  String get avatarPerson18;
+
+  /// SA22: what avatar 19 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بشعر بني مجعد وبلوفر'**
+  String get avatarPerson19;
+
+  /// SA22: what avatar 20 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بسماعات رأس'**
+  String get avatarPerson20;
 }
 
 class _AppLocalizationsDelegate

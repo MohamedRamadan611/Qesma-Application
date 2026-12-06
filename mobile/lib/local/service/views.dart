@@ -29,20 +29,23 @@ T fromJsonText<T extends Object>(Serializer<T> serializer, String text) =>
 UserDto userDto(LocalProfileRow p) => UserDto((b) => b
   ..id = p.id
   ..displayName = p.displayName
+  ..avatarKey = p.avatarKey
   ..emailVerified = false
   ..hasPassword = false
   ..notificationsEnabled = false);
 
-MemberDto memberDto(MemberRow m, String profileId) => MemberDto((b) => b
+/// A202: the member linked to the local user shows the profile's avatar.
+MemberDto memberDto(MemberRow m, LocalProfileRow profile) => MemberDto((b) => b
   ..id = m.id
   ..displayName = m.displayName
   ..sortOrder = m.sortOrder
   ..createdAt = utc(m.createdAt)
-  ..isYou = m.userId == profileId
+  ..isYou = m.userId == profile.id
   ..role = m.role
   ..status = m.status
   ..hasAccount = m.userId != null
-  ..defaultShareUnits = m.defaultShareUnits);
+  ..defaultShareUnits = m.defaultShareUnits
+  ..avatarKey = m.userId == null ? m.avatarKey : profile.avatarKey);
 
 SettlementView settlementView(SettlementRow s) => SettlementView((b) => b
   ..id = s.id

@@ -136,7 +136,7 @@ class _FilterButton extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: kMinTouch),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: QesmaSpacing.md),
               child: Row(
@@ -341,7 +341,7 @@ Future<String?> showMemberFilterSheet(BuildContext context, {required List<Membe
               title: member.displayName,
               tag: member.isYou ? l10n.membersYouTag : null,
               selected: selectedId == member.id,
-              leading: MemberAvatar(memberId: member.id, name: member.displayName, size: 36),
+              leading: MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 36),
               onTap: () => Navigator.of(sheetContext).pop(member.id),
             ),
           ),

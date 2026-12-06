@@ -8,13 +8,16 @@ part of 'create_member_request.dart';
 
 class _$CreateMemberRequest extends CreateMemberRequest {
   @override
+  final String? avatarKey;
+  @override
   final String displayName;
 
   factory _$CreateMemberRequest(
           [void Function(CreateMemberRequestBuilder)? updates]) =>
       (CreateMemberRequestBuilder()..update(updates))._build();
 
-  _$CreateMemberRequest._({required this.displayName}) : super._();
+  _$CreateMemberRequest._({this.avatarKey, required this.displayName})
+      : super._();
   @override
   CreateMemberRequest rebuild(
           void Function(CreateMemberRequestBuilder) updates) =>
@@ -27,12 +30,15 @@ class _$CreateMemberRequest extends CreateMemberRequest {
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is CreateMemberRequest && displayName == other.displayName;
+    return other is CreateMemberRequest &&
+        avatarKey == other.avatarKey &&
+        displayName == other.displayName;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, avatarKey.hashCode);
     _$hash = $jc(_$hash, displayName.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -41,6 +47,7 @@ class _$CreateMemberRequest extends CreateMemberRequest {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'CreateMemberRequest')
+          ..add('avatarKey', avatarKey)
           ..add('displayName', displayName))
         .toString();
   }
@@ -49,6 +56,10 @@ class _$CreateMemberRequest extends CreateMemberRequest {
 class CreateMemberRequestBuilder
     implements Builder<CreateMemberRequest, CreateMemberRequestBuilder> {
   _$CreateMemberRequest? _$v;
+
+  String? _avatarKey;
+  String? get avatarKey => _$this._avatarKey;
+  set avatarKey(String? avatarKey) => _$this._avatarKey = avatarKey;
 
   String? _displayName;
   String? get displayName => _$this._displayName;
@@ -61,6 +72,7 @@ class CreateMemberRequestBuilder
   CreateMemberRequestBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _avatarKey = $v.avatarKey;
       _displayName = $v.displayName;
       _$v = null;
     }
@@ -83,6 +95,7 @@ class CreateMemberRequestBuilder
   _$CreateMemberRequest _build() {
     final _$result = _$v ??
         _$CreateMemberRequest._(
+          avatarKey: avatarKey,
           displayName: BuiltValueNullFieldError.checkNotNull(
               displayName, r'CreateMemberRequest', 'displayName'),
         );

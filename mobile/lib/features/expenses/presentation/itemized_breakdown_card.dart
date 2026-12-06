@@ -26,6 +26,7 @@ class BreakdownCard extends ConsumerWidget {
     required this.match,
     required this.matchKey,
     required this.nameOf,
+    required this.avatarOf,
     required this.yourMemberId,
   });
 
@@ -37,6 +38,7 @@ class BreakdownCard extends ConsumerWidget {
   final PreviewState match;
   final String? matchKey;
   final String Function(String) nameOf;
+  final String? Function(String) avatarOf;
   final String? yourMemberId;
 
   @override
@@ -52,7 +54,7 @@ class BreakdownCard extends ConsumerWidget {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ShareRows(shares: shares, nameOf: nameOf, yourMemberId: yourMemberId, expandable: true),
+          ShareRows(shares: shares, nameOf: nameOf, avatarOf: avatarOf, yourMemberId: yourMemberId, expandable: true),
           DecoratedBox(
             decoration: BoxDecoration(color: context.colors.tint, borderRadius: BorderRadius.circular(QesmaRadii.control)),
             child: Padding(

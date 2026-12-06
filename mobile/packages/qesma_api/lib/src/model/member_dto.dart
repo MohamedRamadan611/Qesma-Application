@@ -11,6 +11,7 @@ part 'member_dto.g.dart';
 /// MemberDto
 ///
 /// Properties:
+/// * [avatarKey] 
 /// * [createdAt] 
 /// * [defaultShareUnits] 
 /// * [displayName] 
@@ -22,6 +23,9 @@ part 'member_dto.g.dart';
 /// * [status] 
 @BuiltValue()
 abstract class MemberDto implements Built<MemberDto, MemberDtoBuilder> {
+  @BuiltValueField(wireName: r'avatarKey')
+  String? get avatarKey;
+
   @BuiltValueField(wireName: r'createdAt')
   DateTime get createdAt;
 
@@ -72,6 +76,13 @@ class _$MemberDtoSerializer implements PrimitiveSerializer<MemberDto> {
     MemberDto object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.avatarKey != null) {
+      yield r'avatarKey';
+      yield serializers.serialize(
+        object.avatarKey,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'createdAt';
     yield serializers.serialize(
       object.createdAt,
@@ -142,6 +153,14 @@ class _$MemberDtoSerializer implements PrimitiveSerializer<MemberDto> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'avatarKey':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.avatarKey = valueDes;
+          break;
         case r'createdAt':
           final valueDes = serializers.deserialize(
             value,

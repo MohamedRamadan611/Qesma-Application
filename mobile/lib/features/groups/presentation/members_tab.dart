@@ -65,8 +65,8 @@ class MembersTab extends ConsumerWidget {
                         context,
                         title: l10n.memberAddTitle,
                         subtitle: l10n.memberAddSubtitle,
-                        onSave: (name) async {
-                          final failure = await controller.addMember(name);
+                        onSave: (name, avatarKey) async {
+                          final failure = await controller.addMember(name, avatarKey: avatarKey);
                           // The reply may have been lost although the member exists: show the real list.
                           if (failure != null && codeOf(failure) == ApiErrorCode.duplicateMemberName) await controller.load();
                           return failure;
@@ -169,7 +169,7 @@ class _MemberRow extends StatelessWidget {
     final role = GroupRole.parse(member.role);
     final content = Row(
       children: [
-        MemberAvatar(memberId: member.id, name: member.displayName, size: 44),
+        MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 44),
         const SizedBox(width: QesmaSpacing.md),
         Expanded(
           child: Column(

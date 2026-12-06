@@ -57,6 +57,7 @@ flutter:
   assets:
     - assets/fonts/OFL.txt
     - assets/brand/google_g.png
+    - assets/avatars/
   fonts:
     # IBM Plex Sans Arabic (SIL OFL 1.1), bundled: see assets/fonts/README.md.
     - family: IBMPlexSansArabic

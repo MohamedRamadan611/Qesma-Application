@@ -23,7 +23,7 @@ void main() {
       expect(msg, contains('رحلة دهب'));
       expect(msg, contains('150.00 ج.م'));
       expect(msg, contains('صباح الفل'));
-      expect(msg, isNot(contains('إنستاباي')));
+      expect(msg, isNot(contains('انستا باي')));
     });
 
     test('firm tone fills placeholders and includes handle line when on', () {
@@ -41,7 +41,7 @@ void main() {
       expect(msg, contains('عشاء المعادي'));
       expect(msg, contains('250.50 ج.م'));
       expect(msg, contains('بنقفل حسابات'));
-      expect(msg, contains('بيانات إنستاباي:'));
+      expect(msg, contains('ده الانستا باي بتاعي'));
       expect(msg, contains('ahmed@instapay'));
     });
 
@@ -96,7 +96,7 @@ void main() {
       expect(msg, contains('Flat Expenses'));
       expect(msg, contains('320.00 EGP'));
       expect(msg, contains('settling up'));
-      expect(msg, contains('My InstaPay:'));
+      expect(msg, contains('My InstaPay :'));
       expect(msg, contains('sara@instapay'));
     });
 

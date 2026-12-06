@@ -87,11 +87,11 @@ void main() {
   List<Map<String, dynamic>> splitsOf(Map<String, dynamic> json, Object? expenseId) =>
       (json['expense_splits'] as List).cast<Map<String, dynamic>>().where((s) => s['expense_id'] == expenseId).toList();
 
-  test('round trip: the contract reads back identically (SHARES, budget, default weight) at schema 12', () async {
+  test('round trip: the contract reads back identically (SHARES, budget, default weight) at the current schema', () async {
     final bytes = await exportBytes(source.db);
     final json = decodeBackup(bytes);
-    expect(json['schemaVersion'], 12);
-    expect(BackupValidator.currentSchemaVersion, 12);
+    expect(json['schemaVersion'], BackupValidator.currentSchemaVersion);
+    expect(BackupValidator.currentSchemaVersion, source.db.schemaVersion);
     final restored = await restore(bytes);
     expect(await contractDump(restored), await contractDump(source));
     final g = (await restored.get('/groups/$gid')).data;

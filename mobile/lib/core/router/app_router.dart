@@ -173,7 +173,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefresh();
   final local = ref.watch(appModeProvider) == AppMode.local;
   final features = ref.watch(modeFeaturesProvider);
-  ref.listen<AuthState>(authControllerProvider, (previous, next) => refresh.ping());
+  ref.listen<AuthState>(authControllerProvider, (previous, next) {
+    // A changed profile (still signed in) moves nobody; refreshing then would undo the pop that follows the save.
+    if (previous is AuthSignedIn && next is AuthSignedIn) return;
+    refresh.ping();
+  });
   if (!local) {
     // A code left by a killed process; a code remembered now makes the router look again.
     ref.listen<PendingInviteState>(pendingInviteProvider, (previous, next) => refresh.ping());

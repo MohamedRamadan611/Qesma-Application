@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/qesma_text.dart';
 import '../theme/palette.dart';
+import 'avatars.dart';
 
 /// Deterministic tint for a member: the same id always gets the same colour. Integer
 /// hash only (no money, no randomness) so it is stable across launches and devices.
@@ -22,12 +23,13 @@ String avatarInitial(String name) {
   return '?';
 }
 
-/// Round avatar with the member's initial. Initials only: no photos in Phase 1.
+/// Round avatar: the bundled illustration of [avatarKey], else the member's initial on a tinted circle. No photos.
 class MemberAvatar extends StatelessWidget {
-  const MemberAvatar({super.key, required this.memberId, required this.name, this.size = 40, this.semanticLabel});
+  const MemberAvatar({super.key, required this.memberId, required this.name, required this.avatarKey, this.size = 40, this.semanticLabel});
 
   final String memberId;
   final String name;
+  final String? avatarKey;
   final double size;
 
   /// Set only when the name is not shown next to the avatar; otherwise it is decoration.
@@ -36,7 +38,8 @@ class MemberAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = context.colors.avatarTints[avatarTintIndex(memberId)];
-    final avatar = Container(
+    final asset = avatarAsset(avatarKey);
+    final initial = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
@@ -47,6 +50,11 @@ class MemberAvatar extends StatelessWidget {
         textScaler: TextScaler.noScaling,
       ),
     );
+    final avatar = asset == null
+        ? initial
+        : ClipOval(
+            child: Image.asset(asset, width: size, height: size, filterQuality: FilterQuality.medium, gaplessPlayback: true),
+          );
     return semanticLabel == null
         ? ExcludeSemantics(child: avatar)
         : Semantics(label: semanticLabel, image: true, child: ExcludeSemantics(child: avatar));

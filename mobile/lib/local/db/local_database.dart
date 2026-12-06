@@ -60,7 +60,7 @@ class LocalDatabase extends _$LocalDatabase {
   final int Function() _clock;
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -210,6 +210,12 @@ class LocalDatabase extends _$LocalDatabase {
             await m.addColumn(schema.expenseGroups, schema.expenseGroups.budgetMinor);
             await m.addColumn(schema.expenseGroups, schema.expenseGroups.tripStartDate);
             await m.addColumn(schema.expenseGroups, schema.expenseGroups.tripEndDate);
+          },
+          // SA21: avatars, mirroring Java V24 (A202). Two nullable columns with column CHECKs, so every existing row
+          // stays valid and nothing is rebuilt.
+          from12To13: (m, schema) async {
+            await m.addColumn(schema.members, schema.members.avatarKey);
+            await m.addColumn(schema.localProfile, schema.localProfile.avatarKey);
           },
         );
 }

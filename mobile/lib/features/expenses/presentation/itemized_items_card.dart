@@ -757,9 +757,8 @@ class QuantityStepper extends StatelessWidget {
       icon: Icon(icon, size: 22),
       tooltip: tooltip,
       onPressed: onTap,
-      visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      constraints: const BoxConstraints(minWidth: kMinTouch, minHeight: kMinTouch),
     );
     return Semantics(
       container: true,

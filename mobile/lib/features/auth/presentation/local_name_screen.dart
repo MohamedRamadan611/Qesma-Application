@@ -28,6 +28,7 @@ class _LocalNameScreenState extends ConsumerState<LocalNameScreen> {
   final TextEditingController _name = TextEditingController();
   bool _touched = false;
   bool _saving = false;
+  String? _avatar;
   ApiFailure? _failure;
 
   @override
@@ -55,7 +56,7 @@ class _LocalNameScreenState extends ConsumerState<LocalNameScreen> {
       _failure = null;
     });
     final controller = ref.read(authControllerProvider.notifier) as LocalAuthController;
-    final failure = await controller.createProfile(_form.trimmed, instapay: _handles.instapay.value, wallet: _handles.wallet.value);
+    final failure = await controller.createProfile(_form.trimmed, avatarKey: _avatar, instapay: _handles.instapay.value, wallet: _handles.wallet.value);
     if (mounted && failure != null) {
       setState(() {
         _saving = false;
@@ -76,63 +77,74 @@ class _LocalNameScreenState extends ConsumerState<LocalNameScreen> {
     return Scaffold(
       backgroundColor: context.colors.canvas,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(QesmaSpacing.margin),
+        // The button stays on screen: the avatar and the optional payment fields scroll above it.
+        child: Column(
           children: [
-            const SizedBox(height: QesmaSpacing.lg),
-            Center(child: BrandHeader(tagline: l10n.brandTagline, logoSize: 72)),
-            const SizedBox(height: QesmaSpacing.xl),
-            Semantics(header: true, child: Text(l10n.onboardingNameTitle, style: theme.textTheme.headlineMedium)),
-            const SizedBox(height: QesmaSpacing.md),
-            AppTextField(
-              controller: _name,
-              label: l10n.profileNameLabel,
-              errorText: error,
-              maxLength: kDisplayNameMax,
-              enabled: !_saving,
-              autofocus: true,
-              textInputAction: TextInputAction.done,
-              onChanged: (_) => setState(() => _touched = true),
-              onSubmitted: (_) => _save(),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(QesmaSpacing.margin),
+                children: [
+                  const SizedBox(height: QesmaSpacing.lg),
+                  Center(child: BrandHeader(tagline: l10n.brandTagline, logoSize: 72)),
+                  const SizedBox(height: QesmaSpacing.xl),
+                  Semantics(header: true, child: Text(l10n.onboardingNameTitle, style: theme.textTheme.headlineMedium)),
+                  const SizedBox(height: QesmaSpacing.md),
+                  AvatarField(memberId: 'me', name: _name.text, avatarKey: _avatar, onChanged: _saving ? null : (key) => setState(() => _avatar = key)),
+                  const SizedBox(height: QesmaSpacing.sm),
+                  AppTextField(
+                    controller: _name,
+                    label: l10n.profileNameLabel,
+                    errorText: error,
+                    maxLength: kDisplayNameMax,
+                    enabled: !_saving,
+                    autofocus: true,
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) => setState(() => _touched = true),
+                    onSubmitted: (_) => _save(),
+                  ),
+                  if (error == null) ...[
+                    const SizedBox(height: QesmaSpacing.xs),
+                    Text(l10n.onboardingNameHelper, style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textHelper)),
+                  ],
+                  const SizedBox(height: QesmaSpacing.lg),
+                  Text(l10n.onboardingPaymentTitle, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: QesmaSpacing.xs),
+                  Text(l10n.onboardingPaymentHelper, style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textHelper)),
+                  const SizedBox(height: QesmaSpacing.md),
+                  AppTextField(
+                    controller: _instapay,
+                    label: l10n.payInstapayLabel,
+                    hint: l10n.handlesInstapayHint,
+                    errorText: _touchedInstapay && _handles.instapay.issue != null ? l10n.handlesInstapayInvalid : null,
+                    enabled: !_saving,
+                    keyboardType: TextInputType.url,
+                    textInputAction: TextInputAction.next,
+                    onChanged: (_) => setState(() => _touchedInstapay = true),
+                  ),
+                  const SizedBox(height: QesmaSpacing.md),
+                  AppTextField(
+                    controller: _wallet,
+                    label: l10n.payWalletLabel,
+                    hint: l10n.handlesWalletHint,
+                    errorText: _touchedWallet && _handles.wallet.issue != null ? l10n.handlesWalletInvalid : null,
+                    enabled: !_saving,
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.done,
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹+\s\-]'))],
+                    onChanged: (_) => setState(() => _touchedWallet = true),
+                    onSubmitted: (_) => _save(),
+                  ),
+                  if (_failure != null) ...[
+                    const SizedBox(height: QesmaSpacing.md),
+                    StatusBanner(icon: Icons.error_outline, text: errorCopyFor(l10n, _failure!).message, tone: BannerTone.error),
+                  ],
+                ],
+              ),
             ),
-            if (error == null) ...[
-              const SizedBox(height: QesmaSpacing.xs),
-              Text(l10n.onboardingNameHelper, style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textHelper)),
-            ],
-            const SizedBox(height: QesmaSpacing.lg),
-            Text(l10n.onboardingPaymentTitle, style: theme.textTheme.titleSmall),
-            const SizedBox(height: QesmaSpacing.xs),
-            Text(l10n.onboardingPaymentHelper, style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textHelper)),
-            const SizedBox(height: QesmaSpacing.md),
-            AppTextField(
-              controller: _instapay,
-              label: l10n.payInstapayLabel,
-              hint: l10n.handlesInstapayHint,
-              errorText: _touchedInstapay && _handles.instapay.issue != null ? l10n.handlesInstapayInvalid : null,
-              enabled: !_saving,
-              keyboardType: TextInputType.url,
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => setState(() => _touchedInstapay = true),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, QesmaSpacing.sm, QesmaSpacing.margin, QesmaSpacing.md),
+              child: AppButton(label: l10n.onboardingContinue, icon: Icons.arrow_forward, loading: _saving, onPressed: _saving ? null : _save),
             ),
-            const SizedBox(height: QesmaSpacing.md),
-            AppTextField(
-              controller: _wallet,
-              label: l10n.payWalletLabel,
-              hint: l10n.handlesWalletHint,
-              errorText: _touchedWallet && _handles.wallet.issue != null ? l10n.handlesWalletInvalid : null,
-              enabled: !_saving,
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.done,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹+\s\-]'))],
-              onChanged: (_) => setState(() => _touchedWallet = true),
-              onSubmitted: (_) => _save(),
-            ),
-            if (_failure != null) ...[
-              const SizedBox(height: QesmaSpacing.md),
-              StatusBanner(icon: Icons.error_outline, text: errorCopyFor(l10n, _failure!).message, tone: BannerTone.error),
-            ],
-            const SizedBox(height: QesmaSpacing.lg),
-            AppButton(label: l10n.onboardingContinue, icon: Icons.arrow_forward, loading: _saving, onPressed: _saving ? null : _save),
           ],
         ),
       ),

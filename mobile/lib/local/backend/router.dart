@@ -70,7 +70,9 @@ final class LocalRouter {
       _Route('GET', '/me', (r, p) async => _ok(UserDto.serializer, await _profile.me())),
       _Route('PATCH', '/me', (r, p) async {
         final f = JsonFields.body(r.body);
-        return _ok(UserDto.serializer, await _profile.updateMe(f.str('displayName')));
+        final me = await _profile.updateMe(f.str('displayName'),
+            avatarKey: f.str('avatarKey'), clearAvatarKey: f.boolean('clearAvatarKey') == true);
+        return _ok(UserDto.serializer, me);
       }),
       _Route('GET', '/me/payment-handles', (r, p) async => _ok(PaymentHandlesView.serializer, await _profile.handles())),
       _Route('PUT', '/me/payment-handles', (r, p) async {
@@ -114,7 +116,7 @@ final class LocalRouter {
       }),
       _Route('POST', '/groups/{gid}/members', (r, p) async {
         final f = JsonFields.body(r.body);
-        final m = await _members.add(p[0], f.str('displayName'));
+        final m = await _members.add(p[0], f.str('displayName'), avatarKey: f.str('avatarKey'));
         return _ok(MemberDto.serializer, m, status: 201, location: '/api/v1/groups/${p[0]}/members/${m.id}');
       }),
       _Route('PATCH', '/groups/{gid}/members/{mid}', (r, p) async {
@@ -124,7 +126,9 @@ final class LocalRouter {
             role: f.str('role'),
             status: f.str('status'),
             defaultShareUnits: f.integer('defaultShareUnits'),
-            clearDefaultShareUnits: f.boolean('clearDefaultShareUnits') == true);
+            clearDefaultShareUnits: f.boolean('clearDefaultShareUnits') == true,
+            avatarKey: f.str('avatarKey'),
+            clearAvatarKey: f.boolean('clearAvatarKey') == true);
         return _ok(MemberDto.serializer, m);
       }),
       _Route('DELETE', '/groups/{gid}/members/{mid}', (r, p) async {

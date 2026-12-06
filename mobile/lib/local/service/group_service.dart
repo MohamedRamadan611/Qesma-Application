@@ -262,7 +262,7 @@ final class GroupService {
       ..budgetMinor = g.budgetMinor
       ..tripStartDate = g.tripStartDate == null ? null : dateOf(g.tripStartDate!)
       ..tripEndDate = g.tripEndDate == null ? null : dateOf(g.tripEndDate!)
-      ..members = ListBuilder([for (final m in access.members) memberDto(m, access.profile.id)]));
+      ..members = ListBuilder([for (final m in access.members) memberDto(m, access.profile)]));
   }
 
   /// The owner's member name: the profile name cut to the member limit (40 code points), "Me" if blank.

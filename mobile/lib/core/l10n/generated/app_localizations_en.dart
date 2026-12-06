@@ -4082,4 +4082,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetNoExpenses => 'No expenses yet.';
+
+  @override
+  String get avatarPickerTitle => 'Choose an avatar';
+
+  @override
+  String get avatarButton => 'Avatar';
+
+  @override
+  String get avatarNone => 'No avatar (initial)';
+
+  @override
+  String avatarChangeFor(String name) {
+    return 'Change $name\'s avatar';
+  }
+
+  @override
+  String get avatarHintChips => 'Tap a name to choose an avatar';
+
+  @override
+  String get avatarYoursInProfile => 'Change yours in your profile';
+
+  @override
+  String get avatarFromTheirAccount => 'The avatar comes from their account';
+
+  @override
+  String get avatarPerson01 => 'Woman with wavy black hair and a coral beret';
+
+  @override
+  String get avatarPerson02 => 'Woman in a coral hijab';
+
+  @override
+  String get avatarPerson03 =>
+      'Man with curly auburn hair and a navy turtleneck';
+
+  @override
+  String get avatarPerson04 => 'Man with a straw hat and a blue shirt';
+
+  @override
+  String get avatarPerson05 => 'Man with curly black hair and a beard';
+
+  @override
+  String get avatarPerson06 => 'Woman with a short copper bob and glasses';
+
+  @override
+  String get avatarPerson07 => 'Woman in a teal hijab and glasses';
+
+  @override
+  String get avatarPerson08 => 'Woman with a pink turban and gold hoops';
+
+  @override
+  String get avatarPerson09 => 'Woman in a lilac hijab';
+
+  @override
+  String get avatarPerson10 => 'Woman in a navy hijab';
+
+  @override
+  String get avatarPerson11 => 'Woman in a dotted pink hijab';
+
+  @override
+  String get avatarPerson12 => 'Woman with curly hair and a green top';
+
+  @override
+  String get avatarPerson13 => 'Woman with a top bun and glasses';
+
+  @override
+  String get avatarPerson14 => 'Man with very short hair and a coral hoodie';
+
+  @override
+  String get avatarPerson15 => 'Man with side-parted hair and a blue shirt';
+
+  @override
+  String get avatarPerson16 => 'Man with a shaved head, a beard and glasses';
+
+  @override
+  String get avatarPerson17 => 'Man with a white cap and a beard';
+
+  @override
+  String get avatarPerson18 => 'Woman with long straight hair';
+
+  @override
+  String get avatarPerson19 => 'Man with curly brown hair and a sweater';
+
+  @override
+  String get avatarPerson20 => 'Man with headphones';
 }

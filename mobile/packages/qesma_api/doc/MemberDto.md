@@ -8,6 +8,7 @@ import 'package:qesma_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**avatarKey** | **String** |  | [optional] 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **defaultShareUnits** | **int** |  | [optional] 
 **displayName** | **String** |  | 

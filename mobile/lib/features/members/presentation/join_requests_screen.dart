@@ -118,7 +118,7 @@ class _RequestCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              MemberAvatar(memberId: request.id ?? requester, name: requester, size: 44),
+              MemberAvatar(memberId: request.id ?? requester, name: requester, avatarKey: null, size: 44),
               const SizedBox(width: QesmaSpacing.md),
               Expanded(
                 child: Column(

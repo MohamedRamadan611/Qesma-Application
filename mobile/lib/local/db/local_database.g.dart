@@ -63,6 +63,17 @@ class LocalProfile extends Table with TableInfo<LocalProfile, LocalProfileRow> {
     $customConstraints: 'NOT NULL DEFAULT 1 UNIQUE CHECK (singleton = 1)',
     defaultValue: const CustomExpression('1'),
   );
+  static const VerificationMeta _avatarKeyMeta = const VerificationMeta(
+    'avatarKey',
+  );
+  late final GeneratedColumn<String> avatarKey = GeneratedColumn<String>(
+    'avatar_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (avatar_key IS NULL OR(length(avatar_key) BETWEEN 1 AND 32 AND avatar_key NOT GLOB \'*[^a-z0-9_]*\'))',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -70,6 +81,7 @@ class LocalProfile extends Table with TableInfo<LocalProfile, LocalProfileRow> {
     createdAt,
     updatedAt,
     singleton,
+    avatarKey,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -121,6 +133,12 @@ class LocalProfile extends Table with TableInfo<LocalProfile, LocalProfileRow> {
         singleton.isAcceptableOrUnknown(data['singleton']!, _singletonMeta),
       );
     }
+    if (data.containsKey('avatar_key')) {
+      context.handle(
+        _avatarKeyMeta,
+        avatarKey.isAcceptableOrUnknown(data['avatar_key']!, _avatarKeyMeta),
+      );
+    }
     return context;
   }
 
@@ -150,6 +168,10 @@ class LocalProfile extends Table with TableInfo<LocalProfile, LocalProfileRow> {
         DriftSqlType.int,
         data['${effectivePrefix}singleton'],
       )!,
+      avatarKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_key'],
+      ),
     );
   }
 
@@ -170,12 +192,16 @@ class LocalProfileRow extends DataClass implements Insertable<LocalProfileRow> {
   final int createdAt;
   final int updatedAt;
   final int singleton;
+
+  /// Schema 13 (A202, Java V24): key of a bundled avatar. Only the format is checked, so new art needs no migration.
+  final String? avatarKey;
   const LocalProfileRow({
     required this.id,
     required this.displayName,
     required this.createdAt,
     required this.updatedAt,
     required this.singleton,
+    this.avatarKey,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -185,6 +211,9 @@ class LocalProfileRow extends DataClass implements Insertable<LocalProfileRow> {
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     map['singleton'] = Variable<int>(singleton);
+    if (!nullToAbsent || avatarKey != null) {
+      map['avatar_key'] = Variable<String>(avatarKey);
+    }
     return map;
   }
 
@@ -195,6 +224,9 @@ class LocalProfileRow extends DataClass implements Insertable<LocalProfileRow> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       singleton: Value(singleton),
+      avatarKey: avatarKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarKey),
     );
   }
 
@@ -209,6 +241,7 @@ class LocalProfileRow extends DataClass implements Insertable<LocalProfileRow> {
       createdAt: serializer.fromJson<int>(json['created_at']),
       updatedAt: serializer.fromJson<int>(json['updated_at']),
       singleton: serializer.fromJson<int>(json['singleton']),
+      avatarKey: serializer.fromJson<String?>(json['avatar_key']),
     );
   }
   @override
@@ -220,6 +253,7 @@ class LocalProfileRow extends DataClass implements Insertable<LocalProfileRow> {
       'created_at': serializer.toJson<int>(createdAt),
       'updated_at': serializer.toJson<int>(updatedAt),
       'singleton': serializer.toJson<int>(singleton),
+      'avatar_key': serializer.toJson<String?>(avatarKey),
     };
   }
 
@@ -229,12 +263,14 @@ class LocalProfileRow extends DataClass implements Insertable<LocalProfileRow> {
     int? createdAt,
     int? updatedAt,
     int? singleton,
+    Value<String?> avatarKey = const Value.absent(),
   }) => LocalProfileRow(
     id: id ?? this.id,
     displayName: displayName ?? this.displayName,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     singleton: singleton ?? this.singleton,
+    avatarKey: avatarKey.present ? avatarKey.value : this.avatarKey,
   );
   LocalProfileRow copyWithCompanion(LocalProfileCompanion data) {
     return LocalProfileRow(
@@ -245,6 +281,7 @@ class LocalProfileRow extends DataClass implements Insertable<LocalProfileRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       singleton: data.singleton.present ? data.singleton.value : this.singleton,
+      avatarKey: data.avatarKey.present ? data.avatarKey.value : this.avatarKey,
     );
   }
 
@@ -255,14 +292,15 @@ class LocalProfileRow extends DataClass implements Insertable<LocalProfileRow> {
           ..write('displayName: $displayName, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('singleton: $singleton')
+          ..write('singleton: $singleton, ')
+          ..write('avatarKey: $avatarKey')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, displayName, createdAt, updatedAt, singleton);
+      Object.hash(id, displayName, createdAt, updatedAt, singleton, avatarKey);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -271,7 +309,8 @@ class LocalProfileRow extends DataClass implements Insertable<LocalProfileRow> {
           other.displayName == this.displayName &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.singleton == this.singleton);
+          other.singleton == this.singleton &&
+          other.avatarKey == this.avatarKey);
 }
 
 class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
@@ -280,6 +319,7 @@ class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> singleton;
+  final Value<String?> avatarKey;
   final Value<int> rowid;
   const LocalProfileCompanion({
     this.id = const Value.absent(),
@@ -287,6 +327,7 @@ class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.singleton = const Value.absent(),
+    this.avatarKey = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalProfileCompanion.insert({
@@ -295,6 +336,7 @@ class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
     required int createdAt,
     required int updatedAt,
     this.singleton = const Value.absent(),
+    this.avatarKey = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        displayName = Value(displayName),
@@ -306,6 +348,7 @@ class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? singleton,
+    Expression<String>? avatarKey,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -314,6 +357,7 @@ class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (singleton != null) 'singleton': singleton,
+      if (avatarKey != null) 'avatar_key': avatarKey,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -324,6 +368,7 @@ class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? singleton,
+    Value<String?>? avatarKey,
     Value<int>? rowid,
   }) {
     return LocalProfileCompanion(
@@ -332,6 +377,7 @@ class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       singleton: singleton ?? this.singleton,
+      avatarKey: avatarKey ?? this.avatarKey,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -354,6 +400,9 @@ class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
     if (singleton.present) {
       map['singleton'] = Variable<int>(singleton.value);
     }
+    if (avatarKey.present) {
+      map['avatar_key'] = Variable<String>(avatarKey.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -368,6 +417,7 @@ class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('singleton: $singleton, ')
+          ..write('avatarKey: $avatarKey, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1350,6 +1400,17 @@ class Members extends Table with TableInfo<Members, MemberRow> {
     requiredDuringInsert: false,
     $customConstraints: 'CHECK (default_share_units IS NULL OR default_share_units BETWEEN 1 AND 100)',
   );
+  static const VerificationMeta _avatarKeyMeta = const VerificationMeta(
+    'avatarKey',
+  );
+  late final GeneratedColumn<String> avatarKey = GeneratedColumn<String>(
+    'avatar_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (avatar_key IS NULL OR(length(avatar_key) BETWEEN 1 AND 32 AND avatar_key NOT GLOB \'*[^a-z0-9_]*\'))',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1364,6 +1425,7 @@ class Members extends Table with TableInfo<Members, MemberRow> {
     leftAt,
     createdAt,
     defaultShareUnits,
+    avatarKey,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1464,6 +1526,12 @@ class Members extends Table with TableInfo<Members, MemberRow> {
         ),
       );
     }
+    if (data.containsKey('avatar_key')) {
+      context.handle(
+        _avatarKeyMeta,
+        avatarKey.isAcceptableOrUnknown(data['avatar_key']!, _avatarKeyMeta),
+      );
+    }
     return context;
   }
 
@@ -1526,6 +1594,10 @@ class Members extends Table with TableInfo<Members, MemberRow> {
         DriftSqlType.int,
         data['${effectivePrefix}default_share_units'],
       ),
+      avatarKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_key'],
+      ),
     );
   }
 
@@ -1563,6 +1635,9 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
 
   /// Schema 12 (A188, Java V23): the default weight, a SHARES form prefill only.
   final int? defaultShareUnits;
+
+  /// Schema 13 (A202): the avatar of a member without an account; the linked member shows local_profile.avatar_key.
+  final String? avatarKey;
   const MemberRow({
     required this.id,
     required this.groupId,
@@ -1576,6 +1651,7 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
     this.leftAt,
     required this.createdAt,
     this.defaultShareUnits,
+    this.avatarKey,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1599,6 +1675,9 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
     map['created_at'] = Variable<int>(createdAt);
     if (!nullToAbsent || defaultShareUnits != null) {
       map['default_share_units'] = Variable<int>(defaultShareUnits);
+    }
+    if (!nullToAbsent || avatarKey != null) {
+      map['avatar_key'] = Variable<String>(avatarKey);
     }
     return map;
   }
@@ -1625,6 +1704,9 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
       defaultShareUnits: defaultShareUnits == null && nullToAbsent
           ? const Value.absent()
           : Value(defaultShareUnits),
+      avatarKey: avatarKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarKey),
     );
   }
 
@@ -1646,6 +1728,7 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
       leftAt: serializer.fromJson<int?>(json['left_at']),
       createdAt: serializer.fromJson<int>(json['created_at']),
       defaultShareUnits: serializer.fromJson<int?>(json['default_share_units']),
+      avatarKey: serializer.fromJson<String?>(json['avatar_key']),
     );
   }
   @override
@@ -1664,6 +1747,7 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
       'left_at': serializer.toJson<int?>(leftAt),
       'created_at': serializer.toJson<int>(createdAt),
       'default_share_units': serializer.toJson<int?>(defaultShareUnits),
+      'avatar_key': serializer.toJson<String?>(avatarKey),
     };
   }
 
@@ -1680,6 +1764,7 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
     Value<int?> leftAt = const Value.absent(),
     int? createdAt,
     Value<int?> defaultShareUnits = const Value.absent(),
+    Value<String?> avatarKey = const Value.absent(),
   }) => MemberRow(
     id: id ?? this.id,
     groupId: groupId ?? this.groupId,
@@ -1695,6 +1780,7 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
     defaultShareUnits: defaultShareUnits.present
         ? defaultShareUnits.value
         : this.defaultShareUnits,
+    avatarKey: avatarKey.present ? avatarKey.value : this.avatarKey,
   );
   MemberRow copyWithCompanion(MembersCompanion data) {
     return MemberRow(
@@ -1714,6 +1800,7 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
       defaultShareUnits: data.defaultShareUnits.present
           ? data.defaultShareUnits.value
           : this.defaultShareUnits,
+      avatarKey: data.avatarKey.present ? data.avatarKey.value : this.avatarKey,
     );
   }
 
@@ -1731,7 +1818,8 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
           ..write('joinedAt: $joinedAt, ')
           ..write('leftAt: $leftAt, ')
           ..write('createdAt: $createdAt, ')
-          ..write('defaultShareUnits: $defaultShareUnits')
+          ..write('defaultShareUnits: $defaultShareUnits, ')
+          ..write('avatarKey: $avatarKey')
           ..write(')'))
         .toString();
   }
@@ -1750,6 +1838,7 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
     leftAt,
     createdAt,
     defaultShareUnits,
+    avatarKey,
   );
   @override
   bool operator ==(Object other) =>
@@ -1766,7 +1855,8 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
           other.joinedAt == this.joinedAt &&
           other.leftAt == this.leftAt &&
           other.createdAt == this.createdAt &&
-          other.defaultShareUnits == this.defaultShareUnits);
+          other.defaultShareUnits == this.defaultShareUnits &&
+          other.avatarKey == this.avatarKey);
 }
 
 class MembersCompanion extends UpdateCompanion<MemberRow> {
@@ -1782,6 +1872,7 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
   final Value<int?> leftAt;
   final Value<int> createdAt;
   final Value<int?> defaultShareUnits;
+  final Value<String?> avatarKey;
   final Value<int> rowid;
   const MembersCompanion({
     this.id = const Value.absent(),
@@ -1796,6 +1887,7 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
     this.leftAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.defaultShareUnits = const Value.absent(),
+    this.avatarKey = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MembersCompanion.insert({
@@ -1811,6 +1903,7 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
     this.leftAt = const Value.absent(),
     required int createdAt,
     this.defaultShareUnits = const Value.absent(),
+    this.avatarKey = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        groupId = Value(groupId),
@@ -1831,6 +1924,7 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
     Expression<int>? leftAt,
     Expression<int>? createdAt,
     Expression<int>? defaultShareUnits,
+    Expression<String>? avatarKey,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1846,6 +1940,7 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
       if (leftAt != null) 'left_at': leftAt,
       if (createdAt != null) 'created_at': createdAt,
       if (defaultShareUnits != null) 'default_share_units': defaultShareUnits,
+      if (avatarKey != null) 'avatar_key': avatarKey,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1863,6 +1958,7 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
     Value<int?>? leftAt,
     Value<int>? createdAt,
     Value<int?>? defaultShareUnits,
+    Value<String?>? avatarKey,
     Value<int>? rowid,
   }) {
     return MembersCompanion(
@@ -1878,6 +1974,7 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
       leftAt: leftAt ?? this.leftAt,
       createdAt: createdAt ?? this.createdAt,
       defaultShareUnits: defaultShareUnits ?? this.defaultShareUnits,
+      avatarKey: avatarKey ?? this.avatarKey,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1921,6 +2018,9 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
     if (defaultShareUnits.present) {
       map['default_share_units'] = Variable<int>(defaultShareUnits.value);
     }
+    if (avatarKey.present) {
+      map['avatar_key'] = Variable<String>(avatarKey.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1942,6 +2042,7 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
           ..write('leftAt: $leftAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('defaultShareUnits: $defaultShareUnits, ')
+          ..write('avatarKey: $avatarKey, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8965,6 +9066,7 @@ typedef $LocalProfileCreateCompanionBuilder = LocalProfileCompanion Function({
   required int createdAt,
   required int updatedAt,
   Value<int> singleton,
+  Value<String?> avatarKey,
   Value<int> rowid,
 });
 typedef $LocalProfileUpdateCompanionBuilder = LocalProfileCompanion Function({
@@ -8973,6 +9075,7 @@ typedef $LocalProfileUpdateCompanionBuilder = LocalProfileCompanion Function({
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<int> singleton,
+  Value<String?> avatarKey,
   Value<int> rowid,
 });
 
@@ -9123,6 +9226,11 @@ class $LocalProfileFilterComposer
 
   ColumnFilters<int> get singleton => $composableBuilder(
     column: $table.singleton,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarKey => $composableBuilder(
+    column: $table.avatarKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9310,6 +9418,11 @@ class $LocalProfileOrderingComposer
     column: $table.singleton,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get avatarKey => $composableBuilder(
+    column: $table.avatarKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $LocalProfileAnnotationComposer
@@ -9337,6 +9450,9 @@ class $LocalProfileAnnotationComposer
 
   GeneratedColumn<int> get singleton =>
       $composableBuilder(column: $table.singleton, builder: (column) => column);
+
+  GeneratedColumn<String> get avatarKey =>
+      $composableBuilder(column: $table.avatarKey, builder: (column) => column);
 
   Expression<T> membersRefs<T extends Object>(
     Expression<T> Function($MembersAnnotationComposer a) f,
@@ -9529,6 +9645,7 @@ class $LocalProfileTableManager
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> singleton = const Value.absent(),
+                Value<String?> avatarKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalProfileCompanion(
                 id: id,
@@ -9536,6 +9653,7 @@ class $LocalProfileTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 singleton: singleton,
+                avatarKey: avatarKey,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9545,6 +9663,7 @@ class $LocalProfileTableManager
                 required int createdAt,
                 required int updatedAt,
                 Value<int> singleton = const Value.absent(),
+                Value<String?> avatarKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalProfileCompanion.insert(
                 id: id,
@@ -9552,6 +9671,7 @@ class $LocalProfileTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 singleton: singleton,
+                avatarKey: avatarKey,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10116,6 +10236,7 @@ typedef $MembersCreateCompanionBuilder = MembersCompanion Function({
   Value<int?> leftAt,
   required int createdAt,
   Value<int?> defaultShareUnits,
+  Value<String?> avatarKey,
   Value<int> rowid,
 });
 typedef $MembersUpdateCompanionBuilder = MembersCompanion Function({
@@ -10131,6 +10252,7 @@ typedef $MembersUpdateCompanionBuilder = MembersCompanion Function({
   Value<int?> leftAt,
   Value<int> createdAt,
   Value<int?> defaultShareUnits,
+  Value<String?> avatarKey,
   Value<int> rowid,
 });
 
@@ -10302,6 +10424,11 @@ class $MembersFilterComposer extends Composer<_$LocalDatabase, Members> {
 
   ColumnFilters<int> get defaultShareUnits => $composableBuilder(
     column: $table.defaultShareUnits,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarKey => $composableBuilder(
+    column: $table.avatarKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10510,6 +10637,11 @@ class $MembersOrderingComposer extends Composer<_$LocalDatabase, Members> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get avatarKey => $composableBuilder(
+    column: $table.avatarKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $ExpenseGroupsOrderingComposer get groupId {
     final $ExpenseGroupsOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10598,6 +10730,9 @@ class $MembersAnnotationComposer extends Composer<_$LocalDatabase, Members> {
     column: $table.defaultShareUnits,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get avatarKey =>
+      $composableBuilder(column: $table.avatarKey, builder: (column) => column);
 
   $ExpenseGroupsAnnotationComposer get groupId {
     final $ExpenseGroupsAnnotationComposer composer = $composerBuilder(
@@ -10793,6 +10928,7 @@ class $MembersTableManager
                 Value<int?> leftAt = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int?> defaultShareUnits = const Value.absent(),
+                Value<String?> avatarKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MembersCompanion(
                 id: id,
@@ -10807,6 +10943,7 @@ class $MembersTableManager
                 leftAt: leftAt,
                 createdAt: createdAt,
                 defaultShareUnits: defaultShareUnits,
+                avatarKey: avatarKey,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10823,6 +10960,7 @@ class $MembersTableManager
                 Value<int?> leftAt = const Value.absent(),
                 required int createdAt,
                 Value<int?> defaultShareUnits = const Value.absent(),
+                Value<String?> avatarKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MembersCompanion.insert(
                 id: id,
@@ -10837,6 +10975,7 @@ class $MembersTableManager
                 leftAt: leftAt,
                 createdAt: createdAt,
                 defaultShareUnits: defaultShareUnits,
+                avatarKey: avatarKey,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

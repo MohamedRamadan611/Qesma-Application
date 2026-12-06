@@ -32,6 +32,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   final _name = TextEditingController();
   GroupType _type = GroupType.trip;
   List<String> _members = const [];
+  final Map<String, String> _avatars = {};
   String _currency = kDefaultCurrency;
   _MoneyMode _mode = _MoneyMode.none;
 
@@ -55,6 +56,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
     final id = await ref
         .read(createGroupControllerProvider.notifier)
         .submit(name: _name.text.trim(), type: _type.wire, currencyCode: _currency, members: _members,
+          memberAvatars: Map.of(_avatars),
           poolOn: _mode == _MoneyMode.pool,
           treasurerName: _treasurer,
           budgetMinor: _mode == _MoneyMode.budget ? Money.parse(_budgetText) : null,
@@ -136,9 +138,12 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
             const SizedBox(height: QesmaSpacing.lg),
             MemberNamesInput(
               names: _members,
+              avatars: _avatars,
+              onAvatar: (name, key) => setState(() => key == null ? _avatars.remove(name) : _avatars[name] = key),
               enabled: !state.submitting,
               onChanged: (names) => setState(() {
                 _members = names;
+                _avatars.removeWhere((name, _) => !names.contains(name));
                 if (_treasurer != null && !names.contains(_treasurer)) _treasurer = null;
               }),
             ),

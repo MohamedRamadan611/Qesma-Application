@@ -122,6 +122,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
     final form = view.form;
     final group = ref.watch(groupDetailControllerProvider(widget.pkey.gid)).group;
     final nameOf = memberNameResolver(group, l10n);
+    final avatarOf = memberAvatarResolver(group);
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final amount = form.amountMinor;
     final suggested = form.suggestedMinor;
@@ -150,9 +151,10 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
       label: deposit ? l10n.poolDepositFrom : l10n.paymentFrom,
       memberId: form.fromId,
       nameOf: nameOf,
+      avatarOf: avatarOf,
       onTap: view.sending || fromLocked ? null : () => _pickFrom(form),
     );
-    final to = _MemberField(label: l10n.paymentTo, memberId: form.toId, nameOf: nameOf, onTap: view.sending || toLocked ? null : () => _pickTo(form));
+    final to = _MemberField(label: l10n.paymentTo, memberId: form.toId, nameOf: nameOf, avatarOf: avatarOf, onTap: view.sending || toLocked ? null : () => _pickTo(form));
     // A deposit's receiver is fixed (the treasurer, named in the subtitle): only the depositor is picked.
     final Widget members = deposit
         ? (form.fromId == null ? StatusBanner(icon: Icons.info_outline, text: l10n.poolDepositOnlyTreasurer, tone: BannerTone.neutral) : from)
@@ -279,11 +281,12 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
 
 /// A "from" or "to" picker: the member's avatar and name under a small label; opens the picker.
 class _MemberField extends StatelessWidget {
-  const _MemberField({required this.label, required this.memberId, required this.nameOf, required this.onTap});
+  const _MemberField({required this.label, required this.memberId, required this.nameOf, required this.avatarOf, required this.onTap});
 
   final String label;
   final String? memberId;
   final String Function(String) nameOf;
+  final String? Function(String) avatarOf;
   final VoidCallback? onTap;
 
   @override
@@ -300,7 +303,7 @@ class _MemberField extends StatelessWidget {
         padding: const EdgeInsets.all(QesmaSpacing.sm + 4),
         child: Row(
           children: [
-            if (memberId != null) ...[MemberAvatar(memberId: memberId!, name: name, size: 36), const SizedBox(width: QesmaSpacing.sm)],
+            if (memberId != null) ...[MemberAvatar(memberId: memberId!, name: name, avatarKey: avatarOf(memberId!), size: 36), const SizedBox(width: QesmaSpacing.sm)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

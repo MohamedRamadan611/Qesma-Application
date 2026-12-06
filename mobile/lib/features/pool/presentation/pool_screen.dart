@@ -92,7 +92,7 @@ class _PoolBody extends ConsumerWidget {
           EmptyState(icon: Icons.savings_outlined, title: l10n.poolDepositsEmpty, message: l10n.poolDepositsEmptyBody)
         else
           for (final d in s.deposits) ...[
-            _DepositRow(deposit: d, name: nameOf(d.fromMemberId), onRemove: d.cancelled ? null : () => _removeDeposit(context, ref, group.id, d.id), onEdit: d.cancelled ? null : () => showRecordPaymentSheet(context, gid: group.id, seed: PaymentSeed(fromId: d.fromMemberId, toId: treasurerId, amountMinor: d.amountMinor, poolDeposit: true, replacesId: d.id, settledOn: d.settledOn, note: d.note))),
+            _DepositRow(deposit: d, name: nameOf(d.fromMemberId), avatarKey: memberAvatarResolver(group)(d.fromMemberId), onRemove: d.cancelled ? null : () => _removeDeposit(context, ref, group.id, d.id), onEdit: d.cancelled ? null : () => showRecordPaymentSheet(context, gid: group.id, seed: PaymentSeed(fromId: d.fromMemberId, toId: treasurerId, amountMinor: d.amountMinor, poolDeposit: true, replacesId: d.id, settledOn: d.settledOn, note: d.note))),
             const SizedBox(height: QesmaSpacing.sm),
           ],
       ],
@@ -118,10 +118,11 @@ Future<void> _removeDeposit(BuildContext context, WidgetRef ref, String gid, Str
 }
 
 class _DepositRow extends StatelessWidget {
-  const _DepositRow({required this.deposit, required this.name, this.onEdit, this.onRemove});
+  const _DepositRow({required this.deposit, required this.name, required this.avatarKey, this.onEdit, this.onRemove});
 
   final PoolDeposit deposit;
   final String name;
+  final String? avatarKey;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
 
@@ -132,7 +133,7 @@ class _DepositRow extends StatelessWidget {
       padding: const EdgeInsets.all(QesmaSpacing.sm + 4),
       child: Row(
         children: [
-          MemberAvatar(memberId: deposit.fromMemberId, name: name, size: 36),
+          MemberAvatar(memberId: deposit.fromMemberId, name: name, avatarKey: avatarKey, size: 36),
           const SizedBox(width: QesmaSpacing.sm),
           Expanded(
             child: Column(

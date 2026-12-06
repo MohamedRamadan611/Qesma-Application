@@ -49,7 +49,6 @@ class AssigneeSummaryChip extends StatelessWidget {
             child: Center(
               widthFactor: expand ? null : 1,
               child: Container(
-                width: expand ? double.infinity : null,
                 padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 12, 6),
                 decoration: BoxDecoration(
                   color: context.colors.card,
@@ -75,7 +74,7 @@ class AssigneeSummaryChip extends StatelessWidget {
                                     shape: BoxShape.circle,
                                     border: Border.all(color: context.colors.card, width: 2),
                                   ),
-                                  child: MemberAvatar(memberId: people[i].id, name: people[i].displayName, size: 28),
+                                  child: MemberAvatar(memberId: people[i].id, name: people[i].displayName, avatarKey: people[i].avatarKey, size: 28),
                                 ),
                               ),
                           ],

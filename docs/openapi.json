@@ -143,6 +143,9 @@
       },
       "CreateMemberRequest" : {
         "properties" : {
+          "avatarKey" : {
+            "type" : "string"
+          },
           "displayName" : {
             "type" : "string"
           }
@@ -960,6 +963,10 @@
       },
       "MemberDto" : {
         "properties" : {
+          "avatarKey" : {
+            "nullable" : true,
+            "type" : "string"
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -1818,6 +1825,12 @@
       },
       "UpdateMeRequest" : {
         "properties" : {
+          "avatarKey" : {
+            "type" : "string"
+          },
+          "clearAvatarKey" : {
+            "type" : "boolean"
+          },
           "displayName" : {
             "type" : "string"
           }
@@ -1827,6 +1840,12 @@
       },
       "UpdateMemberRequest" : {
         "properties" : {
+          "avatarKey" : {
+            "type" : "string"
+          },
+          "clearAvatarKey" : {
+            "type" : "boolean"
+          },
           "clearDefaultShareUnits" : {
             "type" : "boolean"
           },
@@ -1868,6 +1887,10 @@
       },
       "UserDto" : {
         "properties" : {
+          "avatarKey" : {
+            "nullable" : true,
+            "type" : "string"
+          },
           "displayName" : {
             "type" : "string"
           },
@@ -5286,7 +5309,7 @@
         "tags" : [ "member-controller" ]
       },
       "patch" : {
-        "description" : "Send at least one of displayName, role, status, defaultShareUnits, clearDefaultShareUnits. displayName and defaultShareUnits (1..100, a SHARES prefill only; clearDefaultShareUnits=true clears it): Owner/Admin. role (ADMIN or MEMBER): Owner only. status (LEFT removes a linked member, ACTIVE reactivates): Owner, and Admin for members (not admins). The owner's member is protected (409 OWNER_MEMBER_PROTECTED). A member without an account has no role or status.",
+        "description" : "Send at least one of displayName, role, status, defaultShareUnits, clearDefaultShareUnits, avatarKey, clearAvatarKey. displayName and defaultShareUnits (1..100, a SHARES prefill only; clearDefaultShareUnits=true clears it): Owner/Admin. avatarKey / clearAvatarKey: Owner/Admin, only for a member without an account (422 otherwise: the profile owns it). role (ADMIN or MEMBER): Owner only. status (LEFT removes a linked member, ACTIVE reactivates): Owner, and Admin for members (not admins). The owner's member is protected (409 OWNER_MEMBER_PROTECTED). A member without an account has no role or status.",
         "operationId" : "renameMember",
         "parameters" : [ {
           "in" : "path",

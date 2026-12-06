@@ -29,12 +29,17 @@ final class ProfileService {
 
   Future<UserDto> me() => _db.transaction(() async => userDto(await _ctx.profile()));
 
-  /// Renames the user (1..60 code points); group member names are not changed.
-  Future<UserDto> updateMe(String? displayName) => _db.transaction(() async {
+  /// Renames the user (1..60 code points); group member names are not changed. [avatarKey] absent = no change,
+  /// [clearAvatarKey] removes it (A202).
+  Future<UserDto> updateMe(String? displayName, {String? avatarKey, bool clearAvatarKey = false}) =>
+      _db.transaction(() async {
+        final name = _displayName(displayName);
+        FieldRules.avatarPatch(avatarKey, clearAvatarKey);
         // First run: no profile yet, so this PATCH is the onboarding and creates it (SA4).
-        if (await _db.profileDao.find() == null) return ensureProfile(_displayName(displayName));
+        if (await _db.profileDao.find() == null) await ensureProfile(name);
         final me = await _ctx.profile();
-        await _db.profileDao.rename(me.id, _displayName(displayName), _ctx.clock());
+        await _db.profileDao.rename(me.id, name, _ctx.clock());
+        if (avatarKey != null || clearAvatarKey) await _db.profileDao.setAvatarKey(me.id, avatarKey, _ctx.clock());
         return userDto((await _db.profileDao.find())!);
       });
 

@@ -276,10 +276,11 @@ void main() {
     for (final rules in ['backup_rules.xml', 'data_extraction_rules.xml']) {
       final xml = File('android/app/src/main/res/xml/$rules').readAsStringSync();
       expect(xml, contains('<include domain="root" path="app_flutter/$dbName"/>'), reason: rules);
-      // The only include is the database file; the WAL side files and secure storage are excluded explicitly.
+      // The only include is the database file, so secure storage is out by construction; the WAL side files are
+      // excluded explicitly (an <exclude> outside the include list fails Android lint, SA9).
       expect(RegExp('<include ').allMatches(xml).length, rules == 'backup_rules.xml' ? 1 : 2, reason: rules);
       expect(xml, contains('path="app_flutter/$dbName-wal"'), reason: rules);
-      expect(xml, contains('FlutterSecureStorage.xml'), reason: rules);
+      expect(xml, isNot(contains('domain="sharedpref"')), reason: rules);
     }
   });
 

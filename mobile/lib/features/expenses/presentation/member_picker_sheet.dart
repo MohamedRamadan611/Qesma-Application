@@ -261,7 +261,7 @@ class _UnitRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: kMinTouch),
         child: Row(
           children: [
-            ExcludeSemantics(child: MemberAvatar(memberId: member.id, name: member.displayName, size: 36)),
+            ExcludeSemantics(child: MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 36)),
             const SizedBox(width: QesmaSpacing.sm + 4),
             Expanded(child: ExcludeSemantics(child: Text(member.displayName, style: theme.textTheme.titleMedium))),
             IconButton(icon: const Icon(Icons.remove_circle_outline), tooltip: l10n.expenseItzQuantityMinus, onPressed: units > 0 ? () => onStep(-1) : null),
@@ -411,7 +411,7 @@ class MemberPickRow extends StatelessWidget {
             child: Row(
               children: [
                 if (multi) Checkbox(value: selected, onChanged: (_) => onTap()) else SizedBox(width: kMinTouch, child: selected ? Icon(Icons.check, color: context.colors.primary) : null),
-                MemberAvatar(memberId: member.id, name: member.displayName, size: 36),
+                MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 36),
                 const SizedBox(width: QesmaSpacing.sm + 4),
                 Expanded(
                   child: Wrap(

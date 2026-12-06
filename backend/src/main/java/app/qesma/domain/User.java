@@ -33,6 +33,9 @@ public class User {
     @Column(name = "display_name", nullable = false)
     private String displayName;
 
+    @Column(name = "avatar_key")
+    private String avatarKey;
+
     @Column(name = "email_verified_at")
     private Instant emailVerifiedAt;
 
@@ -79,6 +82,14 @@ public class User {
 
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
+    }
+
+    public String getAvatarKey() {
+        return avatarKey;
+    }
+
+    public void setAvatarKey(String avatarKey) {
+        this.avatarKey = avatarKey;
     }
 
     public Instant getCreatedAt() {

@@ -138,9 +138,9 @@ class GroupDetailController extends Notifier<GroupDetailState> {
 
   Future<ApiFailure?> delete() => _change(() => _repo.delete(gid), reload: false);
 
-  Future<ApiFailure?> addMember(String name) => _change(() => _repo.addMember(gid, name));
+  Future<ApiFailure?> addMember(String name, {String? avatarKey}) => _change(() => _repo.addMember(gid, name, avatarKey: avatarKey));
 
-  Future<ApiFailure?> renameMember(String mid, String name) => _change(() => _repo.renameMember(gid, mid, name));
+  Future<ApiFailure?> renameMember(String mid, String? name, {({String? key})? avatar}) => _change(() => _repo.renameMember(gid, mid, name, avatar: avatar));
 
   /// SA19: sets (1..100) or clears (null) the member's default share; the group is re-read so the members carry it.
   Future<ApiFailure?> setDefaultShare(String mid, int? units) => _change(() => _repo.setMemberDefaultShare(gid, mid, units));

@@ -37,20 +37,22 @@ public final class GroupDtos {
         }
     }
 
-    public record CreateMemberRequest(String displayName) {
+    /** {@code avatarKey}: optional key of a bundled avatar, {@code ^[a-z0-9_]{1,32}$} (A202). */
+    public record CreateMemberRequest(String displayName, String avatarKey) {
     }
 
     /**
      * Every field is optional but at least one must be sent. {@code role} (ADMIN or MEMBER) is the Owner's;
      * {@code status} (ACTIVE or LEFT) is the Owner's and Admin's. {@code defaultShareUnits} (1..100, A188) prefills the
      * SHARES editor only and needs the same permission as a rename; {@code clearDefaultShareUnits} = true clears it
-     * (A193). Nothing else can be set (B12, A80).
+     * (A193). {@code avatarKey} / {@code clearAvatarKey} (A202) work the same way, only for a member without an account.
+     * Nothing else can be set (B12, A80).
      */
     public record UpdateMemberRequest(String displayName, String role, String status, Integer defaultShareUnits,
-                                      Boolean clearDefaultShareUnits) {
+                                      Boolean clearDefaultShareUnits, String avatarKey, Boolean clearAvatarKey) {
 
         public UpdateMemberRequest(String displayName, String role, String status) {
-            this(displayName, role, status, null, null);
+            this(displayName, role, status, null, null, null, null);
         }
     }
 
@@ -60,14 +62,15 @@ public final class GroupDtos {
     /**
      * A member. {@code isYou} is true for the member that represents the signed-in user (the group owner, who is
      * member #1 of every group they create); it is computed by the server and cannot be set by a client.
+     * {@code avatarKey}: for a member with an account, the key from that account's profile (A202); null = no avatar.
      */
     public record MemberDto(UUID id, String displayName, int sortOrder, Instant createdAt,
                             @JsonProperty("isYou") boolean isYou, String role, String status, boolean hasAccount,
-                            Integer defaultShareUnits) {
+                            Integer defaultShareUnits, String avatarKey) {
         static MemberDto from(Member m, UUID callerUserId) {
             return new MemberDto(m.getId(), m.getDisplayName(), m.getSortOrder(), m.getCreatedAt(),
                     m.getUserId() != null && m.getUserId().equals(callerUserId), m.getRole(), m.getStatus(),
-                    m.getUserId() != null, m.getDefaultShareUnits());
+                    m.getUserId() != null, m.getDefaultShareUnits(), m.getAvatarKey());
         }
     }
 

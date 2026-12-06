@@ -85,7 +85,8 @@ void main() {
 
   Future<void> tapText(WidgetTester tester, String text) async {
     await reveal(tester, text);
-    await tester.ensureVisible(find.text(text).first);
+    await Scrollable.ensureVisible(tester.element(find.text(text).first), alignment: 0.5); // clear of the bottom bar
+    await tester.pumpAndSettle();
     await tester.tap(find.text(text).first);
     await tester.pumpAndSettle();
   }
@@ -143,7 +144,7 @@ void main() {
         expect(names, unorderedEquals(['Dahab trip', 'Flat']), reason: 'the old group is gone');
         expect(find.text(l10n.backupRestoreDone), findsOneWidget);
         // The groups list shows the restored data, not the cached old list.
-        expect(find.text('Dahab trip').evaluate().length + find.text('Flat').evaluate().length, greaterThan(0), reason: 'at 2x text only one card may be on screen');
+        expect(find.text('Dahab trip', skipOffstage: false).evaluate().length + find.text('Flat', skipOffstage: false).evaluate().length, greaterThan(0), reason: 'at 2x text the cards may start below the summary card');
         expect(find.text('Siwa'), findsNothing);
       });
 

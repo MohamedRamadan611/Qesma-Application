@@ -308,7 +308,7 @@ class _ShareRow extends StatelessWidget {
 
     final header = Row(
       children: [
-        MemberAvatar(memberId: member.id, name: member.displayName, size: 36),
+        MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 36),
         const SizedBox(width: QesmaSpacing.sm + 4),
         Expanded(
           child: Wrap(

@@ -5,6 +5,7 @@ import 'package:qesma_engine/qesma_engine.dart';
 
 import '../db/local_database.dart';
 import '../db/name_key.dart';
+import '../service/field_rules.dart';
 import 'backup_format.dart';
 
 /// Reads and checks a backup file entirely in memory, before the importer touches the database (STANDALONE_SPEC 6.2).
@@ -26,7 +27,8 @@ abstract final class BackupValidator {
   /// 12 (SA18, Java V23) added SHARES (expenses.period_from/to, expense_splits.share_units/present_from/present_to), the
   /// member default weight and the group budget and trip dates: all optional on import (absent = NULL), and a SHARES
   /// expense is checked against the V23 rules and recomputed by the engine before anything is written.
-  static const int currentSchemaVersion = 12;
+  /// 13 (SA21, A202) added the avatar key of the profile and of members: optional on import (absent = no avatar).
+  static const int currentSchemaVersion = 13;
 
   static BackupData parse(Uint8List bytes, {int maxBytes = maxBackupBytes}) {
     if (bytes.isEmpty) throw const BackupException(BackupError.unreadable);
@@ -119,6 +121,7 @@ abstract final class BackupValidator {
         createdAt: r.timestamp('created_at'),
         updatedAt: r.timestamp('updated_at'),
         singleton: r.integer('singleton', min: 1, max: 1),
+        avatarKey: r.optAvatarKey('avatar_key'), // schema 13 (A202); older files have none
       );
 
   static PaymentHandleRow _handle(_Reader r) => PaymentHandleRow(
@@ -164,6 +167,7 @@ abstract final class BackupValidator {
         createdAt: r.timestamp('created_at'),
         // Schema 12 (A188): the SHARES prefill; older files have none.
         defaultShareUnits: r.optInteger('default_share_units', min: Limits.minShareUnits, max: Limits.maxShareUnits),
+        avatarKey: r.optAvatarKey('avatar_key'), // schema 13 (A202); older files have none
       );
 
   static ExpenseRow _expense(_Reader r) {
@@ -674,6 +678,12 @@ final class _Reader {
       map[key] == null ? null : string(key, min: min, max: max, trimmed: trimmed);
 
   String id(String key) => string(key, min: 36, max: 36);
+
+  String? optAvatarKey(String key) {
+    final v = optString(key, min: 1, max: 32);
+    if (v != null && !FieldRules.avatarKeyFormat.hasMatch(v)) _fail(key);
+    return v;
+  }
 
   String? optId(String key) => map[key] == null ? null : id(key);
 

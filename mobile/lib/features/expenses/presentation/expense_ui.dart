@@ -15,6 +15,12 @@ String Function(String memberId) memberNameResolver(GroupDto? group, AppLocaliza
   return (id) => names[id] ?? l10n.expenseUnknownMember;
 }
 
+/// The avatar key of a member of [group]; null for an unknown id (the initial is shown).
+String? Function(String memberId) memberAvatarResolver(GroupDto? group) {
+  final keys = <String, String?>{for (final m in group?.members ?? const <MemberDto>[]) m.id: m.avatarKey};
+  return (id) => keys[id];
+}
+
 /// `2026-10-18`, Western digits, kept left-to-right inside Arabic text.
 String dateText(Date date) => ltrIsolate(date.toString());
 

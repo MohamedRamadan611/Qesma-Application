@@ -133,7 +133,7 @@ class _Body extends ConsumerWidget {
     Widget party(String roleLabel, String id, String name, String? says, {required bool isPayer}) => MergeSemantics(
           child: Row(
             children: [
-              MemberAvatar(memberId: id, name: name, size: 44),
+              MemberAvatar(memberId: id, name: name, avatarKey: memberAvatarResolver(group)(id), size: 44),
               const SizedBox(width: QesmaSpacing.sm + 4),
               Expanded(
                 child: Column(

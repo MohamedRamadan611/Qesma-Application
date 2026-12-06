@@ -27,8 +27,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/me")
 public class MeController {
 
-    /** Validated and trimmed in the service (1 to 60 characters). */
-    public record UpdateMeRequest(String displayName) {
+    /**
+     * {@code displayName}: validated and trimmed in the service (1 to 60 characters). {@code avatarKey}: optional, absent
+     * means no change; {@code clearAvatarKey} = true removes it; sending both is a 422 (A202).
+     */
+    public record UpdateMeRequest(String displayName, String avatarKey, Boolean clearAvatarKey) {
     }
 
     /** Both passwords are checked by the password policy in the service; the sizes only bound the request. */
@@ -98,7 +101,8 @@ public class MeController {
 
     @PatchMapping
     public UserDto update(@RequestBody UpdateMeRequest request) {
-        return UserDto.from(users.updateDisplayName(currentUser.id(), request.displayName()), prefs.isEnabled(currentUser.id()));
+        return UserDto.from(users.updateProfile(currentUser.id(), request.displayName(),
+                request.avatarKey(), Boolean.TRUE.equals(request.clearAvatarKey())), prefs.isEnabled(currentUser.id()));
     }
 
     /**

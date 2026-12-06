@@ -72,9 +72,8 @@ void main() {
       // Group home: the compact card with the meter as the backend sent it (150.00 left).
       await go(Routes.group(gid));
       expect(find.text(l10n.poolBalanceLabel), findsOneWidget);
-      expect(find.text(l10n.poolRemaining), findsOneWidget);
       expect(find.text(money(15000)), findsOneWidget);
-      expect(find.text(l10n.poolAddDeposit), findsOneWidget);
+      expect(find.byTooltip(l10n.poolAddDeposit), findsOneWidget);
 
       // No treasurer: no card.
       await go(Routes.group(plainGid));
@@ -87,7 +86,10 @@ void main() {
       expect(find.text(l10n.poolSpent), findsOneWidget);
       expect(find.text(money(45000)), findsOneWidget);
       expect(find.text(money(15000)), findsOneWidget);
-      expect(find.text(money(30000)), findsNWidgets(2), reason: 'two deposits of 300.00');
+      // At 2x text the second deposit is built only after scrolling.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(find.text(money(30000), skipOffstage: false), findsNWidgets(2), reason: 'two deposits of 300.00');
 
       // Overdraft: said in words with a warning icon, never a bare red number.
       await go(Routes.pool(overdraftGid));

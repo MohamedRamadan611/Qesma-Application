@@ -19,6 +19,21 @@ abstract final class FieldRules {
     return name;
   }
 
+  static final RegExp avatarKeyFormat = RegExp(r'^[a-z0-9_]{1,32}$');
+
+  /// A202: only the format is checked. Null means "no avatar" / "not sent".
+  static void avatarKey(String? key) {
+    if (key != null && !avatarKeyFormat.hasMatch(key)) {
+      throw LocalApiException.validation('avatarKey must be 1 to 32 characters of a-z, 0-9 or _');
+    }
+  }
+
+  /// A202: a PATCH sends a value or `clearAvatarKey`, never both.
+  static void avatarPatch(String? key, bool clear) {
+    if (key != null && clear) throw LocalApiException.validation('avatarKey and clearAvatarKey cannot both be sent');
+    avatarKey(key);
+  }
+
   static String groupType(String? raw) {
     final type = javaStrip(raw ?? '').toUpperCase();
     if (!groupTypes.contains(type)) {

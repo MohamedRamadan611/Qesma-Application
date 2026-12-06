@@ -159,6 +159,7 @@ class _BalancesTabState extends ConsumerState<BalancesTab> {
                       _transferCard(
                         transfers[i],
                         nameOf,
+                        memberAvatarResolver(group),
                         group.yourMemberId,
                         canRecordForOthers,
                         remind: features.reminderTones
@@ -214,6 +215,7 @@ class _BalancesTabState extends ConsumerState<BalancesTab> {
                     MemberNetRow(
                       memberId: net.memberId,
                       name: nameOf(net.memberId),
+                      avatarKey: members[net.memberId]?.avatarKey,
                       netMinor: net.netMinor,
                       isYou: members[net.memberId]?.isYou ?? false,
                     ),
@@ -241,6 +243,7 @@ extension on _BalancesTabState {
   Widget _transferCard(
     TransferView t,
     String Function(String) nameOf,
+    String? Function(String) avatarOf,
     String you,
     bool canRecordForOthers, {
     required RemindState remind,
@@ -252,6 +255,7 @@ extension on _BalancesTabState {
     return TransferCard(
       transfer: t,
       nameOf: nameOf,
+      avatarOf: avatarOf,
       role: role,
       onRecord: role == TransferRole.other && !canRecordForOthers ? null : () => _record(seed),
       remind: remind,

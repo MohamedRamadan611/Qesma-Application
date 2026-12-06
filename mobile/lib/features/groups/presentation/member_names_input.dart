@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/theme/palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 
@@ -13,10 +14,14 @@ String memberNameKey(String name) => name.trim().replaceAll(RegExp(r'\s+'), ' ')
 /// Optional list of name-only members collected on the create-group screen.
 /// The names are created after the group exists; the owner is added by the backend.
 class MemberNamesInput extends StatefulWidget {
-  const MemberNamesInput({super.key, required this.names, required this.onChanged, this.enabled = true});
+  const MemberNamesInput({super.key, required this.names, required this.onChanged, required this.avatars, required this.onAvatar, this.enabled = true});
 
   final List<String> names;
   final ValueChanged<List<String>> onChanged;
+
+  /// Chosen avatar per name; a name without an entry shows its initial.
+  final Map<String, String> avatars;
+  final void Function(String name, String? avatarKey) onAvatar;
   final bool enabled;
 
   @override
@@ -31,6 +36,11 @@ class _MemberNamesInputState extends State<MemberNamesInput> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickAvatar(String name) async {
+    final choice = await showAvatarPicker(context, memberId: name, name: name, selected: widget.avatars[name]);
+    if (choice != null && mounted) widget.onAvatar(name, choice.key);
   }
 
   void _add() {
@@ -90,12 +100,17 @@ class _MemberNamesInputState extends State<MemberNamesInput> {
             children: [
               for (final name in widget.names)
                 InputChip(
+                  avatar: MemberAvatar(memberId: name, name: name, avatarKey: widget.avatars[name]),
                   label: Text(name),
+                  tooltip: l10n.avatarChangeFor(name),
+                  onPressed: widget.enabled ? () => _pickAvatar(name) : null,
                   deleteButtonTooltipMessage: l10n.groupMembersRemove(name),
                   onDeleted: widget.enabled ? () => widget.onChanged([...widget.names]..remove(name)) : null,
                 ),
             ],
           ),
+          const SizedBox(height: QesmaSpacing.xs),
+          Text(l10n.avatarHintChips, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.textHelper)),
         ],
       ],
     );

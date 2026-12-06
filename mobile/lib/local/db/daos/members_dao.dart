@@ -20,6 +20,7 @@ class MembersDao extends DatabaseAccessor<LocalDatabase> with _$MembersDaoMixin 
     String? userId,
     String role = 'MEMBER',
     int? joinedAt,
+    String? avatarKey,
   }) =>
       into(members).insert(MembersCompanion.insert(
         id: id,
@@ -31,6 +32,7 @@ class MembersDao extends DatabaseAccessor<LocalDatabase> with _$MembersDaoMixin 
         role: Value(role),
         joinedAt: Value(joinedAt),
         createdAt: createdAt,
+        avatarKey: Value(avatarKey),
       ));
 
   Future<MemberRow?> findById(String id) => (select(members)..where((m) => m.id.equals(id))).getSingleOrNull();
@@ -52,6 +54,10 @@ class MembersDao extends DatabaseAccessor<LocalDatabase> with _$MembersDaoMixin 
   /// A188: the SHARES form prefill (null = none); never touches an existing expense.
   Future<int> setDefaultShareUnits(String id, int? units) => (update(members)..where((m) => m.id.equals(id)))
       .write(MembersCompanion(defaultShareUnits: Value(units)));
+
+  /// A202: null = no avatar.
+  Future<int> setAvatarKey(String id, String? key) =>
+      (update(members)..where((m) => m.id.equals(id))).write(MembersCompanion(avatarKey: Value(key)));
 
   /// Hard delete (A23); fails at the foreign keys if the member is referenced by the ledger.
   Future<int> deleteMember(String id) => (delete(members)..where((m) => m.id.equals(id))).go();

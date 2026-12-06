@@ -20,11 +20,12 @@ import 'settlement_status_chip.dart';
 /// P13-02: "Yousef says he paid you 720.00" with "Received" and "Not received yet" for one PENDING payment addressed
 /// to the signed-in person. Names and amount are the server's; the buttons only call the confirm / dispute actions.
 class ReceiverCard extends ConsumerWidget {
-  const ReceiverCard({super.key, required this.gid, required this.settlement, required this.nameOf});
+  const ReceiverCard({super.key, required this.gid, required this.settlement, required this.nameOf, required this.avatarOf});
 
   final String gid;
   final SettlementView settlement;
   final String Function(String memberId) nameOf;
+  final String? Function(String memberId) avatarOf;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,7 +47,7 @@ class ReceiverCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              MemberAvatar(memberId: settlement.fromMemberId, name: from, size: 40),
+              MemberAvatar(memberId: settlement.fromMemberId, name: from, avatarKey: avatarOf(settlement.fromMemberId), size: 40),
               const SizedBox(width: QesmaSpacing.sm + 4),
               Expanded(
                 child: Semantics(
@@ -107,6 +108,7 @@ class IncomingPaymentsSection extends ConsumerWidget {
     final items = ref.watch(incomingPaymentsProvider(group.id)).value ?? const <SettlementView>[];
     if (items.isEmpty) return const SizedBox.shrink();
     final nameOf = memberNameResolver(group, l10n);
+    final avatarOf = memberAvatarResolver(group);
     return Padding(
       padding: const EdgeInsets.only(bottom: QesmaSpacing.md),
       child: Column(
@@ -118,7 +120,7 @@ class IncomingPaymentsSection extends ConsumerWidget {
           ),
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) const SizedBox(height: QesmaSpacing.sm + 4),
-            ReceiverCard(gid: group.id, settlement: items[i], nameOf: nameOf),
+            ReceiverCard(gid: group.id, settlement: items[i], nameOf: nameOf, avatarOf: avatarOf),
           ],
         ],
       ),
@@ -197,6 +199,7 @@ class _IncomingSheet extends ConsumerWidget {
     final incoming = ref.watch(incomingPaymentsProvider(gid));
     final items = incoming.value ?? const <SettlementView>[];
     final nameOf = memberNameResolver(group, l10n);
+    final avatarOf = memberAvatarResolver(group);
     // Everything answered: close by itself, the banner is gone as well.
     if (items.isEmpty && incoming.hasValue) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -210,7 +213,7 @@ class _IncomingSheet extends ConsumerWidget {
         children: [
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) const SizedBox(height: QesmaSpacing.sm + 4),
-            ReceiverCard(gid: gid, settlement: items[i], nameOf: nameOf),
+            ReceiverCard(gid: gid, settlement: items[i], nameOf: nameOf, avatarOf: avatarOf),
           ],
         ],
       ),

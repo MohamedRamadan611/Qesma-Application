@@ -11,9 +11,17 @@ part 'update_me_request.g.dart';
 /// UpdateMeRequest
 ///
 /// Properties:
+/// * [avatarKey] 
+/// * [clearAvatarKey] 
 /// * [displayName] 
 @BuiltValue()
 abstract class UpdateMeRequest implements Built<UpdateMeRequest, UpdateMeRequestBuilder> {
+  @BuiltValueField(wireName: r'avatarKey')
+  String? get avatarKey;
+
+  @BuiltValueField(wireName: r'clearAvatarKey')
+  bool? get clearAvatarKey;
+
   @BuiltValueField(wireName: r'displayName')
   String get displayName;
 
@@ -40,6 +48,20 @@ class _$UpdateMeRequestSerializer implements PrimitiveSerializer<UpdateMeRequest
     UpdateMeRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.avatarKey != null) {
+      yield r'avatarKey';
+      yield serializers.serialize(
+        object.avatarKey,
+        specifiedType: const FullType(String),
+      );
+    }
+    if (object.clearAvatarKey != null) {
+      yield r'clearAvatarKey';
+      yield serializers.serialize(
+        object.clearAvatarKey,
+        specifiedType: const FullType(bool),
+      );
+    }
     yield r'displayName';
     yield serializers.serialize(
       object.displayName,
@@ -68,6 +90,20 @@ class _$UpdateMeRequestSerializer implements PrimitiveSerializer<UpdateMeRequest
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'avatarKey':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.avatarKey = valueDes;
+          break;
+        case r'clearAvatarKey':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.clearAvatarKey = valueDes;
+          break;
         case r'displayName':
           final valueDes = serializers.deserialize(
             value,

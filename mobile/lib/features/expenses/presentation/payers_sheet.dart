@@ -274,7 +274,7 @@ class _PayerRow extends StatelessWidget {
           checked: checked,
           child: SizedBox(width: kMinTouch, height: kMinTouch, child: Checkbox(value: checked, onChanged: (_) => onToggle())),
         ),
-        MemberAvatar(memberId: member.id, name: member.displayName, size: 36),
+        MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 36),
         const SizedBox(width: QesmaSpacing.sm + 4),
         Expanded(
           child: Wrap(

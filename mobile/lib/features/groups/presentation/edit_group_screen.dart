@@ -441,7 +441,7 @@ class _PoolSection extends StatelessWidget {
             padding: const EdgeInsets.all(QesmaSpacing.sm + 4),
             child: Row(
               children: [
-                if (id != null) ...[MemberAvatar(memberId: id, name: name, size: 36), const SizedBox(width: QesmaSpacing.sm)]
+                if (id != null) ...[MemberAvatar(memberId: id, name: name, avatarKey: memberAvatarResolver(group)(id), size: 36), const SizedBox(width: QesmaSpacing.sm)]
                 else ...[Icon(Icons.savings_outlined, color: context.colors.textHelper), const SizedBox(width: QesmaSpacing.sm)],
                 Expanded(
                   child: Column(

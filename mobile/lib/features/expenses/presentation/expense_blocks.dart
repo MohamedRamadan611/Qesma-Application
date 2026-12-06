@@ -46,10 +46,11 @@ class SectionCard extends StatelessWidget {
 /// Payers: who paid how much, then the payers' own sum. No "matches 100%" tick: whether
 /// the payers cover the total is the server's rule, not something this page re-checks.
 class PayersBlock extends StatelessWidget {
-  const PayersBlock({super.key, required this.expense, required this.nameOf, required this.yourMemberId});
+  const PayersBlock({super.key, required this.expense, required this.nameOf, required this.avatarOf, required this.yourMemberId});
 
   final ExpenseView expense;
   final String Function(String) nameOf;
+  final String? Function(String) avatarOf;
   final String? yourMemberId;
 
   @override
@@ -65,7 +66,7 @@ class PayersBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final p in lines) ...[
-            _PersonRow(memberId: p.memberId, name: nameOf(p.memberId), isYou: p.memberId == yourMemberId, amountMinor: p.amountMinor),
+            _PersonRow(memberId: p.memberId, name: nameOf(p.memberId), avatarKey: avatarOf(p.memberId), isYou: p.memberId == yourMemberId, amountMinor: p.amountMinor),
             const SizedBox(height: QesmaSpacing.sm),
           ],
           DecoratedBox(
@@ -85,13 +86,14 @@ class PayersBlock extends StatelessWidget {
 }
 
 class _PersonRow extends StatefulWidget {
-  const _PersonRow({required this.memberId, required this.name, required this.isYou, required this.amountMinor, this.subline, this.sublineSpoken, this.itemsLine, this.expandable = false});
+  const _PersonRow({required this.memberId, required this.name, required this.avatarKey, required this.isYou, required this.amountMinor, this.subline, this.sublineSpoken, this.itemsLine, this.expandable = false});
 
   final String memberId;
 
   /// "Items: Pizza ×2, Cola": the names of the items this person takes part in (details page only).
   final String? itemsLine;
   final String name;
+  final String? avatarKey;
   final bool isYou;
   final int amountMinor;
   final String? subline;
@@ -124,7 +126,7 @@ class _PersonRowState extends State<_PersonRow> {
       children: [
         Row(
           children: [
-            MemberAvatar(memberId: widget.memberId, name: widget.name, size: 36),
+            MemberAvatar(memberId: widget.memberId, name: widget.name, avatarKey: widget.avatarKey, size: 36),
             const SizedBox(width: QesmaSpacing.sm + 4),
             Expanded(
               child: Wrap(
@@ -375,13 +377,14 @@ class _ChargesBox extends StatelessWidget {
 /// (items, service, tax, adjustment). Used by the details page (saved numbers) and by the bill
 /// editor (the preview's numbers). Nothing is added up here; there is no "a + b + c = total" line.
 class ShareRows extends StatelessWidget {
-  const ShareRows({super.key, required this.shares, required this.nameOf, required this.yourMemberId, this.items, this.expandable = false});
+  const ShareRows({super.key, required this.shares, required this.nameOf, required this.avatarOf, required this.yourMemberId, this.items, this.expandable = false});
 
   final List<ShareView> shares;
 
   /// The bill's items; when given, each person's row lists the names of the items they take part in.
   final List<ItemView>? items;
   final String Function(String) nameOf;
+  final String? Function(String) avatarOf;
   final String? yourMemberId;
 
   /// The editor's breakdown: the parts of each person's share are folded under their name and total until tapped.
@@ -435,6 +438,7 @@ class ShareRows extends StatelessWidget {
           _PersonRow(
             memberId: share.memberId,
             name: nameOf(share.memberId),
+            avatarKey: avatarOf(share.memberId),
             isYou: share.memberId == yourMemberId,
             amountMinor: share.owedMinor,
             subline: _subline(l10n, share)?.shown,
@@ -451,10 +455,11 @@ class ShareRows extends StatelessWidget {
 
 /// Everyone's share on the details page, straight from `shares[]`.
 class BreakdownBlock extends StatelessWidget {
-  const BreakdownBlock({super.key, required this.expense, required this.nameOf, required this.yourMemberId});
+  const BreakdownBlock({super.key, required this.expense, required this.nameOf, required this.avatarOf, required this.yourMemberId});
 
   final ExpenseView expense;
   final String Function(String) nameOf;
+  final String? Function(String) avatarOf;
   final String? yourMemberId;
 
   @override
@@ -465,7 +470,7 @@ class BreakdownBlock extends StatelessWidget {
       title: l10n.expenseBreakdownTitle,
       icon: Icons.groups_outlined,
       count: countPhrase(shares.length, one: l10n.expenseBreakdownCountOne, two: l10n.expenseBreakdownCountTwo, few: l10n.expenseBreakdownCount, many: l10n.expenseBreakdownCountMany),
-      child: ShareRows(shares: shares, nameOf: nameOf, yourMemberId: yourMemberId, items: expense.items?.toList()),
+      child: ShareRows(shares: shares, nameOf: nameOf, avatarOf: avatarOf, yourMemberId: yourMemberId, items: expense.items?.toList()),
     );
   }
 }

@@ -17,4 +17,8 @@ class ProfileDao extends DatabaseAccessor<LocalDatabase> with _$ProfileDaoMixin 
   Future<int> rename(String id, String displayName, int updatedAt) =>
       (update(localProfile)..where((p) => p.id.equals(id)))
           .write(LocalProfileCompanion(displayName: Value(displayName), updatedAt: Value(updatedAt)));
+
+  /// A202: null = no avatar.
+  Future<int> setAvatarKey(String id, String? key, int updatedAt) => (update(localProfile)..where((p) => p.id.equals(id)))
+      .write(LocalProfileCompanion(avatarKey: Value(key), updatedAt: Value(updatedAt)));
 }

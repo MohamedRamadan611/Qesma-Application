@@ -203,10 +203,10 @@ class _Content extends StatelessWidget {
           ),
         ),
         gap,
-        PayersBlock(expense: expense, nameOf: nameOf, yourMemberId: yourMemberId),
+        PayersBlock(expense: expense, nameOf: nameOf, avatarOf: memberAvatarResolver(group), yourMemberId: yourMemberId),
         if (hasItems) ...[gap, ItemsAndChargesBlock(expense: expense, nameOf: nameOf)],
         gap,
-        BreakdownBlock(expense: expense, nameOf: nameOf, yourMemberId: yourMemberId),
+        BreakdownBlock(expense: expense, nameOf: nameOf, avatarOf: memberAvatarResolver(group), yourMemberId: yourMemberId),
         const SizedBox(height: QesmaSpacing.lg),
         AppButton(
           label: split == SplitType.itemized ? l10n.expenseEditItemized : l10n.expenseEdit,

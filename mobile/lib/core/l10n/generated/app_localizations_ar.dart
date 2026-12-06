@@ -4059,4 +4059,87 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get budgetNoExpenses => 'لسه مفيش مصاريف.';
+
+  @override
+  String get avatarPickerTitle => 'اختار صورة رمزية';
+
+  @override
+  String get avatarButton => 'صورة رمزية';
+
+  @override
+  String get avatarNone => 'من غير صورة (أول حرف)';
+
+  @override
+  String avatarChangeFor(String name) {
+    return 'تغيير الصورة الرمزية لـ $name';
+  }
+
+  @override
+  String get avatarHintChips => 'اضغط على الاسم لاختيار صورة رمزية';
+
+  @override
+  String get avatarYoursInProfile => 'صورتك بتتغير من حسابك';
+
+  @override
+  String get avatarFromTheirAccount => 'الصورة من حساب صاحبها';
+
+  @override
+  String get avatarPerson01 => 'امرأة بشعر أسود مموج وبيريه مرجاني';
+
+  @override
+  String get avatarPerson02 => 'امرأة بحجاب مرجاني';
+
+  @override
+  String get avatarPerson03 => 'رجل بشعر بني محمر وكنزة كحلي';
+
+  @override
+  String get avatarPerson04 => 'رجل بقبعة قش وقميص أزرق';
+
+  @override
+  String get avatarPerson05 => 'رجل بشعر أسود مجعد ولحية';
+
+  @override
+  String get avatarPerson06 => 'امرأة بشعر نحاسي قصير ونظارة';
+
+  @override
+  String get avatarPerson07 => 'امرأة بحجاب تركواز ونظارة';
+
+  @override
+  String get avatarPerson08 => 'امرأة بتوربان وردي وحلق ذهبي';
+
+  @override
+  String get avatarPerson09 => 'امرأة بحجاب بنفسجي فاتح';
+
+  @override
+  String get avatarPerson10 => 'امرأة بحجاب كحلي';
+
+  @override
+  String get avatarPerson11 => 'امرأة بحجاب وردي منقط';
+
+  @override
+  String get avatarPerson12 => 'امرأة بشعر مجعد وبلوزة خضراء';
+
+  @override
+  String get avatarPerson13 => 'امرأة بشعر مرفوع ونظارة';
+
+  @override
+  String get avatarPerson14 => 'رجل بشعر قصير جدا وهودي مرجاني';
+
+  @override
+  String get avatarPerson15 => 'رجل بشعر مفروق على الجنب وقميص أزرق';
+
+  @override
+  String get avatarPerson16 => 'رجل حليق الرأس بلحية ونظارة';
+
+  @override
+  String get avatarPerson17 => 'رجل بطاقية بيضاء ولحية';
+
+  @override
+  String get avatarPerson18 => 'امرأة بشعر طويل ناعم';
+
+  @override
+  String get avatarPerson19 => 'رجل بشعر بني مجعد وبلوفر';
+
+  @override
+  String get avatarPerson20 => 'رجل بسماعات رأس';
 }

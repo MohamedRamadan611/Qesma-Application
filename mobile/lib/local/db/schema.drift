@@ -13,7 +13,9 @@ CREATE TABLE local_profile (
     display_name TEXT    NOT NULL CHECK (length(trim(display_name)) BETWEEN 1 AND 60),
     created_at   INTEGER NOT NULL,
     updated_at   INTEGER NOT NULL,
-    singleton    INTEGER NOT NULL DEFAULT 1 UNIQUE CHECK (singleton = 1)
+    singleton    INTEGER NOT NULL DEFAULT 1 UNIQUE CHECK (singleton = 1),
+    -- Schema 13 (A202, Java V24): key of a bundled avatar. Only the format is checked, so new art needs no migration.
+    avatar_key   TEXT    CHECK (avatar_key IS NULL OR (length(avatar_key) BETWEEN 1 AND 32 AND avatar_key NOT GLOB '*[^a-z0-9_]*'))
 ) STRICT AS LocalProfileRow;
 
 -- New: one row (id = 1) written when the database is created; SA5 fills the export fields and (schema 2) the
@@ -81,6 +83,8 @@ CREATE TABLE members (
     created_at   INTEGER NOT NULL,
     -- Schema 12 (A188, Java V23): the default weight, a SHARES form prefill only.
     default_share_units INTEGER CHECK (default_share_units IS NULL OR default_share_units BETWEEN 1 AND 100),
+    -- Schema 13 (A202): the avatar of a member without an account; the linked member shows local_profile.avatar_key.
+    avatar_key   TEXT    CHECK (avatar_key IS NULL OR (length(avatar_key) BETWEEN 1 AND 32 AND avatar_key NOT GLOB '*[^a-z0-9_]*')),
     CONSTRAINT uq_members_group_sort_order UNIQUE (group_id, sort_order),
     CONSTRAINT uq_members_group_name_key UNIQUE (group_id, name_key),
     CONSTRAINT ck_members_owner_linked_active CHECK (role <> 'OWNER' OR (user_id IS NOT NULL AND status = 'ACTIVE')),

@@ -6127,6 +6127,505 @@ i1.GeneratedColumn<String> _column_102(String aliasedName) =>
       $customConstraints:
           'CHECK (present_to IS NULL OR date(present_to) IS present_to)',
     );
+
+final class Schema13 extends i0.VersionedSchema {
+  Schema13({required super.database}) : super(version: 13);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    localProfile,
+    localMeta,
+    members,
+    expenseGroups,
+    ixExpenseGroupsOwnerCreated,
+    expenseGroupsTreasurerInsert,
+    expenseGroupsTreasurerUpdate,
+    uxMembersGroupUser,
+    uxMembersGroupOwner,
+    expenses,
+    ixExpensesGroupList,
+    ixExpensesGroupCategory,
+    ixExpensesGroup,
+    ixExpensesPool,
+    expensePayers,
+    ixExpensePayersMember,
+    expenseSplits,
+    ixExpenseSplitsMember,
+    expenseItems,
+    expenseItemAssignees,
+    ixExpenseItemAssigneesMember,
+    expenseRevisions,
+    expenseRevisionsAppendOnly,
+    settlements,
+    ixSettlementsGroupList,
+    ixSettlementsGroupConfirmed,
+    ixSettlementsFromMember,
+    ixSettlementsToMember,
+    ixSettlementsDeposits,
+    paymentHandles,
+    idempotencyKeys,
+    ixIdempotencyKeysCreated,
+    fuelPrices,
+  ];
+  late final Shape31 localProfile = Shape31(
+    source: i0.VersionedTable(
+      entityName: 'local_profile',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_103,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape25 localMeta = Shape25(
+    source: i0.VersionedTable(
+      entityName: 'local_meta',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'CHECK((last_export_at IS NULL)=(last_export_format_version IS NULL))',
+      ],
+      columns: [
+        _column_5,
+        _column_6,
+        _column_2,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_71,
+        _column_77,
+        _column_78,
+        _column_79,
+        _column_80,
+        _column_81,
+        _column_91,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape32 members = Shape32(
+    source: i0.VersionedTable(
+      entityName: 'members',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'CONSTRAINT uq_members_group_sort_order UNIQUE(group_id, sort_order)',
+        'CONSTRAINT uq_members_group_name_key UNIQUE(group_id, name_key)',
+        'CONSTRAINT ck_members_owner_linked_active CHECK(role <> \'OWNER\' OR(user_id IS NOT NULL AND status = \'ACTIVE\'))',
+        'CONSTRAINT ck_members_left_at CHECK((status = \'LEFT\')=(left_at IS NOT NULL))',
+        'CONSTRAINT ck_members_left_linked CHECK(status <> \'LEFT\' OR user_id IS NOT NULL)',
+      ],
+      columns: [
+        _column_0,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_2,
+        _column_93,
+        _column_103,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape28 expenseGroups = Shape28(
+    source: i0.VersionedTable(
+      entityName: 'expense_groups',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_2,
+        _column_3,
+        _column_14,
+        _column_15,
+        _column_72,
+        _column_92,
+        _column_94,
+        _column_95,
+        _column_96,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixExpenseGroupsOwnerCreated = i1.Index(
+    'ix_expense_groups_owner_created',
+    'CREATE INDEX ix_expense_groups_owner_created ON expense_groups (owner_user_id, created_at DESC, id DESC)',
+  );
+  final i1.Trigger expenseGroupsTreasurerInsert = i1.Trigger(
+    'CREATE TRIGGER expense_groups_treasurer_insert BEFORE INSERT ON expense_groups WHEN NEW.treasurer_member_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM members WHERE id = NEW.treasurer_member_id AND group_id = NEW.id) BEGIN SELECT RAISE (ABORT, \'the treasurer must be a member of the same group\');END',
+    'expense_groups_treasurer_insert',
+  );
+  final i1.Trigger expenseGroupsTreasurerUpdate = i1.Trigger(
+    'CREATE TRIGGER expense_groups_treasurer_update BEFORE UPDATE OF treasurer_member_id ON expense_groups WHEN NEW.treasurer_member_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM members WHERE id = NEW.treasurer_member_id AND group_id = NEW.id) BEGIN SELECT RAISE (ABORT, \'the treasurer must be a member of the same group\');END',
+    'expense_groups_treasurer_update',
+  );
+  final i1.Index uxMembersGroupUser = i1.Index(
+    'ux_members_group_user',
+    'CREATE UNIQUE INDEX ux_members_group_user ON members (group_id, user_id) WHERE user_id IS NOT NULL',
+  );
+  final i1.Index uxMembersGroupOwner = i1.Index(
+    'ux_members_group_owner',
+    'CREATE UNIQUE INDEX ux_members_group_owner ON members (group_id) WHERE role = \'OWNER\'',
+  );
+  late final Shape29 expenses = Shape29(
+    source: i0.VersionedTable(
+      entityName: 'expenses',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'CONSTRAINT ck_expenses_period CHECK((period_from IS NULL AND period_to IS NULL)OR(split_type = \'SHARES\' AND period_from IS NOT NULL AND period_to IS NOT NULL AND period_to >= period_from AND julianday(period_to) - julianday(period_from) <= 365))',
+        'CONSTRAINT ck_expenses_charge_one_form CHECK(NOT(discount_bps IS NOT NULL AND discount_amount_minor IS NOT NULL)AND NOT(service_bps IS NOT NULL AND service_amount_minor IS NOT NULL)AND NOT(tax_bps IS NOT NULL AND tax_amount_minor IS NOT NULL))',
+        'CONSTRAINT ck_expenses_itemized_columns CHECK(split_type = \'ITEMIZED\' OR(subtotal_minor IS NULL AND service_bps IS NULL AND service_minor IS NULL AND tax_bps IS NULL AND tax_minor IS NULL AND tax_base IS NULL AND adjustment_minor IS NULL AND discount_bps IS NULL AND discount_amount_minor IS NULL AND discount_minor IS NULL AND service_amount_minor IS NULL AND tax_amount_minor IS NULL AND delivery_minor IS NULL))',
+        'CONSTRAINT ck_expenses_itemized_charges CHECK(split_type <> \'ITEMIZED\' OR(subtotal_minor IS NOT NULL AND subtotal_minor > 0 AND discount_minor IS NOT NULL AND discount_minor >= 0 AND discount_minor < subtotal_minor AND service_minor IS NOT NULL AND service_minor >= 0 AND tax_minor IS NOT NULL AND tax_minor >= 0 AND delivery_minor IS NOT NULL AND delivery_minor >= 0 AND adjustment_minor IS NOT NULL AND total_minor = subtotal_minor - discount_minor + service_minor + tax_minor + delivery_minor + adjustment_minor AND((discount_bps IS NOT NULL OR discount_amount_minor IS NOT NULL)=(discount_minor > 0))AND(discount_amount_minor IS NULL OR discount_minor = discount_amount_minor)AND(service_bps IS NOT NULL OR service_amount_minor IS NOT NULL OR service_minor = 0)AND(service_amount_minor IS NULL OR service_minor = service_amount_minor)AND(tax_bps IS NOT NULL OR tax_amount_minor IS NOT NULL OR tax_minor = 0)AND(tax_amount_minor IS NULL OR tax_minor = tax_amount_minor)AND((tax_bps IS NULL AND tax_amount_minor IS NULL)=(tax_base IS NULL))))',
+      ],
+      columns: [
+        _column_0,
+        _column_16,
+        _column_25,
+        _column_97,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_2,
+        _column_3,
+        _column_37,
+        _column_14,
+        _column_70,
+        _column_73,
+        _column_82,
+        _column_83,
+        _column_84,
+        _column_85,
+        _column_86,
+        _column_89,
+        _column_98,
+        _column_99,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixExpensesGroupList = i1.Index(
+    'ix_expenses_group_list',
+    'CREATE INDEX ix_expenses_group_list ON expenses (group_id, expense_date DESC, created_at DESC, id DESC) WHERE deleted_at IS NULL',
+  );
+  final i1.Index ixExpensesGroupCategory = i1.Index(
+    'ix_expenses_group_category',
+    'CREATE INDEX ix_expenses_group_category ON expenses (group_id, category) WHERE deleted_at IS NULL',
+  );
+  final i1.Index ixExpensesGroup = i1.Index(
+    'ix_expenses_group',
+    'CREATE INDEX ix_expenses_group ON expenses (group_id)',
+  );
+  final i1.Index ixExpensesPool = i1.Index(
+    'ix_expenses_pool',
+    'CREATE INDEX ix_expenses_pool ON expenses (group_id) WHERE paid_from_pool = 1',
+  );
+  late final Shape5 expensePayers = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'expense_payers',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: ['PRIMARY KEY(expense_id, member_id)'],
+      columns: [_column_38, _column_39, _column_40],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixExpensePayersMember = i1.Index(
+    'ix_expense_payers_member',
+    'CREATE INDEX ix_expense_payers_member ON expense_payers (member_id)',
+  );
+  late final Shape30 expenseSplits = Shape30(
+    source: i0.VersionedTable(
+      entityName: 'expense_splits',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'PRIMARY KEY(expense_id, member_id)',
+        'CONSTRAINT ck_expense_splits_presence CHECK((present_from IS NULL AND present_to IS NULL)OR(share_units IS NOT NULL AND present_from IS NOT NULL AND present_to IS NOT NULL AND present_to >= present_from))',
+        'CONSTRAINT ck_expense_splits_shares_not_itemized CHECK(share_units IS NULL OR items_minor IS NULL)',
+        'CONSTRAINT ck_expense_splits_breakdown CHECK((items_minor IS NULL AND discount_minor IS NULL AND service_minor IS NULL AND tax_minor IS NULL AND adjustment_minor IS NULL AND delivery_minor IS NULL)OR(items_minor IS NOT NULL AND items_minor >= 0 AND discount_minor IS NOT NULL AND discount_minor >= 0 AND discount_minor <= items_minor AND service_minor IS NOT NULL AND service_minor >= 0 AND tax_minor IS NOT NULL AND tax_minor >= 0 AND delivery_minor IS NOT NULL AND delivery_minor >= 0 AND adjustment_minor IS NOT NULL AND owed_minor = items_minor - discount_minor + service_minor + tax_minor + delivery_minor + adjustment_minor))',
+      ],
+      columns: [
+        _column_38,
+        _column_39,
+        _column_41,
+        _column_42,
+        _column_31,
+        _column_33,
+        _column_35,
+        _column_84,
+        _column_90,
+        _column_100,
+        _column_101,
+        _column_102,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixExpenseSplitsMember = i1.Index(
+    'ix_expense_splits_member',
+    'CREATE INDEX ix_expense_splits_member ON expense_splits (member_id)',
+  );
+  late final Shape22 expenseItems = Shape22(
+    source: i0.VersionedTable(
+      entityName: 'expense_items',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'CONSTRAINT ux_expense_items_order UNIQUE(expense_id, sort_order)',
+        'CONSTRAINT ck_expense_items_line CHECK(amount_minor = quantity * unit_amount_minor)',
+      ],
+      columns: [
+        _column_0,
+        _column_38,
+        _column_43,
+        _column_40,
+        _column_44,
+        _column_87,
+        _column_88,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 expenseItemAssignees = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'expense_item_assignees',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: ['PRIMARY KEY(item_id, member_id)'],
+      columns: [_column_45, _column_39],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixExpenseItemAssigneesMember = i1.Index(
+    'ix_expense_item_assignees_member',
+    'CREATE INDEX ix_expense_item_assignees_member ON expense_item_assignees (member_id)',
+  );
+  late final Shape9 expenseRevisions = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'expense_revisions',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'CONSTRAINT ux_expense_revisions_version UNIQUE(expense_id, version)',
+      ],
+      columns: [
+        _column_0,
+        _column_38,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_50,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger expenseRevisionsAppendOnly = i1.Trigger(
+    'CREATE TRIGGER expense_revisions_append_only BEFORE UPDATE ON expense_revisions BEGIN SELECT RAISE (ABORT, \'expense_revisions are append-only\');END',
+    'expense_revisions_append_only',
+  );
+  late final Shape17 settlements = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'settlements',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'CONSTRAINT ck_settlements_members CHECK(from_member_id <> to_member_id)',
+        'CONSTRAINT ck_settlements_confirmed_at CHECK((status = \'CONFIRMED\')=(confirmed_at IS NOT NULL))',
+        'CONSTRAINT ck_settlements_cancelled_at CHECK((status = \'CANCELLED\')=(cancelled_at IS NOT NULL))',
+        'CONSTRAINT ck_settlements_disputed_at CHECK(status <> \'DISPUTED\' OR disputed_at IS NOT NULL)',
+        'CONSTRAINT ck_settlements_pending_clean CHECK(status <> \'PENDING\' OR(disputed_at IS NULL AND confirmed_at IS NULL))',
+      ],
+      columns: [
+        _column_0,
+        _column_16,
+        _column_51,
+        _column_52,
+        _column_40,
+        _column_53,
+        _column_54,
+        _column_36,
+        _column_55,
+        _column_2,
+        _column_56,
+        _column_57,
+        _column_58,
+        _column_59,
+        _column_60,
+        _column_61,
+        _column_74,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixSettlementsGroupList = i1.Index(
+    'ix_settlements_group_list',
+    'CREATE INDEX ix_settlements_group_list ON settlements (group_id, settled_on DESC, created_at DESC, id DESC)',
+  );
+  final i1.Index ixSettlementsGroupConfirmed = i1.Index(
+    'ix_settlements_group_confirmed',
+    'CREATE INDEX ix_settlements_group_confirmed ON settlements (group_id) WHERE status = \'CONFIRMED\'',
+  );
+  final i1.Index ixSettlementsFromMember = i1.Index(
+    'ix_settlements_from_member',
+    'CREATE INDEX ix_settlements_from_member ON settlements (from_member_id)',
+  );
+  final i1.Index ixSettlementsToMember = i1.Index(
+    'ix_settlements_to_member',
+    'CREATE INDEX ix_settlements_to_member ON settlements (to_member_id)',
+  );
+  final i1.Index ixSettlementsDeposits = i1.Index(
+    'ix_settlements_deposits',
+    'CREATE INDEX ix_settlements_deposits ON settlements (group_id) WHERE kind = \'POOL_DEPOSIT\'',
+  );
+  late final Shape11 paymentHandles = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'payment_handles',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'CONSTRAINT uq_payment_handles_user_type UNIQUE(user_id, type)',
+        'CONSTRAINT ck_payment_handles_wallet CHECK(type <> \'WALLET\' OR value GLOB \'01[0125][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]\')',
+        'CONSTRAINT ck_payment_handles_instapay CHECK(type <> \'INSTAPAY\' OR((length(value) BETWEEN 3 AND 60 AND value GLOB \'?*@?*\' AND value NOT GLOB \'*@*@*\' AND value NOT GLOB \'*[^a-z0-9._@-]*\' AND value NOT GLOB \'*@*_*\')OR(length(value) BETWEEN 16 AND 200 AND value GLOB \'https://ipn.eg/?*\' AND value NOT GLOB \'*[^A-Za-z0-9._~:/?#@!\$&=%+-]*\')))',
+      ],
+      columns: [
+        _column_0,
+        _column_62,
+        _column_63,
+        _column_64,
+        _column_2,
+        _column_3,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 idempotencyKeys = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'idempotency_keys',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_65,
+        _column_66,
+        _column_67,
+        _column_68,
+        _column_69,
+        _column_2,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixIdempotencyKeysCreated = i1.Index(
+    'ix_idempotency_keys_created',
+    'CREATE INDEX ix_idempotency_keys_created ON idempotency_keys (created_at)',
+  );
+  late final Shape18 fuelPrices = Shape18(
+    source: i0.VersionedTable(
+      entityName: 'fuel_prices',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [_column_75, _column_76, _column_3],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+}
+
+class Shape31 extends i0.VersionedTable {
+  Shape31({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get displayName =>
+      columnsByName['display_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get singleton =>
+      columnsByName['singleton']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get avatarKey =>
+      columnsByName['avatar_key']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_103(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'avatar_key',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'CHECK (avatar_key IS NULL OR(length(avatar_key) BETWEEN 1 AND 32 AND avatar_key NOT GLOB \'*[^a-z0-9_]*\'))',
+    );
+
+class Shape32 extends i0.VersionedTable {
+  Shape32({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get groupId =>
+      columnsByName['group_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get displayName =>
+      columnsByName['display_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get nameKey =>
+      columnsByName['name_key']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get userId =>
+      columnsByName['user_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get sortOrder =>
+      columnsByName['sort_order']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get role =>
+      columnsByName['role']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get status =>
+      columnsByName['status']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get joinedAt =>
+      columnsByName['joined_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get leftAt =>
+      columnsByName['left_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get defaultShareUnits =>
+      columnsByName['default_share_units']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get avatarKey =>
+      columnsByName['avatar_key']! as i1.GeneratedColumn<String>;
+}
+
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
@@ -6139,6 +6638,7 @@ i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema10 schema) from9To10,
   required Future<void> Function(i1.Migrator m, Schema11 schema) from10To11,
   required Future<void> Function(i1.Migrator m, Schema12 schema) from11To12,
+  required Future<void> Function(i1.Migrator m, Schema13 schema) from12To13,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -6197,6 +6697,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from11To12(migrator, schema);
         return 12;
+      case 12:
+        final schema = Schema13(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from12To13(migrator, schema);
+        return 13;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -6215,6 +6720,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema10 schema) from9To10,
   required Future<void> Function(i1.Migrator m, Schema11 schema) from10To11,
   required Future<void> Function(i1.Migrator m, Schema12 schema) from11To12,
+  required Future<void> Function(i1.Migrator m, Schema13 schema) from12To13,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -6228,5 +6734,6 @@ i1.OnUpgrade stepByStep({
     from9To10: from9To10,
     from10To11: from10To11,
     from11To12: from11To12,
+    from12To13: from12To13,
   ),
 );

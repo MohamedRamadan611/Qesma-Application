@@ -1,49 +1,21 @@
-import '../../../core/money/money.dart';
+import '../../../core/money/receipt_vat.dart';
 import '../../expenses/application/expense_draft.dart';
 import '../../expenses/application/expense_form_state.dart';
 import 'parsed_receipt.dart';
 
-/// Do the item prices already include VAT? Items − discount + service + delivery are compared with the printed grand
-/// total (integers, piasters; a rounding gap of 1 piaster is allowed, e.g. 250.01 + 35.00 vs 285.00). Equal => the
-/// prices include VAT (VAT off); different => VAT is added on top (VAT on). null when it cannot be decided: no
-/// printed total or an unreadable amount.
-bool? _itemsIncludeVat(ParsedReceipt r) {
-  final total = r.printedTotalMinor;
-  if (total == null || r.items.isEmpty) return null;
-  var sum = 0;
-  for (final item in r.items) {
-    final unit = Money.parse(item.amountText);
-    if (unit == null) return null;
-    sum += unit * item.quantity;
-  }
-  var discount = 0;
-  if (r.discountAmountText.isNotEmpty) {
-    discount = Money.parse(r.discountAmountText) ?? -1;
-  } else if (r.discountPercentText.isNotEmpty) {
-    final bps = Bps.parse(r.discountPercentText);
-    discount = bps == null ? -1 : (sum * bps + 5000) ~/ 10000;
-  }
-  if (discount < 0) return null;
-  final base = sum - discount;
-  var service = 0;
-  if (r.serviceOn) {
-    if (r.serviceAmountText.isNotEmpty) {
-      service = Money.parse(r.serviceAmountText) ?? -1;
-    } else {
-      final bps = Bps.parse(r.servicePercentText);
-      service = bps == null ? -1 : (base * bps + 5000) ~/ 10000;
-    }
-    if (service < 0) return null;
-  }
-  final delivery = r.deliveryAmountText.isEmpty ? 0 : (Money.parse(r.deliveryAmountText) ?? -1);
-  if (delivery < 0) return null;
-  return (base + service + delivery - total).abs() <= 1;
-}
-
 /// ParsedReceipt -> the unsaved itemized draft the editor opens with (SA12, SA17). Every item starts with nobody
-/// assigned and carries its quantity and unit price. VAT on/off is decided by [_itemsIncludeVat] when possible.
+/// assigned and carries its quantity and unit price. VAT on/off is decided by [itemsIncludeVat] when possible.
 ScanDraft scanDraftFrom(ParsedReceipt receipt) {
-  final includesVat = _itemsIncludeVat(receipt);
+  final includesVat = itemsIncludeVat(
+    items: [for (final i in receipt.items) (amountText: i.amountText, quantity: i.quantity)],
+    printedTotalMinor: receipt.printedTotalMinor,
+    discountAmountText: receipt.discountAmountText,
+    discountPercentText: receipt.discountPercentText,
+    serviceOn: receipt.serviceOn,
+    serviceAmountText: receipt.serviceAmountText,
+    servicePercentText: receipt.servicePercentText,
+    deliveryAmountText: receipt.deliveryAmountText,
+  );
   final taxOn = includesVat == null ? receipt.taxOn : !includesVat;
   return _scanDraft(receipt, taxOn);
 }

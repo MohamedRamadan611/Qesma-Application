@@ -101,7 +101,7 @@ class ApiContractCoverageIT extends AbstractApiIT {
         Session me = new Session(body(login).get("accessToken").asText(), UUID.fromString(body(login).get("user").get("id").asText()));
         String refresh = body(login).get("refreshToken").asText();
         assertThat(status(hit(GET, "/api/v1/me", me, null))).isEqualTo(200);
-        assertThat(status(hit(PATCH, "/api/v1/me", me, Map.of("displayName", "Walker 2")))).isEqualTo(200);
+        assertThat(status(hit(PATCH, "/api/v1/me", me, Map.of("displayName", "Walker 2", "avatarKey", "person_01")))).isEqualTo(200);
         assertThat(status(hit(PUT, "/api/v1/me/payment-handles", me, Map.of("instapay", "walker@instapay", "wallet", "01012345678")))).isEqualTo(200);
         assertThat(status(hit(GET, "/api/v1/me/payment-handles", me, null))).isEqualTo(200);
         MvcResult refreshed = hit(POST, "/api/v1/auth/refresh", null, Map.of("refreshToken", refresh));
@@ -154,8 +154,8 @@ class ApiContractCoverageIT extends AbstractApiIT {
         assertThat(body(patched).get("budgetMinor").asLong()).isEqualTo(100000L);
         String a = body(hit(POST, g + "/members", me, Map.of("displayName", "A"))).get("id").asText();
         String b = body(hit(POST, g + "/members", me, Map.of("displayName", "B"))).get("id").asText();
-        String c = body(hit(POST, g + "/members", me, Map.of("displayName", "C"))).get("id").asText();
-        assertThat(status(hit(PATCH, g + "/members/" + c, me, Map.of("displayName", "C2")))).isEqualTo(200);
+        String c = body(hit(POST, g + "/members", me, Map.of("displayName", "C", "avatarKey", "person_02"))).get("id").asText();
+        assertThat(status(hit(PATCH, g + "/members/" + c, me, Map.of("displayName", "C2", "clearAvatarKey", true)))).isEqualTo(200);
         assertThat(body(hit(PATCH, g + "/members/" + b, me, Map.of("defaultShareUnits", 2))).get("defaultShareUnits")
                 .asInt()).isEqualTo(2);   // BSA3 (A188)
         assertThat(status(hit(DELETE, g + "/members/" + c, me, null))).isEqualTo(204);

@@ -212,7 +212,7 @@ class _PersonCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.sm + 4, QesmaSpacing.xs, QesmaSpacing.sm, QesmaSpacing.xs),
               child: Row(
                 children: [
-                  MemberAvatar(memberId: member.id, name: member.displayName, size: 36),
+                  MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 36),
                   const SizedBox(width: QesmaSpacing.sm + 4),
                   Expanded(
                     child: Column(

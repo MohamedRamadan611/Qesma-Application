@@ -161,7 +161,7 @@ class SecurityChainTest {
     @Test
     void patchMeUsesTheTokenSubjectAndSurfacesValidationErrorsAs422() throws Exception {
         UUID id = UUID.randomUUID();
-        when(users.updateDisplayName(id, "  ")).thenThrow(ApiException.validation("displayName must not be blank"));
+        when(users.updateProfile(id, "  ", null, false)).thenThrow(ApiException.validation("displayName must not be blank"));
 
         MvcResult r = mvc.perform(patch("/api/v1/me")
                 .header("Authorization", "Bearer " + accessTokens.issue(id))
