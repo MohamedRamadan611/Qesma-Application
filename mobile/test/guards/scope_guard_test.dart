@@ -26,6 +26,7 @@ const enabledFeatures = <String>{
   'shares', // SA19: shares split (units per person, billing period, days present, member default share)
   'budget', // SA20: trip budget (edit-group section, budget card and screen)
   'avatars', // SA22: bundled avatar picker (no photos, no uploads)
+  'settleReminders', // SA23: local "not settled" reminders (switches and permission card)
 };
 
 /// Words, Arabic words, phrases, icons and routes of one Phase 2 feature.
@@ -107,6 +108,10 @@ const phase2Features = <String, Phase2Feature>{
   'avatars': Phase2Feature(
     words: ['avatar', 'avatars'],
     phrases: ['صورة رمزية', 'الصورة الرمزية'],
+  ),
+  // SA23 (STANDALONE_SPEC 22). The Phase 2 'notifications' words, icons and routes stay banned.
+  'settleReminders': Phase2Feature(
+    phrases: ['settle-up reminders', 'تذكير التصفية'],
   ),
 };
 

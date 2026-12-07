@@ -157,6 +157,15 @@ void main() {
     expect(sources['lib/features/groups/presentation/create_group_screen.dart'], contains('if (features.budget)'));
   });
 
+  test('the "not settled" reminders exist in local mode only (SA23): the host and all three entry points are gated', () {
+    expect(ModeFeatures.of(AppMode.server).settleReminders, isFalse);
+    expect(ModeFeatures.of(AppMode.local).settleReminders, isTrue);
+    expect(sources['lib/app.dart'], contains('features.settleReminders ? ReminderHost'));
+    expect(sources['lib/features/groups/presentation/group_home_screen.dart'], contains('modeFeaturesProvider).settleReminders) ReminderPermissionCard'));
+    expect(sources['lib/features/groups/presentation/edit_group_screen.dart'], contains('modeFeaturesProvider).settleReminders) ...['));
+    expect(sources['lib/features/profile/presentation/profile_hub_screen.dart'], contains('if (features.settleReminders) const ReminderSettingRow()'));
+  });
+
   group('the guard is alive', () {
     test('an ungated use of a server-only widget is caught; going through Permissions passes', () {
       expect(ungatedServerUses({'lib/features/groups/presentation/x.dart': 'onPressed: () => showInviteSheet(context)'}), isNotEmpty);

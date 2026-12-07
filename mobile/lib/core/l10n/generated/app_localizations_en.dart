@@ -4166,4 +4166,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avatarPerson20 => 'Man with headphones';
+
+  @override
+  String get settleRemindersTitle => 'Settle-up reminders';
+
+  @override
+  String get settleRemindersHint => 'When a group is still not settled';
+
+  @override
+  String get settleRemindersBlocked =>
+      'Reminders are off on this phone. Switch this on; if your phone doesn\'t ask, allow them in its settings.';
+
+  @override
+  String get settleRemindersGroupTitle => 'Remind me about this group';
+
+  @override
+  String get settleRemindersAsk => 'Want a reminder if this is still open?';
+
+  @override
+  String get settleRemindersAllow => 'Turn on reminders';
+
+  @override
+  String get settleRemindersLater => 'Not now';
+
+  @override
+  String settleReminderTrip(String name) {
+    return '$name isn\'t settled yet 🌴';
+  }
+
+  @override
+  String settleReminderOuting(String name) {
+    return '$name isn\'t settled yet 🍽️';
+  }
+
+  @override
+  String settleReminderHousing(String name) {
+    return '$name isn\'t settled yet 🏠';
+  }
+
+  @override
+  String settleReminderOther(String name) {
+    return '$name isn\'t settled yet 🧾';
+  }
+
+  @override
+  String get settleReminderTwo => '2 groups aren\'t settled yet';
+
+  @override
+  String settleReminderFew(String count) {
+    return '$count groups aren\'t settled yet';
+  }
+
+  @override
+  String settleReminderMany(String count) {
+    return '$count groups aren\'t settled yet';
+  }
+
+  @override
+  String get settleReminderBody => 'Open to see the balances';
 }

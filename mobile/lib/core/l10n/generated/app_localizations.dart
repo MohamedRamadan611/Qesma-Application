@@ -7004,6 +7004,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رجل بسماعات رأس'**
   String get avatarPerson20;
+
+  /// A205: global switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير التصفية'**
+  String get settleRemindersTitle;
+
+  /// A205: under the global switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو في مجموعة لسه ما اتقفلتش'**
+  String get settleRemindersHint;
+
+  /// A205: the OS permission is off.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير مقفول على موبايلك. شغّل الزرار، ولو ما ظهرش طلب الإذن فعّله من إعدادات الموبايل.'**
+  String get settleRemindersBlocked;
+
+  /// A205: per-group switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني بالمجموعة دي'**
+  String get settleRemindersGroupTitle;
+
+  /// A205: permission card.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب نفكّرك لو الحساب لسه مفتوح؟'**
+  String get settleRemindersAsk;
+
+  /// A205: permission card, yes.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل التذكير'**
+  String get settleRemindersAllow;
+
+  /// A205: permission card, no.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش دلوقتي'**
+  String get settleRemindersLater;
+
+  /// A204: one trip.
+  ///
+  /// In ar, this message translates to:
+  /// **'‏{name} لسه ما اتقفلتش 🌴'**
+  String settleReminderTrip(String name);
+
+  /// A204: one outing.
+  ///
+  /// In ar, this message translates to:
+  /// **'‏{name} لسه ما اتقفلتش 🍽️'**
+  String settleReminderOuting(String name);
+
+  /// A204: one shared home.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب {name} لسه ما اتقفلش 🏠'**
+  String settleReminderHousing(String name);
+
+  /// A204: one group of another type.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب {name} لسه ما اتقفلش 🧾'**
+  String settleReminderOther(String name);
+
+  /// A204: two groups.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك مجموعتين لسه ما اتقفلوش'**
+  String get settleReminderTwo;
+
+  /// A204: 3 to 10 groups.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك {count} مجموعات لسه ما اتقفلتش'**
+  String settleReminderFew(String count);
+
+  /// A204: 11 groups or more.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك {count} مجموعة لسه ما اتقفلتش'**
+  String settleReminderMany(String count);
+
+  /// A204: second line of the reminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح وشوف الحساب'**
+  String get settleReminderBody;
 }
 
 class _AppLocalizationsDelegate

@@ -32,6 +32,7 @@ class ModeFeatures {
     required this.calculator,
     required this.receiptScan,
     required this.archive,
+    required this.settleReminders,
   });
 
   /// Today's app: everything on (backup is a local-mode feature, SA5).
@@ -61,6 +62,7 @@ class ModeFeatures {
     calculator: false,
     receiptScan: false,
     archive: false,
+    settleReminders: false,
   );
 
   /// The standalone release: every server-only feature off. `backup` (export, restore, reminder banner) is on: SA5.
@@ -90,6 +92,7 @@ class ModeFeatures {
     calculator: true,
     receiptScan: true,
     archive: true,
+    settleReminders: true,
   );
 
   static ModeFeatures of(AppMode mode) => mode == AppMode.local ? local : server;
@@ -134,6 +137,9 @@ class ModeFeatures {
 
   /// A184: archive of settled groups (local mode only).
   final bool archive;
+
+  /// SA23 (A203-A205): "not settled" reminders scheduled on the phone, local mode only.
+  final bool settleReminders;
 }
 
 final modeFeaturesProvider = Provider<ModeFeatures>((ref) => ModeFeatures.of(ref.watch(appModeProvider)));

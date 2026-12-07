@@ -60,7 +60,7 @@ class LocalDatabase extends _$LocalDatabase {
   final int Function() _clock;
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -216,6 +216,12 @@ class LocalDatabase extends _$LocalDatabase {
           from12To13: (m, schema) async {
             await m.addColumn(schema.members, schema.members.avatarKey);
             await m.addColumn(schema.localProfile, schema.localProfile.avatarKey);
+          },
+          // SA23: "not settled" reminders (A205). Three additive flags with defaults, so every existing row stays valid.
+          from13To14: (m, schema) async {
+            await m.addColumn(schema.expenseGroups, schema.expenseGroups.remindersMuted);
+            await m.addColumn(schema.localMeta, schema.localMeta.remindersEnabled);
+            await m.addColumn(schema.localMeta, schema.localMeta.reminderPermissionAsked);
           },
         );
 }

@@ -26,6 +26,7 @@ import '../../../local/insights/archive_provider.dart';
 import '../../../local/insights/pool_summary_provider.dart';
 import '../../balances/presentation/member_picker_sheet.dart';
 import '../../expenses/presentation/expense_ui.dart';
+import '../../reminders/presentation/reminder_widgets.dart';
 import 'group_type_dropdown.dart';
 
 /// Edit group (P2-03): name and type via `PATCH` with `If-Match`; delete with confirm.
@@ -360,6 +361,10 @@ class _EditGroupScreenState extends ConsumerState<EditGroupScreen> {
               onPick: (start) => _pickTripDate(start: start),
               onClearDate: (start) => _clearTripDate(start: start),
             ),
+          ],
+          if (ref.watch(modeFeaturesProvider).settleReminders) ...[
+            const SizedBox(height: QesmaSpacing.md),
+            GroupReminderSwitch(gid: widget.gid),
           ],
           const SizedBox(height: QesmaSpacing.lg),
           ListenableBuilder(

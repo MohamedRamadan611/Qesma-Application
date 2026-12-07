@@ -72,6 +72,20 @@ FROM members m WHERE m.group_id = ? ORDER BY m.sort_order''',
     return (totalSpentMinor: row.read<int>('total'), lastExpenseAt: row.readNullable<int>('last'));
   }
 
+  /// A203: when an expense or payment of the group was last created, edited or deleted (UTC epoch ms); null = never.
+  Future<int?> lastChangeAt(String groupId) async {
+    final row = await _db.customSelect(
+      '''
+SELECT MAX(at) AS last FROM (
+  SELECT MAX(created_at, updated_at, COALESCE(deleted_at, 0)) AS at FROM expenses WHERE group_id = ?1
+  UNION ALL
+  SELECT MAX(created_at, COALESCE(confirmed_at, 0), COALESCE(cancelled_at, 0)) FROM settlements WHERE group_id = ?1)''',
+      variables: [Variable.withString(groupId)],
+      readsFrom: {_db.expenses, _db.settlements},
+    ).getSingle();
+    return row.readNullable<int>('last');
+  }
+
   /// The pool meter in one statement (A136, Java `SettlementRepository.poolBalanceMinor`): CONFIRMED deposits minus
   /// the totals of live (not deleted) pool expenses. May be negative. Computed, never stored.
   Future<int> poolBalance(String groupId) async {

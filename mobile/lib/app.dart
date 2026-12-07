@@ -13,6 +13,7 @@ import 'core/widgets/app_states.dart';
 import 'features/auth/presentation/session_expired_dialog.dart';
 import 'features/backup/presentation/backup_checkpoint_host.dart';
 import 'features/groups/application/freshness.dart';
+import 'features/reminders/presentation/reminder_host.dart';
 
 class QesmaApp extends ConsumerWidget {
   const QesmaApp({super.key});
@@ -36,7 +37,8 @@ class QesmaApp extends ConsumerWidget {
         // No session in local mode, so no session-expired dialog.
         final features = ref.watch(modeFeaturesProvider);
         final host = FreshnessHost(child: features.sessionExpiredDialog ? SessionExpiredHost(child: body) : body);
-        return features.backup ? BackupCheckpointHost(child: host) : host;
+        final reminded = features.settleReminders ? ReminderHost(child: host) : host;
+        return features.backup ? BackupCheckpointHost(child: reminded) : reminded;
       },
       theme: buildAppTheme(Brightness.light),
       darkTheme: buildAppTheme(Brightness.dark),

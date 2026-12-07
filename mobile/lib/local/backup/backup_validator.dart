@@ -28,7 +28,8 @@ abstract final class BackupValidator {
   /// member default weight and the group budget and trip dates: all optional on import (absent = NULL), and a SHARES
   /// expense is checked against the V23 rules and recomputed by the engine before anything is written.
   /// 13 (SA21, A202) added the avatar key of the profile and of members: optional on import (absent = no avatar).
-  static const int currentSchemaVersion = 13;
+  /// 14 (SA23, A205) added expense_groups.reminders_muted (optional on import, 0); the global switch is a device setting.
+  static const int currentSchemaVersion = 14;
 
   static BackupData parse(Uint8List bytes, {int maxBytes = maxBackupBytes}) {
     if (bytes.isEmpty) throw const BackupException(BackupError.unreadable);
@@ -149,6 +150,7 @@ abstract final class BackupValidator {
         budgetMinor: r.optInteger('budget_minor', min: 1, max: Limits.maxAmountMinor),
         tripStartDate: r.optDate('trip_start_date'),
         tripEndDate: r.optDate('trip_end_date'),
+        remindersMuted: r.optInteger('reminders_muted', min: 0, max: 1) ?? 0, // schema 14 (A205)
       );
 
   static const int _maxCount = 1 << 40;

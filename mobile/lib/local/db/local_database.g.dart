@@ -571,6 +571,32 @@ class LocalMeta extends Table with TableInfo<LocalMeta, LocalMetaRow> {
         'NOT NULL DEFAULT 30 CHECK (archive_retention_days IN (7, 15, 30))',
     defaultValue: const CustomExpression('30'),
   );
+  static const VerificationMeta _remindersEnabledMeta = const VerificationMeta(
+    'remindersEnabled',
+  );
+  late final GeneratedColumn<int> remindersEnabled = GeneratedColumn<int>(
+    'reminders_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'NOT NULL DEFAULT 1 CHECK (reminders_enabled IN (0, 1))',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _reminderPermissionAskedMeta =
+      const VerificationMeta('reminderPermissionAsked');
+  late final GeneratedColumn<int> reminderPermissionAsked =
+      GeneratedColumn<int>(
+        'reminder_permission_asked',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        $customConstraints:
+            'NOT NULL DEFAULT 0 CHECK (reminder_permission_asked IN (0, 1))',
+        defaultValue: const CustomExpression('0'),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -586,6 +612,8 @@ class LocalMeta extends Table with TableInfo<LocalMeta, LocalMetaRow> {
     ocrPermissionErrors,
     ocrHiddenUntil,
     archiveRetentionDays,
+    remindersEnabled,
+    reminderPermissionAsked,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -711,6 +739,24 @@ class LocalMeta extends Table with TableInfo<LocalMeta, LocalMetaRow> {
         ),
       );
     }
+    if (data.containsKey('reminders_enabled')) {
+      context.handle(
+        _remindersEnabledMeta,
+        remindersEnabled.isAcceptableOrUnknown(
+          data['reminders_enabled']!,
+          _remindersEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reminder_permission_asked')) {
+      context.handle(
+        _reminderPermissionAskedMeta,
+        reminderPermissionAsked.isAcceptableOrUnknown(
+          data['reminder_permission_asked']!,
+          _reminderPermissionAskedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -772,6 +818,14 @@ class LocalMeta extends Table with TableInfo<LocalMeta, LocalMetaRow> {
         DriftSqlType.int,
         data['${effectivePrefix}archive_retention_days'],
       )!,
+      remindersEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminders_enabled'],
+      )!,
+      reminderPermissionAsked: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminder_permission_asked'],
+      )!,
     );
   }
 
@@ -808,6 +862,10 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
 
   /// Schema 11 (A184): how long an archived group is kept before it is deleted (days). Device setting, not exported.
   final int archiveRetentionDays;
+
+  /// Schema 14 (A205): "not settled" reminders. Device settings, not exported.
+  final int remindersEnabled;
+  final int reminderPermissionAsked;
   const LocalMetaRow({
     required this.id,
     required this.createdSchemaVersion,
@@ -822,6 +880,8 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
     required this.ocrPermissionErrors,
     this.ocrHiddenUntil,
     required this.archiveRetentionDays,
+    required this.remindersEnabled,
+    required this.reminderPermissionAsked,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -857,6 +917,8 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
       map['ocr_hidden_until'] = Variable<int>(ocrHiddenUntil);
     }
     map['archive_retention_days'] = Variable<int>(archiveRetentionDays);
+    map['reminders_enabled'] = Variable<int>(remindersEnabled);
+    map['reminder_permission_asked'] = Variable<int>(reminderPermissionAsked);
     return map;
   }
 
@@ -890,6 +952,8 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
           ? const Value.absent()
           : Value(ocrHiddenUntil),
       archiveRetentionDays: Value(archiveRetentionDays),
+      remindersEnabled: Value(remindersEnabled),
+      reminderPermissionAsked: Value(reminderPermissionAsked),
     );
   }
 
@@ -924,6 +988,10 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
       archiveRetentionDays: serializer.fromJson<int>(
         json['archive_retention_days'],
       ),
+      remindersEnabled: serializer.fromJson<int>(json['reminders_enabled']),
+      reminderPermissionAsked: serializer.fromJson<int>(
+        json['reminder_permission_asked'],
+      ),
     );
   }
   @override
@@ -947,6 +1015,10 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
       'ocr_permission_errors': serializer.toJson<int>(ocrPermissionErrors),
       'ocr_hidden_until': serializer.toJson<int?>(ocrHiddenUntil),
       'archive_retention_days': serializer.toJson<int>(archiveRetentionDays),
+      'reminders_enabled': serializer.toJson<int>(remindersEnabled),
+      'reminder_permission_asked': serializer.toJson<int>(
+        reminderPermissionAsked,
+      ),
     };
   }
 
@@ -964,6 +1036,8 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
     int? ocrPermissionErrors,
     Value<int?> ocrHiddenUntil = const Value.absent(),
     int? archiveRetentionDays,
+    int? remindersEnabled,
+    int? reminderPermissionAsked,
   }) => LocalMetaRow(
     id: id ?? this.id,
     createdSchemaVersion: createdSchemaVersion ?? this.createdSchemaVersion,
@@ -986,6 +1060,9 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
         ? ocrHiddenUntil.value
         : this.ocrHiddenUntil,
     archiveRetentionDays: archiveRetentionDays ?? this.archiveRetentionDays,
+    remindersEnabled: remindersEnabled ?? this.remindersEnabled,
+    reminderPermissionAsked:
+        reminderPermissionAsked ?? this.reminderPermissionAsked,
   );
   LocalMetaRow copyWithCompanion(LocalMetaCompanion data) {
     return LocalMetaRow(
@@ -1024,6 +1101,12 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
       archiveRetentionDays: data.archiveRetentionDays.present
           ? data.archiveRetentionDays.value
           : this.archiveRetentionDays,
+      remindersEnabled: data.remindersEnabled.present
+          ? data.remindersEnabled.value
+          : this.remindersEnabled,
+      reminderPermissionAsked: data.reminderPermissionAsked.present
+          ? data.reminderPermissionAsked.value
+          : this.reminderPermissionAsked,
     );
   }
 
@@ -1042,7 +1125,9 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
           ..write('ocrScanCount: $ocrScanCount, ')
           ..write('ocrPermissionErrors: $ocrPermissionErrors, ')
           ..write('ocrHiddenUntil: $ocrHiddenUntil, ')
-          ..write('archiveRetentionDays: $archiveRetentionDays')
+          ..write('archiveRetentionDays: $archiveRetentionDays, ')
+          ..write('remindersEnabled: $remindersEnabled, ')
+          ..write('reminderPermissionAsked: $reminderPermissionAsked')
           ..write(')'))
         .toString();
   }
@@ -1062,6 +1147,8 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
     ocrPermissionErrors,
     ocrHiddenUntil,
     archiveRetentionDays,
+    remindersEnabled,
+    reminderPermissionAsked,
   );
   @override
   bool operator ==(Object other) =>
@@ -1079,7 +1166,9 @@ class LocalMetaRow extends DataClass implements Insertable<LocalMetaRow> {
           other.ocrScanCount == this.ocrScanCount &&
           other.ocrPermissionErrors == this.ocrPermissionErrors &&
           other.ocrHiddenUntil == this.ocrHiddenUntil &&
-          other.archiveRetentionDays == this.archiveRetentionDays);
+          other.archiveRetentionDays == this.archiveRetentionDays &&
+          other.remindersEnabled == this.remindersEnabled &&
+          other.reminderPermissionAsked == this.reminderPermissionAsked);
 }
 
 class LocalMetaCompanion extends UpdateCompanion<LocalMetaRow> {
@@ -1096,6 +1185,8 @@ class LocalMetaCompanion extends UpdateCompanion<LocalMetaRow> {
   final Value<int> ocrPermissionErrors;
   final Value<int?> ocrHiddenUntil;
   final Value<int> archiveRetentionDays;
+  final Value<int> remindersEnabled;
+  final Value<int> reminderPermissionAsked;
   const LocalMetaCompanion({
     this.id = const Value.absent(),
     this.createdSchemaVersion = const Value.absent(),
@@ -1110,6 +1201,8 @@ class LocalMetaCompanion extends UpdateCompanion<LocalMetaRow> {
     this.ocrPermissionErrors = const Value.absent(),
     this.ocrHiddenUntil = const Value.absent(),
     this.archiveRetentionDays = const Value.absent(),
+    this.remindersEnabled = const Value.absent(),
+    this.reminderPermissionAsked = const Value.absent(),
   });
   LocalMetaCompanion.insert({
     this.id = const Value.absent(),
@@ -1125,6 +1218,8 @@ class LocalMetaCompanion extends UpdateCompanion<LocalMetaRow> {
     this.ocrPermissionErrors = const Value.absent(),
     this.ocrHiddenUntil = const Value.absent(),
     this.archiveRetentionDays = const Value.absent(),
+    this.remindersEnabled = const Value.absent(),
+    this.reminderPermissionAsked = const Value.absent(),
   }) : createdSchemaVersion = Value(createdSchemaVersion),
        createdAt = Value(createdAt);
   static Insertable<LocalMetaRow> custom({
@@ -1141,6 +1236,8 @@ class LocalMetaCompanion extends UpdateCompanion<LocalMetaRow> {
     Expression<int>? ocrPermissionErrors,
     Expression<int>? ocrHiddenUntil,
     Expression<int>? archiveRetentionDays,
+    Expression<int>? remindersEnabled,
+    Expression<int>? reminderPermissionAsked,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1161,6 +1258,9 @@ class LocalMetaCompanion extends UpdateCompanion<LocalMetaRow> {
       if (ocrHiddenUntil != null) 'ocr_hidden_until': ocrHiddenUntil,
       if (archiveRetentionDays != null)
         'archive_retention_days': archiveRetentionDays,
+      if (remindersEnabled != null) 'reminders_enabled': remindersEnabled,
+      if (reminderPermissionAsked != null)
+        'reminder_permission_asked': reminderPermissionAsked,
     });
   }
 
@@ -1178,6 +1278,8 @@ class LocalMetaCompanion extends UpdateCompanion<LocalMetaRow> {
     Value<int>? ocrPermissionErrors,
     Value<int?>? ocrHiddenUntil,
     Value<int>? archiveRetentionDays,
+    Value<int>? remindersEnabled,
+    Value<int>? reminderPermissionAsked,
   }) {
     return LocalMetaCompanion(
       id: id ?? this.id,
@@ -1195,6 +1297,9 @@ class LocalMetaCompanion extends UpdateCompanion<LocalMetaRow> {
       ocrPermissionErrors: ocrPermissionErrors ?? this.ocrPermissionErrors,
       ocrHiddenUntil: ocrHiddenUntil ?? this.ocrHiddenUntil,
       archiveRetentionDays: archiveRetentionDays ?? this.archiveRetentionDays,
+      remindersEnabled: remindersEnabled ?? this.remindersEnabled,
+      reminderPermissionAsked:
+          reminderPermissionAsked ?? this.reminderPermissionAsked,
     );
   }
 
@@ -1244,6 +1349,14 @@ class LocalMetaCompanion extends UpdateCompanion<LocalMetaRow> {
     if (archiveRetentionDays.present) {
       map['archive_retention_days'] = Variable<int>(archiveRetentionDays.value);
     }
+    if (remindersEnabled.present) {
+      map['reminders_enabled'] = Variable<int>(remindersEnabled.value);
+    }
+    if (reminderPermissionAsked.present) {
+      map['reminder_permission_asked'] = Variable<int>(
+        reminderPermissionAsked.value,
+      );
+    }
     return map;
   }
 
@@ -1262,7 +1375,9 @@ class LocalMetaCompanion extends UpdateCompanion<LocalMetaRow> {
           ..write('ocrScanCount: $ocrScanCount, ')
           ..write('ocrPermissionErrors: $ocrPermissionErrors, ')
           ..write('ocrHiddenUntil: $ocrHiddenUntil, ')
-          ..write('archiveRetentionDays: $archiveRetentionDays')
+          ..write('archiveRetentionDays: $archiveRetentionDays, ')
+          ..write('remindersEnabled: $remindersEnabled, ')
+          ..write('reminderPermissionAsked: $reminderPermissionAsked')
           ..write(')'))
         .toString();
   }
@@ -2206,6 +2321,18 @@ class ExpenseGroups extends Table with TableInfo<ExpenseGroups, GroupRow> {
     requiredDuringInsert: false,
     $customConstraints: 'CHECK (trip_end_date IS NULL OR(date(trip_end_date) IS trip_end_date AND(trip_start_date IS NULL OR trip_end_date >= trip_start_date)))',
   );
+  static const VerificationMeta _remindersMutedMeta = const VerificationMeta(
+    'remindersMuted',
+  );
+  late final GeneratedColumn<int> remindersMuted = GeneratedColumn<int>(
+    'reminders_muted',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (reminders_muted IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2222,6 +2349,7 @@ class ExpenseGroups extends Table with TableInfo<ExpenseGroups, GroupRow> {
     budgetMinor,
     tripStartDate,
     tripEndDate,
+    remindersMuted,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2346,6 +2474,15 @@ class ExpenseGroups extends Table with TableInfo<ExpenseGroups, GroupRow> {
         ),
       );
     }
+    if (data.containsKey('reminders_muted')) {
+      context.handle(
+        _remindersMutedMeta,
+        remindersMuted.isAcceptableOrUnknown(
+          data['reminders_muted']!,
+          _remindersMutedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2411,6 +2548,10 @@ class ExpenseGroups extends Table with TableInfo<ExpenseGroups, GroupRow> {
         DriftSqlType.string,
         data['${effectivePrefix}trip_end_date'],
       ),
+      remindersMuted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminders_muted'],
+      )!,
     );
   }
 
@@ -2449,6 +2590,9 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
   final int? budgetMinor;
   final String? tripStartDate;
   final String? tripEndDate;
+
+  /// Schema 14 (A205): no "not settled" reminder for this group.
+  final int remindersMuted;
   const GroupRow({
     required this.id,
     required this.ownerUserId,
@@ -2464,6 +2608,7 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
     this.budgetMinor,
     this.tripStartDate,
     this.tripEndDate,
+    required this.remindersMuted,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2492,6 +2637,7 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
     if (!nullToAbsent || tripEndDate != null) {
       map['trip_end_date'] = Variable<String>(tripEndDate);
     }
+    map['reminders_muted'] = Variable<int>(remindersMuted);
     return map;
   }
 
@@ -2521,6 +2667,7 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
       tripEndDate: tripEndDate == null && nullToAbsent
           ? const Value.absent()
           : Value(tripEndDate),
+      remindersMuted: Value(remindersMuted),
     );
   }
 
@@ -2546,6 +2693,7 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
       budgetMinor: serializer.fromJson<int?>(json['budget_minor']),
       tripStartDate: serializer.fromJson<String?>(json['trip_start_date']),
       tripEndDate: serializer.fromJson<String?>(json['trip_end_date']),
+      remindersMuted: serializer.fromJson<int>(json['reminders_muted']),
     );
   }
   @override
@@ -2566,6 +2714,7 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
       'budget_minor': serializer.toJson<int?>(budgetMinor),
       'trip_start_date': serializer.toJson<String?>(tripStartDate),
       'trip_end_date': serializer.toJson<String?>(tripEndDate),
+      'reminders_muted': serializer.toJson<int>(remindersMuted),
     };
   }
 
@@ -2584,6 +2733,7 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
     Value<int?> budgetMinor = const Value.absent(),
     Value<String?> tripStartDate = const Value.absent(),
     Value<String?> tripEndDate = const Value.absent(),
+    int? remindersMuted,
   }) => GroupRow(
     id: id ?? this.id,
     ownerUserId: ownerUserId ?? this.ownerUserId,
@@ -2603,6 +2753,7 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
         ? tripStartDate.value
         : this.tripStartDate,
     tripEndDate: tripEndDate.present ? tripEndDate.value : this.tripEndDate,
+    remindersMuted: remindersMuted ?? this.remindersMuted,
   );
   GroupRow copyWithCompanion(ExpenseGroupsCompanion data) {
     return GroupRow(
@@ -2634,6 +2785,9 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
       tripEndDate: data.tripEndDate.present
           ? data.tripEndDate.value
           : this.tripEndDate,
+      remindersMuted: data.remindersMuted.present
+          ? data.remindersMuted.value
+          : this.remindersMuted,
     );
   }
 
@@ -2653,7 +2807,8 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
           ..write('archivedAt: $archivedAt, ')
           ..write('budgetMinor: $budgetMinor, ')
           ..write('tripStartDate: $tripStartDate, ')
-          ..write('tripEndDate: $tripEndDate')
+          ..write('tripEndDate: $tripEndDate, ')
+          ..write('remindersMuted: $remindersMuted')
           ..write(')'))
         .toString();
   }
@@ -2674,6 +2829,7 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
     budgetMinor,
     tripStartDate,
     tripEndDate,
+    remindersMuted,
   );
   @override
   bool operator ==(Object other) =>
@@ -2692,7 +2848,8 @@ class GroupRow extends DataClass implements Insertable<GroupRow> {
           other.archivedAt == this.archivedAt &&
           other.budgetMinor == this.budgetMinor &&
           other.tripStartDate == this.tripStartDate &&
-          other.tripEndDate == this.tripEndDate);
+          other.tripEndDate == this.tripEndDate &&
+          other.remindersMuted == this.remindersMuted);
 }
 
 class ExpenseGroupsCompanion extends UpdateCompanion<GroupRow> {
@@ -2710,6 +2867,7 @@ class ExpenseGroupsCompanion extends UpdateCompanion<GroupRow> {
   final Value<int?> budgetMinor;
   final Value<String?> tripStartDate;
   final Value<String?> tripEndDate;
+  final Value<int> remindersMuted;
   final Value<int> rowid;
   const ExpenseGroupsCompanion({
     this.id = const Value.absent(),
@@ -2726,6 +2884,7 @@ class ExpenseGroupsCompanion extends UpdateCompanion<GroupRow> {
     this.budgetMinor = const Value.absent(),
     this.tripStartDate = const Value.absent(),
     this.tripEndDate = const Value.absent(),
+    this.remindersMuted = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExpenseGroupsCompanion.insert({
@@ -2743,6 +2902,7 @@ class ExpenseGroupsCompanion extends UpdateCompanion<GroupRow> {
     this.budgetMinor = const Value.absent(),
     this.tripStartDate = const Value.absent(),
     this.tripEndDate = const Value.absent(),
+    this.remindersMuted = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        ownerUserId = Value(ownerUserId),
@@ -2765,6 +2925,7 @@ class ExpenseGroupsCompanion extends UpdateCompanion<GroupRow> {
     Expression<int>? budgetMinor,
     Expression<String>? tripStartDate,
     Expression<String>? tripEndDate,
+    Expression<int>? remindersMuted,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2782,6 +2943,7 @@ class ExpenseGroupsCompanion extends UpdateCompanion<GroupRow> {
       if (budgetMinor != null) 'budget_minor': budgetMinor,
       if (tripStartDate != null) 'trip_start_date': tripStartDate,
       if (tripEndDate != null) 'trip_end_date': tripEndDate,
+      if (remindersMuted != null) 'reminders_muted': remindersMuted,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2801,6 +2963,7 @@ class ExpenseGroupsCompanion extends UpdateCompanion<GroupRow> {
     Value<int?>? budgetMinor,
     Value<String?>? tripStartDate,
     Value<String?>? tripEndDate,
+    Value<int>? remindersMuted,
     Value<int>? rowid,
   }) {
     return ExpenseGroupsCompanion(
@@ -2818,6 +2981,7 @@ class ExpenseGroupsCompanion extends UpdateCompanion<GroupRow> {
       budgetMinor: budgetMinor ?? this.budgetMinor,
       tripStartDate: tripStartDate ?? this.tripStartDate,
       tripEndDate: tripEndDate ?? this.tripEndDate,
+      remindersMuted: remindersMuted ?? this.remindersMuted,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2867,6 +3031,9 @@ class ExpenseGroupsCompanion extends UpdateCompanion<GroupRow> {
     if (tripEndDate.present) {
       map['trip_end_date'] = Variable<String>(tripEndDate.value);
     }
+    if (remindersMuted.present) {
+      map['reminders_muted'] = Variable<int>(remindersMuted.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2890,6 +3057,7 @@ class ExpenseGroupsCompanion extends UpdateCompanion<GroupRow> {
           ..write('budgetMinor: $budgetMinor, ')
           ..write('tripStartDate: $tripStartDate, ')
           ..write('tripEndDate: $tripEndDate, ')
+          ..write('remindersMuted: $remindersMuted, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -9867,6 +10035,8 @@ typedef $LocalMetaCreateCompanionBuilder = LocalMetaCompanion Function({
   Value<int> ocrPermissionErrors,
   Value<int?> ocrHiddenUntil,
   Value<int> archiveRetentionDays,
+  Value<int> remindersEnabled,
+  Value<int> reminderPermissionAsked,
 });
 typedef $LocalMetaUpdateCompanionBuilder = LocalMetaCompanion Function({
   Value<int> id,
@@ -9882,6 +10052,8 @@ typedef $LocalMetaUpdateCompanionBuilder = LocalMetaCompanion Function({
   Value<int> ocrPermissionErrors,
   Value<int?> ocrHiddenUntil,
   Value<int> archiveRetentionDays,
+  Value<int> remindersEnabled,
+  Value<int> reminderPermissionAsked,
 });
 
 class $LocalMetaFilterComposer extends Composer<_$LocalDatabase, LocalMeta> {
@@ -9954,6 +10126,16 @@ class $LocalMetaFilterComposer extends Composer<_$LocalDatabase, LocalMeta> {
 
   ColumnFilters<int> get archiveRetentionDays => $composableBuilder(
     column: $table.archiveRetentionDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remindersEnabled => $composableBuilder(
+    column: $table.remindersEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reminderPermissionAsked => $composableBuilder(
+    column: $table.reminderPermissionAsked,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10030,6 +10212,16 @@ class $LocalMetaOrderingComposer extends Composer<_$LocalDatabase, LocalMeta> {
     column: $table.archiveRetentionDays,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get remindersEnabled => $composableBuilder(
+    column: $table.remindersEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reminderPermissionAsked => $composableBuilder(
+    column: $table.reminderPermissionAsked,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $LocalMetaAnnotationComposer
@@ -10101,6 +10293,16 @@ class $LocalMetaAnnotationComposer
     column: $table.archiveRetentionDays,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get remindersEnabled => $composableBuilder(
+    column: $table.remindersEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reminderPermissionAsked => $composableBuilder(
+    column: $table.reminderPermissionAsked,
+    builder: (column) => column,
+  );
 }
 
 class $LocalMetaTableManager
@@ -10147,6 +10349,8 @@ class $LocalMetaTableManager
                 Value<int> ocrPermissionErrors = const Value.absent(),
                 Value<int?> ocrHiddenUntil = const Value.absent(),
                 Value<int> archiveRetentionDays = const Value.absent(),
+                Value<int> remindersEnabled = const Value.absent(),
+                Value<int> reminderPermissionAsked = const Value.absent(),
               }) => LocalMetaCompanion(
                 id: id,
                 createdSchemaVersion: createdSchemaVersion,
@@ -10161,6 +10365,8 @@ class $LocalMetaTableManager
                 ocrPermissionErrors: ocrPermissionErrors,
                 ocrHiddenUntil: ocrHiddenUntil,
                 archiveRetentionDays: archiveRetentionDays,
+                remindersEnabled: remindersEnabled,
+                reminderPermissionAsked: reminderPermissionAsked,
               ),
           createCompanionCallback:
               ({
@@ -10177,6 +10383,8 @@ class $LocalMetaTableManager
                 Value<int> ocrPermissionErrors = const Value.absent(),
                 Value<int?> ocrHiddenUntil = const Value.absent(),
                 Value<int> archiveRetentionDays = const Value.absent(),
+                Value<int> remindersEnabled = const Value.absent(),
+                Value<int> reminderPermissionAsked = const Value.absent(),
               }) => LocalMetaCompanion.insert(
                 id: id,
                 createdSchemaVersion: createdSchemaVersion,
@@ -10191,6 +10399,8 @@ class $LocalMetaTableManager
                 ocrPermissionErrors: ocrPermissionErrors,
                 ocrHiddenUntil: ocrHiddenUntil,
                 archiveRetentionDays: archiveRetentionDays,
+                remindersEnabled: remindersEnabled,
+                reminderPermissionAsked: reminderPermissionAsked,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -11168,6 +11378,7 @@ typedef $ExpenseGroupsCreateCompanionBuilder = ExpenseGroupsCompanion Function({
   Value<int?> budgetMinor,
   Value<String?> tripStartDate,
   Value<String?> tripEndDate,
+  Value<int> remindersMuted,
   Value<int> rowid,
 });
 typedef $ExpenseGroupsUpdateCompanionBuilder = ExpenseGroupsCompanion Function({
@@ -11185,6 +11396,7 @@ typedef $ExpenseGroupsUpdateCompanionBuilder = ExpenseGroupsCompanion Function({
   Value<int?> budgetMinor,
   Value<String?> tripStartDate,
   Value<String?> tripEndDate,
+  Value<int> remindersMuted,
   Value<int> rowid,
 });
 
@@ -11349,6 +11561,11 @@ class $ExpenseGroupsFilterComposer
 
   ColumnFilters<String> get tripEndDate => $composableBuilder(
     column: $table.tripEndDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remindersMuted => $composableBuilder(
+    column: $table.remindersMuted,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11543,6 +11760,11 @@ class $ExpenseGroupsOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remindersMuted => $composableBuilder(
+    column: $table.remindersMuted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $LocalProfileOrderingComposer get ownerUserId {
     final $LocalProfileOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -11642,6 +11864,11 @@ class $ExpenseGroupsAnnotationComposer
 
   GeneratedColumn<String> get tripEndDate => $composableBuilder(
     column: $table.tripEndDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remindersMuted => $composableBuilder(
+    column: $table.remindersMuted,
     builder: (column) => column,
   );
 
@@ -11815,6 +12042,7 @@ class $ExpenseGroupsTableManager
                 Value<int?> budgetMinor = const Value.absent(),
                 Value<String?> tripStartDate = const Value.absent(),
                 Value<String?> tripEndDate = const Value.absent(),
+                Value<int> remindersMuted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpenseGroupsCompanion(
                 id: id,
@@ -11831,6 +12059,7 @@ class $ExpenseGroupsTableManager
                 budgetMinor: budgetMinor,
                 tripStartDate: tripStartDate,
                 tripEndDate: tripEndDate,
+                remindersMuted: remindersMuted,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -11849,6 +12078,7 @@ class $ExpenseGroupsTableManager
                 Value<int?> budgetMinor = const Value.absent(),
                 Value<String?> tripStartDate = const Value.absent(),
                 Value<String?> tripEndDate = const Value.absent(),
+                Value<int> remindersMuted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpenseGroupsCompanion.insert(
                 id: id,
@@ -11865,6 +12095,7 @@ class $ExpenseGroupsTableManager
                 budgetMinor: budgetMinor,
                 tripStartDate: tripStartDate,
                 tripEndDate: tripEndDate,
+                remindersMuted: remindersMuted,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

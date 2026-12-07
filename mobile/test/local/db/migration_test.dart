@@ -17,6 +17,7 @@ void main() {
   _archiveMigrationTests(() => verifier);
   _sharesBudgetMigrationTests(() => verifier);
   _avatarMigrationTests(() => verifier);
+  _reminderMigrationTests(() => verifier);
 
   test('the exported v1 snapshot matches the schema in code', () async {
     final connection = await verifier.startAt(1);
@@ -341,7 +342,7 @@ void _archiveMigrationTests(SchemaVerifier Function() verifier) {
       raw.execute("INSERT INTO local_profile (id, display_name, created_at, updated_at) VALUES ('$p', 'Mona', 1, 1)");
       raw.execute("INSERT INTO expense_groups (id, owner_user_id, name, type, created_at, updated_at) VALUES ('$g', '$p', 'Trip', 'TRIP', 1, 1)");
       final db = LocalDatabase(schema.newConnection());
-      await verifier().migrateAndValidate(db, 11);
+      await verifier().migrateAndValidate(db, db.schemaVersion); // SA23: the DAOs read the v14 group column
 
       expect((await db.groupsDao.findById(g))!.archivedAt, isNull);
       expect((await db.groupsDao.listByOwner(p, limit: 10, offset: 0)).map((x) => x.id), [g]);
@@ -492,5 +493,28 @@ void _sharesBudgetMigrationTests(SchemaVerifier Function() verifier) {
       expect([for (final c in raw.select('PRAGMA table_info(expense_splits)')) c['name']], isNot(contains('share_units')));
       expect([for (final c in raw.select('PRAGMA table_info(members)')) c['name']], isNot(contains('default_share_units')));
     });
+  });
+}
+
+/// v13 -> v14: the reminder flags (SA23, A205). Three additive columns with defaults and CHECKs.
+void _reminderMigrationTests(SchemaVerifier Function() verifier) {
+  test('v13 -> v14 keeps the rows, unmuted, reminders on and never asked', () async {
+    const p = '00000000-0000-4000-8000-000000000001';
+    const g = '00000000-0000-4000-8000-0000000000a1';
+    final schema = await verifier().schemaAt(13);
+    final raw = schema.rawDatabase;
+    raw.execute('INSERT INTO local_meta (id, created_schema_version, created_at) VALUES (1, 13, 1000)');
+    raw.execute("INSERT INTO local_profile (id, display_name, created_at, updated_at) VALUES ('$p', 'Mona', 1, 1)");
+    raw.execute("INSERT INTO expense_groups (id, owner_user_id, name, type, created_at, updated_at) VALUES ('$g', '$p', 'Flat', 'HOUSING', 1, 1)");
+
+    final db = LocalDatabase(schema.newConnection());
+    await verifier().migrateAndValidate(db, 14);
+
+    expect(raw.select('SELECT name, reminders_muted FROM expense_groups').single.values, ['Flat', 0]);
+    expect(raw.select('SELECT reminders_enabled, reminder_permission_asked FROM local_meta').single.values, [1, 0]);
+    expect(() => raw.execute('UPDATE expense_groups SET reminders_muted = 2'), throwsA(anything));
+    expect(() => raw.execute('UPDATE local_meta SET reminders_enabled = 2'), throwsA(anything));
+    expect(() => raw.execute('UPDATE local_meta SET reminder_permission_asked = 2'), throwsA(anything));
+    await db.close();
   });
 }

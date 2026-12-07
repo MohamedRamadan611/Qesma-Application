@@ -17,6 +17,7 @@ import '../../expenses/presentation/expense_ui.dart';
 import '../../groups/application/groups_list_controller.dart';
 import '../../backup/presentation/backup_section.dart';
 import '../../receipt_scan/presentation/scan_consent_row.dart';
+import '../../reminders/presentation/reminder_widgets.dart';
 import 'appearance_sheet.dart';
 import 'language_sheet.dart';
 import 'profile_rows.dart';
@@ -128,6 +129,7 @@ class ProfileHubScreen extends ConsumerWidget {
                 value: locale.languageCode == 'ar' ? l10n.languageArabic : l10n.languageEnglish,
                 onTap: () => showLanguageSheet(context),
               ),
+              if (features.settleReminders) const ReminderSettingRow(),
               ProfileRow(
                 icon: Icons.brightness_6_outlined,
                 title: l10n.profileAppearance,

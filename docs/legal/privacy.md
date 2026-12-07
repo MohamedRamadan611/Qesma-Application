@@ -1,6 +1,6 @@
 # سياسة الخصوصية — قسّمها
 
-آخر تحديث: 30 نوفمبر 2026
+آخر تحديث: 7 ديسمبر 2026
 
 قسّمها تطبيق لتقسيم مصاريف المجموعات. التطبيق بيسجّل الحسابات بس، ومابيحتفظش بفلوس ولا بيحوّلها ولا بينفّذ أي دفع.
 
@@ -20,6 +20,9 @@
 - قسّمها مابتحتفظش بالصورة. على موبايلك بيتحفظ بس: موافقتك وتاريخها وعدد مرات التصوير.
 - تقدر تقفل الخاصية من: حسابي ← تصوير الفاتورة، وتقدر تكتب الأصناف بنفسك دايمًا.
 
+## تذكير التصفية
+لو في مجموعة لسه ما اتقفلتش، التطبيق ممكن يفكّرك برسالة على موبايلك. التذكير بيتجهّز على الموبايل نفسه ومفيش أي بيانات بتطلع منه. الرسالة فيها اسم المجموعة أو عدد المجموعات بس، من غير مبالغ ولا أسماء أعضاء، وممكن تظهر على شاشة القفل. تقدر تقفله من: حسابي ← تذكير التصفية، أو لمجموعة معيّنة من تعديل المجموعة.
+
 ## مسح البيانات
 مسح بيانات التطبيق أو إلغاء تثبيته بيمسح اللي على موبايلك. النسخ اللي حفظتها أو شاركتها، ونسخة جوجل الاحتياطية، لازم تمسحها بنفسك. ومانقدرش نمسح اللي استلمته جوجل؛ راجع سياسة خصوصية جوجل.
 
@@ -30,7 +33,7 @@
 
 # Privacy Policy — Qassemha
 
-Last updated: 30 November 2026
+Last updated: 7 December 2026
 
 Qassemha splits group expenses. It only records them; it never holds, moves or processes money.
 
@@ -49,6 +52,9 @@ Group and member names, expenses, amounts and payments, your name, and optional 
 - **The app uses Gemini's free tier, so Google may use the photo and the result to improve its products, and human reviewers may read them. Do not photograph anything private, such as a bank card or ID.**
 - Qassemha does not keep the photo. Your phone stores only your consent, its date and the scan count.
 - You can turn it off in Profile → Receipt scanning, and you can always type items yourself.
+
+## Settle-up reminders
+If a group is still not settled, the app may remind you on your phone. Reminders are prepared on the phone itself and no data leaves it. A reminder shows only the group's name or the number of groups, never amounts or member names, and may appear on your lock screen. Turn it off in Profile → Settle-up reminders, or for one group in Edit group.
 
 ## Deleting your data
 Clearing the app's data or uninstalling removes what is on your phone. Delete saved or shared backups and Google's automatic backup yourself. We cannot delete what Google received; see Google's privacy policy.

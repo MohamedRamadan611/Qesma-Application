@@ -19,6 +19,7 @@ import '../../budget/presentation/budget_card.dart';
 import '../../pool/presentation/pool_card.dart';
 import '../../receipt_scan/application/receipt_scan_providers.dart';
 import '../../receipt_scan/presentation/scan_flow.dart';
+import '../../reminders/presentation/reminder_widgets.dart';
 import '../application/group_detail_controller.dart';
 import '../application/group_permissions.dart';
 import '../data/group_type.dart';
@@ -42,7 +43,17 @@ class GroupHomeScreen extends ConsumerStatefulWidget {
 
 class _GroupHomeScreenState extends ConsumerState<GroupHomeScreen> {
   static const _tabNames = ['expenses', 'balances', 'members'];
-  late int _tab = _tabNames.indexOf(widget.initialTab ?? '').clamp(0, 2);
+  late int _tab = _indexOf(widget.initialTab);
+
+  static int _indexOf(String? name) => _tabNames.indexOf(name ?? '').clamp(0, 2);
+
+  /// A tapped reminder can point an already open group at another tab.
+  // shortcut: a tap for the URL already open keeps the tab chosen since; use a navigation event if it matters.
+  @override
+  void didUpdateWidget(GroupHomeScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.initialTab != null && widget.initialTab != old.initialTab) _tab = _indexOf(widget.initialTab);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -149,6 +160,8 @@ class _GroupHomeScreenState extends ConsumerState<GroupHomeScreen> {
         children: [
           // Payments waiting for this person to confirm (FL13), visible on every tab.
           IncomingPaymentsBanner(gid: group.id),
+          // SA23: asks once, before the OS dialog, when this group is still open.
+          if (ref.watch(modeFeaturesProvider).settleReminders) ReminderPermissionCard(gid: group.id),
           // The "total shared" card: total spent, member count, the caller's position and the settlement status.
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, 0, QesmaSpacing.margin, QesmaSpacing.sm),

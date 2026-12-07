@@ -32,6 +32,10 @@ class GroupsDao extends DatabaseAccessor<LocalDatabase> with _$GroupsDaoMixin {
   Future<void> setArchivedAt(String groupId, int? archivedAt) =>
       (update(expenseGroups)..where((g) => g.id.equals(groupId))).write(ExpenseGroupsCompanion(archivedAt: Value(archivedAt)));
 
+  /// A205: like the archive time, not a content edit.
+  Future<void> setRemindersMuted(String groupId, bool muted) => (update(expenseGroups)..where((g) => g.id.equals(groupId)))
+      .write(ExpenseGroupsCompanion(remindersMuted: Value(muted ? 1 : 0)));
+
   Future<int> countByOwner(String ownerUserId) {
     final n = expenseGroups.id.count();
     return (selectOnly(expenseGroups)

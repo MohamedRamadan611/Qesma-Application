@@ -380,10 +380,10 @@ Decision Log A203–A206; dependencies and permissions ADR-013.
 
 1. **Qualifies:** not archived, not muted, and not settled (the rule of the group delete and archive: any non-zero net, or a non-empty pool).
 2. **Anchor:** the later of `tripEndDate` and the device date of the group's last ledger change (expense or payment created, edited or deleted).
-3. **Dates:** anchor + 2, 4, 6, 8, 10 days, about 20:00 device time, inexact. Past dates are skipped.
-4. **Combining:** sort the union of all groups' dates; keep a date only if it is at least 2 days after the previously kept date (past dates take part in this walk). A kept date covers the groups whose anchor+2..anchor+10 window contains it.
+3. **Dates:** anchor + 2, 4, 6, 8, 10 days, about 20:00 device time, inexact. Past days are skipped; today's reminder stays in the plan even after 20:00 (A208).
+4. **Combining:** sort the union of all groups' dates; keep a date only if it is at least 2 days after the previously kept date (past dates take part in this walk; settling a group can shorten the gap to 1 day, A208). A kept date covers the groups whose anchor+2..anchor+10 window contains it.
 5. **Copy:** one group: "رحلة دهب لسه ما اتقفلتش 🌴" (the group's own name; wording per group type via ux-copy); several: "عندك 3 مجموعات لسه ما اتقفلتش". Never amounts or people's names.
-6. **Resync:** cancel everything and schedule again on app start, on resume and after any database write (debounced). Data only changes in the app, so there is no background worker.
-7. **Tap:** one group opens its balances tab; several open the groups list; also when the app was closed.
+6. **Resync:** make the scheduled reminders match the plan (one id per day; cancel only what no longer belongs, never an alarm that is due but not yet shown, A208) on app start, on resume and after any database write (debounced). Data only changes in the app, so there is no background worker.
+7. **Tap:** one group opens its balances tab; several open the groups list; also when the app was closed. Over unsaved input, a sheet or a dialog, the tap only brings the app forward (A208).
 8. **Controls:** A205. Schema (drift 14): `expense_groups.reminders_muted`, `local_meta.reminders_enabled`, `local_meta.reminder_permission_asked`; the mute is in the backup (optional on import), device settings follow `archive_retention_days`.
 9. **Test cases (planner, tests first):** dates 2/4/6/8/10 and nothing after; trip end in the future; a new change restarts; two groups one day apart keep the 2-day gap; settled, archived and muted excluded; non-empty pool counts as open; global switch off schedules nothing.

@@ -4142,4 +4142,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get avatarPerson20 => 'رجل بسماعات رأس';
+
+  @override
+  String get settleRemindersTitle => 'تذكير التصفية';
+
+  @override
+  String get settleRemindersHint => 'لو في مجموعة لسه ما اتقفلتش';
+
+  @override
+  String get settleRemindersBlocked =>
+      'التذكير مقفول على موبايلك. شغّل الزرار، ولو ما ظهرش طلب الإذن فعّله من إعدادات الموبايل.';
+
+  @override
+  String get settleRemindersGroupTitle => 'فكّرني بالمجموعة دي';
+
+  @override
+  String get settleRemindersAsk => 'تحب نفكّرك لو الحساب لسه مفتوح؟';
+
+  @override
+  String get settleRemindersAllow => 'فعّل التذكير';
+
+  @override
+  String get settleRemindersLater => 'مش دلوقتي';
+
+  @override
+  String settleReminderTrip(String name) {
+    return '‏$name لسه ما اتقفلتش 🌴';
+  }
+
+  @override
+  String settleReminderOuting(String name) {
+    return '‏$name لسه ما اتقفلتش 🍽️';
+  }
+
+  @override
+  String settleReminderHousing(String name) {
+    return 'حساب $name لسه ما اتقفلش 🏠';
+  }
+
+  @override
+  String settleReminderOther(String name) {
+    return 'حساب $name لسه ما اتقفلش 🧾';
+  }
+
+  @override
+  String get settleReminderTwo => 'عندك مجموعتين لسه ما اتقفلوش';
+
+  @override
+  String settleReminderFew(String count) {
+    return 'عندك $count مجموعات لسه ما اتقفلتش';
+  }
+
+  @override
+  String settleReminderMany(String count) {
+    return 'عندك $count مجموعة لسه ما اتقفلتش';
+  }
+
+  @override
+  String get settleReminderBody => 'افتح وشوف الحساب';
 }

@@ -81,6 +81,8 @@ void main() {
         router.go(location);
         await tester.pumpAndSettle();
         for (final text in serverOnly(l10n)) {
+          // Local mode has its own "Remind" on the balances tab (SA9, the WhatsApp message).
+          if (text == l10n.remindButton && location.endsWith('tab=balances')) continue;
           expect(find.text(text), findsNothing, reason: '"$text" on $location (${config.name})');
         }
         // The only icons that mark a server concept.

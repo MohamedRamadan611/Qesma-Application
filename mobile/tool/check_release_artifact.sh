@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # FL9: inspects a RELEASE apk and fails if it carries anything that must never ship.
 #   bash mobile/tool/check_release_artifact.sh [path-to-apk]
-# Checks: signed with a non-debug key, INTERNET is the only permission asked for, no cleartext/emulator host or dev-only
+# Checks: signed with a non-debug key, only the expected permissions are asked for, no cleartext/emulator host or dev-only
 # strings (fake sign-in token, component catalogue route, debug sign-in label), not debuggable, no key material inside.
 # Needs the Android SDK build-tools (aapt, apksigner): ANDROID_HOME or D:/Android/Sdk.
 set -u
@@ -24,9 +24,11 @@ else
   bad "signature does not verify: $CERTS"
 fi
 
-# 2. permissions: INTERNET only (androidx adds its own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, which is not a user permission)
+# 2. permissions: INTERNET, the three of the local reminders and the two Firebase libraries merge in (ADR-013) (androidx adds its own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, which is not a user permission)
 PERMS="$("$BT/aapt.exe" dump permissions "$APK" 2>&1 | grep -E "^uses-permission" | sed -E "s/.*name='([^']+)'.*/\1/" | grep -v "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" | sort -u)"
-if [ "$PERMS" = "android.permission.INTERNET" ]; then ok "only INTERNET is requested"; else bad "unexpected permissions: $(echo $PERMS)"; fi
+WANT="$(printf 'android.permission.%s\n' ACCESS_NETWORK_STATE INTERNET POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED VIBRATE
+  echo com.google.android.providers.gsf.permission.READ_GSERVICES)"
+if [ "$PERMS" = "$WANT" ]; then ok "only the expected permissions are requested"; else bad "unexpected permissions: $(echo $PERMS)"; fi
 
 # 3. manifest flags
 BADGING="$("$BT/aapt.exe" dump xmltree "$APK" AndroidManifest.xml 2>&1)"

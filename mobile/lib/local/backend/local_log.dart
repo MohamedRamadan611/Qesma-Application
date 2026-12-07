@@ -21,3 +21,8 @@ final class LocalFailure {
 void debugLocalFailureLog(LocalFailure failure) {
   if (kDebugMode) debugPrint(failure.toString());
 }
+
+/// A failed reminder step (SA23): the step and the error type, debug builds only.
+void debugReminderFailure(String step, Object error) {
+  if (kDebugMode) debugPrint('reminders $step failed: ${error.runtimeType}');
+}

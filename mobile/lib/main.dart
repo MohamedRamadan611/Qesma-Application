@@ -7,6 +7,8 @@ import 'app.dart';
 import 'core/app_mode.dart';
 import 'features/receipt_scan/application/firebase_bootstrap.dart';
 import 'features/receipt_scan/application/receipt_scan_providers.dart';
+import 'features/reminders/application/local_reminder_scheduler.dart';
+import 'features/reminders/application/reminder_scheduler.dart';
 import 'local/backend/local_backend_overrides.dart';
 import 'local/db/local_database_provider.dart';
 
@@ -25,7 +27,11 @@ Future<void> main() async {
   // SA12: Firebase (receipt scan) starts in local mode only; server mode never touches it.
   final reader = mode == AppMode.local ? await startReceiptReader() : null;
   final overrides = mode == AppMode.local
-      ? [...localModeOverrides(openLocalDatabase()), receiptReaderProvider.overrideWithValue(reader)]
+      ? [
+          ...localModeOverrides(openLocalDatabase()),
+          receiptReaderProvider.overrideWithValue(reader),
+          reminderSchedulerProvider.overrideWithValue(LocalReminderScheduler()),
+        ]
       : [appModeProvider.overrideWithValue(mode)];
   runApp(ProviderScope(overrides: overrides, child: const QesmaApp()));
 }

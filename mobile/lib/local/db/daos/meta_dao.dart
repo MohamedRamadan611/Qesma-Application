@@ -47,6 +47,14 @@ class MetaDao extends DatabaseAccessor<LocalDatabase> with _$MetaDaoMixin {
   Future<void> setArchiveRetentionDays(int days) =>
       (update(localMeta)..where((m) => m.id.equals(1))).write(LocalMetaCompanion(archiveRetentionDays: Value(days)));
 
+  /// A205: the global switch and "the permission card was answered".
+  Future<void> setReminders({bool? enabled, bool? permissionAsked}) => (update(localMeta)..where((m) => m.id.equals(1))).write(
+        LocalMetaCompanion(
+          remindersEnabled: enabled == null ? const Value.absent() : Value(enabled ? 1 : 0),
+          reminderPermissionAsked: permissionAsked == null ? const Value.absent() : Value(permissionAsked ? 1 : 0),
+        ),
+      );
+
   /// Remembers the last-used reminder tone (A148).
   Future<void> setLastReminderTone(String tone) => (update(localMeta)..where((m) => m.id.equals(1)))
       .write(LocalMetaCompanion(lastReminderTone: Value(tone)));
