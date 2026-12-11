@@ -53,7 +53,7 @@ void main() {
     });
 
     test('shown as version and build number', () {
-      expect(AppInfo.display, '0.1.0 (1)');
+      expect(AppInfo.display, '1.0.0 (3)');
     });
   });
 

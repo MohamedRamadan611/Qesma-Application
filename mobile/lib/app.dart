@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'core/api/connectivity.dart';
 import 'core/features_for_mode.dart';
@@ -10,6 +11,8 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_controller.dart';
 import 'core/widgets/app_states.dart';
+import 'features/app_update/application/force_update.dart';
+import 'features/app_update/presentation/force_update_screen.dart';
 import 'features/auth/presentation/session_expired_dialog.dart';
 import 'features/backup/presentation/backup_checkpoint_host.dart';
 import 'features/groups/application/freshness.dart';
@@ -33,6 +36,10 @@ class QesmaApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) {
+        final updateUrl = ref.watch(forceUpdateUrlProvider);
+        if (updateUrl != null) {
+          return ForceUpdateScreen(onUpdate: () => launchUrl(Uri.parse(updateUrl), mode: LaunchMode.externalApplication));
+        }
         final body = _OfflineHost(child: child ?? const SizedBox.shrink());
         // No session in local mode, so no session-expired dialog.
         final features = ref.watch(modeFeaturesProvider);

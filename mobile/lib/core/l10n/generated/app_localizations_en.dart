@@ -4224,4 +4224,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settleReminderBody => 'Open to see the balances';
+
+  @override
+  String get forceUpdateTitle => 'Update required';
+
+  @override
+  String get forceUpdateBody =>
+      'A new version of Qassemha is available. Please update to keep using the app.';
+
+  @override
+  String get forceUpdateAction => 'Update now';
 }

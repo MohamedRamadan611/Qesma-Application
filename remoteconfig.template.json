@@ -1,0 +1,14 @@
+{
+  "parameters": {
+    "min_build_number": {
+      "defaultValue": { "value": "0" },
+      "valueType": "NUMBER",
+      "description": "Lowest installed build number (the number after + in pubspec version) allowed to run. Raise it to force an update."
+    },
+    "update_url": {
+      "defaultValue": { "value": "https://play.google.com/store/apps/details?id=app.qassemha.app" },
+      "valueType": "STRING",
+      "description": "Where the force-update screen sends the user."
+    }
+  }
+}

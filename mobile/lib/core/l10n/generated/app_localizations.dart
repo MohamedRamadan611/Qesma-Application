@@ -7094,6 +7094,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'افتح وشوف الحساب'**
   String get settleReminderBody;
+
+  /// Title of the blocking screen shown when the installed build is older than the minimum allowed one.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديث مطلوب'**
+  String get forceUpdateTitle;
+
+  /// Body of the force-update screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد إصدار جديد من قسّمها. حدّث التطبيق عشان تكمّل استخدامه.'**
+  String get forceUpdateBody;
+
+  /// Button that opens the store page.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث الآن'**
+  String get forceUpdateAction;
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/app_mode.dart';
+import 'features/app_update/application/force_update.dart';
 import 'features/receipt_scan/application/firebase_bootstrap.dart';
 import 'features/receipt_scan/application/receipt_scan_providers.dart';
 import 'features/reminders/application/local_reminder_scheduler.dart';
@@ -26,8 +27,10 @@ Future<void> main() async {
   final mode = AppMode.fromEnvironment();
   // SA12: Firebase (receipt scan) starts in local mode only; server mode never touches it.
   final reader = mode == AppMode.local ? await startReceiptReader() : null;
+  final updateUrl = mode == AppMode.local ? await checkForceUpdate() : null;
   final overrides = mode == AppMode.local
       ? [
+          if (updateUrl != null) forceUpdateUrlProvider.overrideWithValue(updateUrl),
           ...localModeOverrides(openLocalDatabase()),
           receiptReaderProvider.overrideWithValue(reader),
           reminderSchedulerProvider.overrideWithValue(LocalReminderScheduler()),

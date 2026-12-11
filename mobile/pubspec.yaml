@@ -1,7 +1,7 @@
 name: qesma
 description: "Qassemha (قسّمها): group expense splitting for Egypt. Records who paid what; never moves money."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+3
 
 # Pinned exactly (ADR-006). Dependabot proposes bumps; a human reviews them.
 environment:
@@ -42,6 +42,7 @@ dependencies:
   firebase_app_check: 0.5.2
   flutter_local_notifications: 23.0.4
   timezone: 0.11.2
+  firebase_remote_config: 7.1.0
 
 dev_dependencies:
   integration_test:

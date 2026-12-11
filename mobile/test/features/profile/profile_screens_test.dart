@@ -56,7 +56,7 @@ void main() {
         expect(find.text(l10n.accountGoogleTitle), findsOneWidget);
         expect(find.text(l10n.profileGroupsOne), findsOneWidget, reason: 'one group in the list');
         expect(find.text(locale == _ar ? l10n.languageArabic : l10n.languageEnglish), findsOneWidget);
-        expect(find.text(ltrIsolate('0.1.0 (1)')), findsOneWidget);
+        expect(find.text(ltrIsolate('1.0.0 (3)')), findsOneWidget);
 
         await tester.tap(find.text(l10n.legalTerms));
         await tester.tap(find.text(l10n.legalPrivacy));

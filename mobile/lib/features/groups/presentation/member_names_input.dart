@@ -32,10 +32,19 @@ class _MemberNamesInputState extends State<MemberNamesInput> {
   final _controller = TextEditingController();
   bool _duplicate = false;
 
+  /// Avatar for the name being typed.
+  String? _avatar;
+
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickNewAvatar() async {
+    final name = _controller.text.trim();
+    final choice = await showAvatarPicker(context, memberId: name, name: name, selected: _avatar);
+    if (choice != null && mounted) setState(() => _avatar = choice.key);
   }
 
   Future<void> _pickAvatar(String name) async {
@@ -51,9 +60,14 @@ class _MemberNamesInputState extends State<MemberNamesInput> {
       setState(() => _duplicate = true);
       return;
     }
+    final avatar = _avatar;
     _controller.clear();
-    setState(() => _duplicate = false);
+    setState(() {
+      _duplicate = false;
+      _avatar = null;
+    });
     widget.onChanged([...widget.names, name]);
+    if (avatar != null) widget.onAvatar(name, avatar);
   }
 
   @override
@@ -78,6 +92,14 @@ class _MemberNamesInputState extends State<MemberNamesInput> {
                   if (_duplicate) setState(() => _duplicate = false);
                 },
                 onSubmitted: (_) => _add(),
+                prefix: IconButton(
+                  key: const ValueKey('new-member-avatar'),
+                  tooltip: l10n.avatarButton,
+                  onPressed: widget.enabled ? _pickNewAvatar : null,
+                  icon: _avatar == null
+                      ? const Icon(Icons.add_reaction_outlined)
+                      : MemberAvatar(memberId: _controller.text, name: _controller.text, avatarKey: _avatar, size: 32),
+                ),
               ),
             ),
             const SizedBox(width: QesmaSpacing.sm),

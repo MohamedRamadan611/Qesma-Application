@@ -4200,4 +4200,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settleReminderBody => 'افتح وشوف الحساب';
+
+  @override
+  String get forceUpdateTitle => 'التحديث مطلوب';
+
+  @override
+  String get forceUpdateBody =>
+      'يوجد إصدار جديد من قسّمها. حدّث التطبيق عشان تكمّل استخدامه.';
+
+  @override
+  String get forceUpdateAction => 'حدّث الآن';
 }

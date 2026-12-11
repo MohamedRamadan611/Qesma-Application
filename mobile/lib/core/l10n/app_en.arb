@@ -1563,5 +1563,11 @@
   "settleReminderMany": "{count} groups aren't settled yet",
   "@settleReminderMany": {"description":"A204: 11 groups or more.","placeholders":{"count":{"type":"String"}}},
   "settleReminderBody": "Open to see the balances",
-  "@settleReminderBody": {"description":"A204: second line of the reminder."}
+  "@settleReminderBody": {"description":"A204: second line of the reminder."},
+  "forceUpdateTitle": "Update required",
+  "@forceUpdateTitle": {"description":"Title of the blocking screen shown when the installed build is older than the minimum allowed one."},
+  "forceUpdateBody": "A new version of Qassemha is available. Please update to keep using the app.",
+  "@forceUpdateBody": {"description":"Body of the force-update screen."},
+  "forceUpdateAction": "Update now",
+  "@forceUpdateAction": {"description":"Button that opens the store page."}
 }

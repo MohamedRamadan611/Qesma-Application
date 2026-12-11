@@ -190,7 +190,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('create group (${c.name}): a name chip chooses the avatar that is sent', (tester) async {
+    testWidgets('create group (${c.name}): the avatar is chosen while adding, or later on the chip', (tester) async {
       final server = FakeGroupsServer();
       server.seed(name: 'Siwa');
       await pumpGroupsApp(tester, server, locale: c.locale, textScale: c.textScale);
@@ -198,9 +198,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'Dahab');
       final nameField = find.descendant(of: find.byType(MemberNamesInput), matching: find.byType(TextField));
-      for (final name in ['Omar', 'Mona']) {
+      for (final name in ['Omar', 'Mona', 'Ali']) {
         await tester.ensureVisible(nameField);
         await tester.enterText(nameField, name);
+        if (name == 'Mona') await _choose(tester, find.byKey(const ValueKey('new-member-avatar')), 'person_04');
         await _tapSave(tester, l10n.groupMembersAddButton);
       }
       expect(find.text(l10n.avatarHintChips), findsOneWidget);
@@ -208,7 +209,8 @@ void main() {
       await _tapSave(tester, l10n.groupCreateButton);
       expect(server.memberPosts, [
         {'displayName': 'Omar', 'avatarKey': 'person_15'},
-        {'displayName': 'Mona'},
+        {'displayName': 'Mona', 'avatarKey': 'person_04'},
+        {'displayName': 'Ali'},
       ]);
       expect(tester.takeException(), isNull);
     });

@@ -36,9 +36,10 @@ class ExpenseShareCard extends StatelessWidget {
         Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(ltrIsolate('${expense.expenseDate}'), style: muted)),
         const Divider(),
         section(l10n.expenseBreakdownTitle),
-        for (final s in expense.shares) ...[
+        for (final (i, s) in expense.shares.indexed) ...[
           ShareCardRow(label: nameOf(s.memberId), value: moneyDisplay(l10n, s.owedMinor), boldLabel: true),
           ..._detailLines(l10n, s, items, muted, theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          if (i < expense.shares.length - 1) const Divider(height: 1), // the line under each person
         ],
       ],
     );

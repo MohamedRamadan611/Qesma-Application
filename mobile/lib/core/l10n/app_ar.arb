@@ -2599,5 +2599,11 @@
   "settleReminderMany": "عندك {count} مجموعة لسه ما اتقفلتش",
   "@settleReminderMany": {"description":"A204: 11 groups or more.","placeholders":{"count":{"type":"String"}}},
   "settleReminderBody": "افتح وشوف الحساب",
-  "@settleReminderBody": {"description":"A204: second line of the reminder."}
+  "@settleReminderBody": {"description":"A204: second line of the reminder."},
+  "forceUpdateTitle": "التحديث مطلوب",
+  "@forceUpdateTitle": {"description":"Title of the blocking screen shown when the installed build is older than the minimum allowed one."},
+  "forceUpdateBody": "يوجد إصدار جديد من قسّمها. حدّث التطبيق عشان تكمّل استخدامه.",
+  "@forceUpdateBody": {"description":"Body of the force-update screen."},
+  "forceUpdateAction": "حدّث الآن",
+  "@forceUpdateAction": {"description":"Button that opens the store page."}
 }

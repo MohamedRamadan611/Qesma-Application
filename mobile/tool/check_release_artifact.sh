@@ -40,8 +40,8 @@ echo "$BADGING" | grep -q "networkSecurityConfig" && bad "a networkSecurityConfi
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 unzip -q -o "$APK" -d "$TMP"
 for needle in "10.0.2.2" "/_catalog" "fake:" "Debug sign-in" "INITIAL_ROUTE" "BEGIN PRIVATE KEY" "storePassword"; do
-  if grep -rUal -- "$needle" "$TMP" >/dev/null 2>&1; then
-    bad "found \"$needle\" in: $(grep -rUal -- "$needle" "$TMP" | sed "s|$TMP/||" | head -3 | tr '\n' ' ')"
+  if grep -rUalF -- "$needle" "$TMP" >/dev/null 2>&1; then
+    bad "found \"$needle\" in: $(grep -rUalF -- "$needle" "$TMP" | sed "s|$TMP/||" | head -3 | tr '\n' ' ')"
   else
     ok "no \"$needle\""
   fi
