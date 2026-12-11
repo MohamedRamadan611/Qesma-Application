@@ -28,3 +28,7 @@ mobile/.flutter-plugins-dependencies
 
 # Flutter golden failure artifacts (test output, never committed)
 mobile/test/goldens/failures/
+
+# App Check debug token: never commit
+debug-token.md
+.github/debug-token.md
