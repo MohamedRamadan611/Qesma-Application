@@ -9,8 +9,17 @@ void main() {
 
   test('bundle id, iPhone only and the App Attest entitlement are set for every Runner configuration', () {
     final pbx = read('ios/Runner.xcodeproj/project.pbxproj');
-    expect(RegExp(r'PRODUCT_BUNDLE_IDENTIFIER = app\.qassemha\.app;').allMatches(pbx).length, 3);
-    expect(RegExp(r'CODE_SIGN_ENTITLEMENTS = Runner/Runner\.entitlements;').allMatches(pbx).length, 3);
+    expect(RegExp(r'PRODUCT_BUNDLE_IDENTIFIER = "\$\(QESMA_BUNDLE_ID\)";').allMatches(pbx).length, 3);
+    expect(RegExp(r'CODE_SIGN_ENTITLEMENTS = "\$\(QESMA_ENTITLEMENTS\)";').allMatches(pbx).length, 3);
+    final identity = read('ios/Flutter/Qesma.xcconfig');
+    expect(identity, contains('QESMA_BUNDLE_ID = app.qassemha.app\n'));
+    expect(identity, contains('QESMA_ENTITLEMENTS = Runner/Runner.entitlements\n'));
+    for (final config in ['Debug', 'Release']) {
+      final xc = read('ios/Flutter/$config.xcconfig');
+      // The local override comes last so it can win, and is optional (#include?) so CI and the Mac build need no file.
+      expect(xc.indexOf('#include "Qesma.xcconfig"'), lessThan(xc.indexOf('#include? "Local.xcconfig"')), reason: config);
+    }
+    expect(read('ios/.gitignore'), contains('Flutter/Local.xcconfig'));
     expect(pbx, isNot(contains('TARGETED_DEVICE_FAMILY = "1,2"')), reason: 'iPad needs share anchors and iPad screenshots first');
     expect(pbx, contains('PrivacyInfo.xcprivacy in Resources'));
     expect(pbx, contains('InfoPlist.strings in Resources'));
@@ -42,6 +51,10 @@ void main() {
     final manifest = read('ios/Runner/PrivacyInfo.xcprivacy');
     expect(manifest, contains('<key>NSPrivacyTracking</key>\n\t<false/>'));
     expect(manifest, contains('NSPrivacyCollectedDataTypePhotosorVideos'));
+  });
+
+  test('the app delegate hands notification taps to the plugin', () {
+    expect(read('ios/Runner/AppDelegate.swift'), contains('UNUserNotificationCenter.current().delegate = self'));
   });
 
   test('notification permission is never asked when the plugin starts (only from the reminder switch)', () {

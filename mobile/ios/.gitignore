@@ -32,3 +32,6 @@ Runner/GeneratedPluginRegistrant.*
 !default.mode2v3
 !default.pbxuser
 !default.perspectivev3
+
+# A210: per-developer signing overrides (free Apple ID)
+Flutter/Local.xcconfig

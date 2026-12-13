@@ -11,7 +11,7 @@ on Linux, so **the first build on a Mac is the first real iOS compile** (step 3 
 ## 0. What is already in the repository
 | Item | Where | Notes |
 |---|---|---|
-| Xcode project | `mobile/ios/` (made by `flutter create --platforms=ios`) | Bundle id `app.qassemha.app`, iPhone only, iOS 15.0+ |
+| Xcode project | `mobile/ios/` (made by `flutter create --platforms=ios`) | Bundle id `app.qassemha.app` (`ios/Flutter/Qesma.xcconfig`), iPhone only, iOS 15.0+ |
 | App name under the icon | `Info.plist` `CFBundleDisplayName` + `ar.lproj`/`en.lproj/InfoPlist.strings` | قسّمها on Arabic phones, Qassemha otherwise |
 | Permission texts (Arabic + English) | `Info.plist` + `InfoPlist.strings` | Camera and photo library (receipt scan only) |
 | Export compliance | `Info.plist` `ITSAppUsesNonExemptEncryption = false` | The app uses only HTTPS (exempt); no question on every upload |
@@ -46,6 +46,29 @@ on Linux, so **the first build on a Mac is the first real iOS compile** (step 3 
   back to CocoaPods and creates a `Podfile`: then install CocoaPods and commit `Podfile` and `Podfile.lock`.
 - Xcode → Settings → Accounts: sign in with the Apple ID of the developer account.
 
+## 2b. Testing for free first (no paid membership)
+A free Apple ID gives a **Personal Team** in Xcode: you can install the app on **your own iPhone by cable** and run it in the **iOS
+Simulator**. You **cannot** use TestFlight, send the app to other people, or publish without the paid membership. Limits: the install
+stops opening after **7 days** (connect the phone and run again), at most 3 such apps on the phone, and no App Attest.
+
+1. Mac with Xcode and Flutter (section 2). Xcode → Settings → Accounts → **+** → Apple ID (any free Apple ID).
+2. Copy `mobile/ios/Flutter/Local.xcconfig.example` to `mobile/ios/Flutter/Local.xcconfig` (git-ignored) and put your Personal Team
+   id in `DEVELOPMENT_TEAM`. It also switches the bundle id to `app.qassemha.app.dev` and drops the App Attest entitlement, which a
+   personal team cannot sign. (Do not register `app.qassemha.app` under the personal team: a bundle id belongs to one team only, and the
+   paid account needs it later.)
+3. **Simulator** (nothing to sign): `open -a Simulator`, then in `mobile/`: `flutter run --dart-define=QESMA_MODE=local`.
+4. **Your iPhone**: connect it by cable, unlock it, tap *Trust*. Turn on **Developer Mode** (Settings → Privacy & Security → Developer Mode,
+   restart). Then `flutter run --release --dart-define=QESMA_MODE=local -d <iphone>`. Use `--release`: a debug build only opens while the
+   cable session runs. The first time, the phone refuses to open the app: Settings → General → VPN & Device Management → your Apple ID → **Trust**.
+5. What works: everything in local mode (groups, expenses, balances, backup, share, reminders). **Receipt scanning is hidden** in this build,
+   because `GoogleService-Info.plist` is registered for `app.qassemha.app` only. To try the scan too, add a second iOS app in Firebase with
+   bundle id `app.qassemha.app.dev`, use its plist, and build with `--dart-define=QESMA_APPCHECK_DEBUG_TOKEN=<uuid>` registered as an App
+   Check debug token (revoke it afterwards).
+6. When you join the paid program: delete `Local.xcconfig`, then follow section 3. Nothing in the committed project changes.
+
+No Mac: you need one for both paths (Xcode runs only on macOS). Options are borrowing a Mac or renting a cloud Mac by the hour.
+The CI job (`.github/workflows/ios.yml`) only proves that the project compiles; it cannot put the app on a phone.
+
 ## 3. First build on the Mac (do once, then commit what changes)
 ```bash
 cd mobile
@@ -55,6 +78,8 @@ open ios/Runner.xcworkspace               # the .xcworkspace, not the .xcodeproj
 ```
 In Xcode → Runner target → **Signing & Capabilities**: tick *Automatically manage signing*, choose your **Team**. Xcode fills
 `DEVELOPMENT_TEAM` in `project.pbxproj`: commit that line (a team id is not a secret). Check that **App Attest** shows under capabilities.
+The bundle id and entitlements come from `ios/Flutter/Qesma.xcconfig` (`QESMA_BUNDLE_ID`, `QESMA_ENTITLEMENTS`); edit them there, not in
+the Xcode fields. Make sure no `ios/Flutter/Local.xcconfig` is left over from free testing (section 2b).
 
 Run on a real iPhone (`flutter run --dart-define=QESMA_MODE=local -d <iphone>`) and go through the device checklist (section 6) before uploading.
 The minimum iOS version is 15.0 (`IPHONEOS_DEPLOYMENT_TARGET` in `project.pbxproj`, Flutter's default; Firebase needs 15+). Raise it only

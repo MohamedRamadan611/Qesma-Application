@@ -1,0 +1,4 @@
+// A210: the app's identity for TestFlight and the App Store. Local.xcconfig (git-ignored) may override these for a
+// free Apple ID; never change them here for that.
+QESMA_BUNDLE_ID = app.qassemha.app
+QESMA_ENTITLEMENTS = Runner/Runner.entitlements
