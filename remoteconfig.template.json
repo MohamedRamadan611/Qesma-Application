@@ -1,14 +1,27 @@
 {
+  "conditions": [
+    {
+      "name": "ios",
+      "expression": "device.os == 'ios'",
+      "tagColor": "BLUE"
+    }
+  ],
   "parameters": {
     "min_build_number": {
       "defaultValue": { "value": "0" },
+      "conditionalValues": {
+        "ios": { "value": "0" }
+      },
       "valueType": "NUMBER",
-      "description": "Lowest installed build number (the number after + in pubspec version) allowed to run. Raise it to force an update."
+      "description": "Lowest installed build number (the number after + in pubspec version) allowed to run. Raise it to force an update. iOS has its own value: raise it only once the new build is live on the App Store."
     },
     "update_url": {
       "defaultValue": { "value": "https://play.google.com/store/apps/details?id=app.qassemha.app" },
+      "conditionalValues": {
+        "ios": { "value": "" }
+      },
       "valueType": "STRING",
-      "description": "Where the force-update screen sends the user."
+      "description": "Where the force-update screen sends the user. iOS: https://apps.apple.com/app/id<App Store id> once the app is live; empty means iOS is never blocked."
     }
   }
 }

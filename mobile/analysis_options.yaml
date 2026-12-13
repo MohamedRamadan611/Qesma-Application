@@ -12,6 +12,7 @@ analyzer:
     - test/local/db/generated/** # drift_dev schema helpers for migration tests
     - build/**
     - android/**
+    - ios/**
 
 linter:
   rules:
