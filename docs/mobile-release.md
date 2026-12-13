@@ -1,5 +1,7 @@
 # Mobile release guide (Android)
 
+iOS (TestFlight and the App Store): `docs/ios-release.md`.
+
 Status: FL9. Everything here is what the owner needs to take the app from "works on my phone" to "installed by testers".
 What is **not done yet** is listed first, because it blocks a public release.
 

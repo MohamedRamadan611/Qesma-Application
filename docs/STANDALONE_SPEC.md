@@ -18,7 +18,9 @@ The first public release is a **standalone Android app for one organizer**: no d
 | **Avatars & reminders** (run before SA13) | Member avatars (section 21); local "not settled" reminders (section 22) | BSA4, SA21–SA23 |
 | **Server phase** (not written yet) | To-buy checklist (members claim items); multi-user features (invites, join, roles management, settlement confirm/dispute, remind, notifications, activity, push B18/FL17, FL15, FL16, B19/FL18); "upload my local data" import endpoint and the `RemoteRepository` switch; server endpoints for My share and recap | later |
 
-Out of the standalone release (not built): accounts and sign-in, any server call except the OCR request (section 13) and, in update 1, the speech service (section 14), analytics, crash reporting, ads, iOS, web, multi-currency conversion, percent splits, refunds, user-defined categories, offline queue (the app is offline by design), exports other than the backup (section 6).
+Out of the standalone release (not built): accounts and sign-in, any server call except the OCR request (section 13) and, in update 1, the speech service (section 14), analytics, crash reporting, ads, web, multi-currency conversion, percent splits, refunds, user-defined categories, offline queue (the app is offline by design), exports other than the backup (section 6).
+
+**iOS (A210, 2026-12-13):** the standalone app also ships on iPhone (local mode only). Release guide: `docs/ios-release.md`.
 
 ## 2. App modes
 

@@ -1,6 +1,6 @@
 # سياسة الخصوصية — قسّمها
 
-آخر تحديث: 7 ديسمبر 2026
+آخر تحديث: 13 ديسمبر 2026
 
 قسّمها تطبيق لتقسيم مصاريف المجموعات. التطبيق بيسجّل الحسابات بس، ومابيحتفظش بفلوس ولا بيحوّلها ولا بينفّذ أي دفع.
 
@@ -11,6 +11,7 @@
 - أي رسالة أو صورة أو ملف بتشاركه بيروح للتطبيق اللي أنت تختاره، وممكن يكون فيه أسماء ومبالغ وبيانات دفع.
 - النسخة الاحتياطية ملف فيه أسماء المجموعات والأعضاء وكل المصاريف والمبالغ. أنت اللي بتقرر تحفظه فين.
 - ممكن أندرويد يحفظ نسخة من قاعدة بيانات التطبيق في حسابك على جوجل لو النسخ الاحتياطي التلقائي مفعّل في موبايلك.
+- على الآيفون، النسخ الاحتياطي على iCloud أو على الكمبيوتر ممكن يكون فيه قاعدة بيانات التطبيق.
 
 ## تصوير الفاتورة (اختياري)
 - بيشتغل بعد موافقتك بس. الصورة اللي بتصورها أو تختارها بتتبعت لخدمة Gemini من جوجل (عن طريق Firebase AI Logic) علشان تقرا الأصناف والمبالغ.
@@ -24,7 +25,7 @@
 لو في مجموعة لسه ما اتقفلتش، التطبيق ممكن يفكّرك برسالة على موبايلك. التذكير بيتجهّز على الموبايل نفسه ومفيش أي بيانات بتطلع منه. الرسالة فيها اسم المجموعة أو عدد المجموعات بس، من غير مبالغ ولا أسماء أعضاء، وممكن تظهر على شاشة القفل. تقدر تقفله من: حسابي ← تذكير التصفية، أو لمجموعة معيّنة من تعديل المجموعة.
 
 ## مسح البيانات
-مسح بيانات التطبيق أو إلغاء تثبيته بيمسح اللي على موبايلك. النسخ اللي حفظتها أو شاركتها، ونسخة جوجل الاحتياطية، لازم تمسحها بنفسك. ومانقدرش نمسح اللي استلمته جوجل؛ راجع سياسة خصوصية جوجل.
+مسح بيانات التطبيق أو إلغاء تثبيته بيمسح اللي على موبايلك. النسخ اللي حفظتها أو شاركتها، ونسخة جوجل أو iCloud الاحتياطية، لازم تمسحها بنفسك. ومانقدرش نمسح اللي استلمته جوجل؛ راجع سياسة خصوصية جوجل.
 
 ## تغيير السياسة والتواصل
 لو السياسة اتغيرت هننشر النسخة الجديدة في نفس الصفحة. للتواصل: Qassemha.App@gmail.com
@@ -33,7 +34,7 @@
 
 # Privacy Policy — Qassemha
 
-Last updated: 7 December 2026
+Last updated: 13 December 2026
 
 Qassemha splits group expenses. It only records them; it never holds, moves or processes money.
 
@@ -44,6 +45,7 @@ Group and member names, expenses, amounts and payments, your name, and optional 
 - A message, image or file you share goes to the app you choose, and may contain names, amounts and payment details.
 - A backup is a file containing group and member names and every expense and amount. You decide where it is kept.
 - Android may keep a copy of the app's database in your Google account if automatic backup is on.
+- On iPhone, iCloud or computer backups of your phone may include the app's database.
 
 ## Receipt scanning (optional)
 - It runs only after you agree. The photo you take or pick is sent to Google's Gemini service (through Firebase AI Logic) to read the items and amounts.
@@ -57,7 +59,7 @@ Group and member names, expenses, amounts and payments, your name, and optional 
 If a group is still not settled, the app may remind you on your phone. Reminders are prepared on the phone itself and no data leaves it. A reminder shows only the group's name or the number of groups, never amounts or member names, and may appear on your lock screen. Turn it off in Profile → Settle-up reminders, or for one group in Edit group.
 
 ## Deleting your data
-Clearing the app's data or uninstalling removes what is on your phone. Delete saved or shared backups and Google's automatic backup yourself. We cannot delete what Google received; see Google's privacy policy.
+Clearing the app's data or uninstalling removes what is on your phone. Delete saved or shared backups and Google's or iCloud's automatic backup yourself. We cannot delete what Google received; see Google's privacy policy.
 
 ## Changes and contact
 Changes are published on this page. Contact: Qassemha.App@gmail.com

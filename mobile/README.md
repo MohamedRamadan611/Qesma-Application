@@ -1,6 +1,6 @@
 # mobile/ — Qassemha (قسّمها) Flutter app
 
-Android-only Flutter app. Arabic first (RTL), English secondary. It records who paid what; it never moves money. Rules: `AGENTS.md` here, `../.claude/mobile/SCREEN_MAP.md`, decisions: `../docs/adr/ADR-006-mobile-stack.md`.
+Flutter app for Android and iPhone (iOS: standalone local mode only, see `../docs/ios-release.md`). Arabic first (RTL), English secondary. It records who paid what; it never moves money. Rules: `AGENTS.md` here, `../.claude/mobile/SCREEN_MAP.md`, decisions: `../docs/adr/ADR-006-mobile-stack.md`.
 
 Status: **FL1 (design system)**. There are no feature screens yet: generated API client, money/error/idempotency/ETag helpers, localization and routing, plus the theme, bundled font and shared widgets.
 
