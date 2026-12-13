@@ -3,10 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../local/db/local_database.dart';
 import '../../../local/db/local_database_provider.dart';
 
-/// The receipt-scan limits (A145) and the hiding rule (SA12 decision Q1).
+/// The receipt-scan limit (A145). The scan is never hidden after errors (A209).
 const int kDailyScanCap = 20;
-const int kPermissionErrorsToHide = 3;
-const Duration kHiddenFor = Duration(days: 7);
 
 /// Consent and counters of the receipt scan, kept on this phone only (A148: the drift DB; never in the backup).
 final class OcrSettings {
@@ -19,15 +17,14 @@ final class OcrSettings {
   final String? scanDay;
   final int scanCount;
 
-  /// Consecutive permission / App Check errors.
+  /// Unused since A209 (kept so the stored column and old data stay valid).
   final int permissionErrors;
 
-  /// UTC epoch ms until which the feature hides itself after repeated permission errors.
+  /// Unused since A209: an old value stored by an earlier build is ignored.
   final int? hiddenUntil;
 
   bool get consented => consentAt != null;
 
-  bool isHidden(int nowMs) => hiddenUntil != null && nowMs < hiddenUntil!;
 
   /// Scans already sent on [today] (0 when the stored day is another one).
   int scansOn(String today) => scanDay == today ? scanCount : 0;

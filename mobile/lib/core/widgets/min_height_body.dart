@@ -12,12 +12,14 @@ class MinHeightBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, box) {
-          if (box.maxHeight >= minHeight) return child;
+          // One fixed widget structure at every height: swapping between `child` and the OverflowBox
+          // re-mounted the tab (and its inner scroll view) each time the header scroll crossed minHeight.
+          final h = box.maxHeight >= minHeight ? box.maxHeight : minHeight;
           return ClipRect(
             child: OverflowBox(
               alignment: AlignmentDirectional.topStart,
-              minHeight: minHeight,
-              maxHeight: minHeight,
+              minHeight: h,
+              maxHeight: h,
               child: child,
             ),
           );

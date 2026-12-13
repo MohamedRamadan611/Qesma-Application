@@ -27,7 +27,7 @@
 مسح بيانات التطبيق أو إلغاء تثبيته بيمسح اللي على موبايلك. النسخ اللي حفظتها أو شاركتها، ونسخة جوجل الاحتياطية، لازم تمسحها بنفسك. ومانقدرش نمسح اللي استلمته جوجل؛ راجع سياسة خصوصية جوجل.
 
 ## تغيير السياسة والتواصل
-لو السياسة اتغيرت هننشر النسخة الجديدة في نفس الصفحة. للتواصل: Qassemha-App@gmail.com
+لو السياسة اتغيرت هننشر النسخة الجديدة في نفس الصفحة. للتواصل: Qassemha.App@gmail.com
 
 ---
 
@@ -60,4 +60,4 @@ If a group is still not settled, the app may remind you on your phone. Reminders
 Clearing the app's data or uninstalling removes what is on your phone. Delete saved or shared backups and Google's automatic backup yourself. We cannot delete what Google received; see Google's privacy policy.
 
 ## Changes and contact
-Changes are published on this page. Contact: Qassemha-App@gmail.com
+Changes are published on this page. Contact: Qassemha.App@gmail.com

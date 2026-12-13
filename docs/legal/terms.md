@@ -13,7 +13,7 @@
 7. **المسؤولية:** التطبيق مقدم "كما هو" من غير ضمانات. وفي الحدود اللي يسمح بها القانون، مش مسؤولين عن خسارة ناتجة عن استخدامه أو توقفه.
 8. **التغييرات والقانون:** ممكن نحدّث الشروط وننشرها في نفس الصفحة. الشروط خاضعة لقوانين جمهورية مصر العربية.
 
-للتواصل: Qassemha-App@gmail.com
+للتواصل: Qassemha.App@gmail.com
 
 ---
 
@@ -32,4 +32,4 @@ By using Qassemha you agree to these terms.
 7. **Liability:** the app is provided "as is" without warranties. To the extent the law allows, we are not liable for losses from using it or from it being unavailable.
 8. **Changes and law:** updated terms are published on this page. The laws of the Arab Republic of Egypt apply.
 
-Contact: Qassemha-App@gmail.com
+Contact: Qassemha.App@gmail.com

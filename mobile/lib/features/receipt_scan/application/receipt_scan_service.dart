@@ -30,11 +30,9 @@ final class ReceiptScanService {
   /// Sends [photo] (a JPEG) and returns the proposal. The attempt counts against the daily cap as soon as it is sent.
   Future<ParsedReceipt> scan(Uint8List photo) async {
     final nowUtc = now().toUtc();
-    final nowMs = nowUtc.millisecondsSinceEpoch;
     final today = cairoDay(nowUtc);
     var s = await store.read();
     if (!s.consented) throw const ReceiptScanException(ReceiptScanFailure.unavailable);
-    if (s.isHidden(nowMs)) throw const ReceiptScanException(ReceiptScanFailure.permissionDenied);
     if (s.scansOn(today) >= kDailyScanCap) throw const ReceiptScanException(ReceiptScanFailure.dailyCapReached);
 
     final Uint8List clean;
@@ -49,34 +47,14 @@ final class ReceiptScanService {
 
     try {
       final parsed = parseReceiptJson(await reader.read(clean));
-      await store.write(s.copyWith(permissionErrors: 0, clearHidden: true));
+      await store.write(s.copyWith(permissionErrors: 0, clearHidden: true)); // clears values an older build may have stored
       return parsed;
-    } on ReceiptScanException catch (failure) {
-      await store.write(_afterFailure(s, failure.failure, nowMs));
+    } on ReceiptScanException {
       rethrow;
     } catch (error) {
       // Whatever the reader threw is turned into a kind (an unknown error becomes "unavailable", never a crash).
-      final failure = classifyScanError(error);
-      await store.write(_afterFailure(s, failure.failure, nowMs));
-      throw failure;
+      throw classifyScanError(error);
     }
   }
 
-  /// Permission errors in a row hide the feature for a week; an answer from the server (quota, bad JSON, no items)
-  /// proves the app is accepted and resets the streak; offline and timeout say nothing and leave it as it is.
-  OcrSettings _afterFailure(OcrSettings s, ReceiptScanFailure failure, int nowMs) {
-    switch (failure) {
-      case ReceiptScanFailure.permissionDenied:
-        final streak = s.permissionErrors + 1;
-        return streak >= kPermissionErrorsToHide
-            ? s.copyWith(permissionErrors: 0, hiddenUntil: nowMs + kHiddenFor.inMilliseconds)
-            : s.copyWith(permissionErrors: streak);
-      case ReceiptScanFailure.quotaExhausted:
-      case ReceiptScanFailure.invalidResponse:
-      case ReceiptScanFailure.unreadablePhoto:
-        return s.copyWith(permissionErrors: 0);
-      default:
-        return s;
-    }
-  }
 }

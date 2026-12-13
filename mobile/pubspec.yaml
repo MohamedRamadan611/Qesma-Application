@@ -1,7 +1,7 @@
 name: qesma
 description: "Qassemha (قسّمها): group expense splitting for Egypt. Records who paid what; never moves money."
 publish_to: 'none'
-version: 1.0.0+3
+version: 1.0.0+4
 
 # Pinned exactly (ADR-006). Dependabot proposes bumps; a human reviews them.
 environment:

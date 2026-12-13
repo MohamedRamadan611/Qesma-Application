@@ -148,7 +148,7 @@ A 20-item restaurant bill is unusable by hand. The AI only **proposes**; the use
 - **Output:** (extended by 18.4) structured JSON schema (`items[{name, amount}]`, `subtotal`, `servicePercent`, `serviceAmount`, `taxPercent`, `taxAmount`, `total`, `currency`) with **every amount as a string**, parsed by `Money.parse` / `Bps.parse`. Items that fail to parse are kept with an empty amount and flagged. The model's arithmetic is never trusted.
 - **Result:** opens the itemized editor as an **unsaved draft** (never auto-saved); a banner when items + charges differ from the printed total (taken from the editor's existing preview, not client math).
 - **Limits:** a per-device cap of **20 scans per calendar day** (Africa/Cairo), counted locally (A145; the number is checked against the free-tier quota in SA12).
-- **Failure modes** — offline, timeout, quota exhausted, App Check / permission denied, unreadable photo, invalid JSON — each shows its own Arabic message and a "type manually" action; repeated permission errors hide the feature.
+- **Failure modes** — offline, timeout, quota exhausted, App Check / permission denied, unreadable photo, invalid JSON — each shows its own Arabic message and a "type manually" action; the scan entry points are never hidden after errors (A209), so the user can always try again.
 
 ## 14. Voice entry (update 1)
 

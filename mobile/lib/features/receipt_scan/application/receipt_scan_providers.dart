@@ -26,14 +26,11 @@ final receiptScanServiceProvider = Provider<ReceiptScanService?>((ref) {
 /// Consent and limit state; invalidate it after any change.
 final ocrSettingsProvider = FutureProvider<OcrSettings>((ref) => ref.watch(ocrSettingsStoreProvider).read());
 
-/// Whether the "Scan receipt" entry points exist right now: local mode, Firebase ready, and not hidden after repeated
-/// permission errors (SA12 decision Q1). While the settings load they are shown (the scan checks again).
+/// Whether the "Scan receipt" entry points exist right now: local mode and Firebase ready. They are never hidden after
+/// errors (decision A-scan-visible, 2026-12-12): a failed scan shows its message and the user can simply try again.
 final receiptScanVisibleProvider = Provider<bool>((ref) {
   if (!ref.watch(modeFeaturesProvider).receiptScan) return false;
-  if (ref.watch(receiptScanServiceProvider) == null) return false;
-  final settings = ref.watch(ocrSettingsProvider).value;
-  final nowMs = ref.watch(clockProvider)().toUtc().millisecondsSinceEpoch;
-  return settings == null || !settings.isHidden(nowMs);
+  return ref.watch(receiptScanServiceProvider) != null;
 });
 
 enum ReceiptPhotoSource { camera, gallery }

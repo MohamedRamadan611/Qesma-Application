@@ -112,44 +112,17 @@ void main() {
     expect(store.value.scanCount, 0);
   });
 
-  group('hiding after repeated permission errors (decision Q1)', () {
+  group('never hidden after errors (A209)', () {
     final denied = ServerException('PERMISSION_DENIED: App Check');
 
-    test('three in a row hide the feature for seven days; a scan while hidden is refused without sending', () async {
+    test('permission errors never block the next scan, and a stale hide from an older build is ignored', () async {
       final reader = FakeReceiptReader([denied]);
       final service = make(reader);
-      for (var i = 0; i < kPermissionErrorsToHide; i++) {
+      store.value = OcrSettings(consentAt: 1, hiddenUntil: clock.millisecondsSinceEpoch + 1000000);
+      for (var i = 0; i < 6; i++) {
         expect(await failureOf(service), ReceiptScanFailure.permissionDenied);
       }
-      final nowMs = clock.millisecondsSinceEpoch;
-      expect(store.value.isHidden(nowMs), isTrue);
-      expect(store.value.hiddenUntil, nowMs + kHiddenFor.inMilliseconds);
-      final sent = reader.received.length;
-      expect(await failureOf(service), ReceiptScanFailure.permissionDenied);
-      expect(reader.received.length, sent);
-
-      clock = clock.add(kHiddenFor + const Duration(minutes: 1));
-      expect(store.value.isHidden(clock.millisecondsSinceEpoch), isFalse);
-    });
-
-    test('a success, or any answer from the server, resets the streak; offline and timeout leave it', () async {
-      final service = make(FakeReceiptReader([denied, denied, goodJson, denied, denied, QuotaExceeded('q'), denied]));
-      await failureOf(service);
-      await failureOf(service);
-      expect(store.value.permissionErrors, 2);
-      await service.scan(fakeJpeg());
-      expect(store.value.permissionErrors, 0);
-      await failureOf(service);
-      await failureOf(service);
-      expect(store.value.permissionErrors, 2);
-      await failureOf(service); // quota: the server answered, so the app is accepted
-      expect(store.value.permissionErrors, 0);
-
-      final offline = make(FakeReceiptReader([denied, const SocketException('x')]));
-      store.value = const OcrSettings(consentAt: 1);
-      await failureOf(offline);
-      await failureOf(offline);
-      expect(store.value.permissionErrors, 1);
+      expect(reader.received.length, 6, reason: 'every attempt reached the reader');
     });
   });
 
