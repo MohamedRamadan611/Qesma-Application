@@ -13,7 +13,6 @@
       "Read(./.env)",
       "Read(./**/.env)",
       "Bash(rm -rf:*)",
-      "Bash(git push:*)",
       "Bash(git reset --hard:*)"
     ]
   }
