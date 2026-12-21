@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// A210: the iOS project keeps what App Review and the release guide (docs/ios-release.md) rely on. These are text
 /// checks of the committed files; the real proof is a build on a Mac.
 void main() {
-  String read(String path) => File(path).readAsStringSync();
+  // Windows checkouts (core.autocrlf) turn LF into CRLF; the checks below are written with \n.
+  String read(String path) => File(path).readAsStringSync().replaceAll('\r\n', '\n');
 
   test('bundle id, iPhone only and the App Attest entitlement are set for every Runner configuration', () {
     final pbx = read('ios/Runner.xcodeproj/project.pbxproj');

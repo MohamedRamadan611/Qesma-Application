@@ -119,9 +119,9 @@ Everything below is in App Store Connect unless noted. Prepare the texts in Arab
 
 **App information**
 - [ ] Name (≤ 30 chars), subtitle (≤ 30), category **Finance** (secondary: Utilities), content rights (no third-party content).
-- [ ] **Age rating** questionnaire: no objectionable content → the lowest rating. Answer "no" to gambling, no user-generated content shared publicly,
-      no unrestricted web access. (The receipt scan sends a photo to an AI service but nothing is shown to other users.)
-- [ ] **Privacy policy URL** (required): the Google Sites page already linked in the app (`LegalLinks`). Republish it with the iOS sentence first (section 8).
+- [ ] **Age rating** questionnaire: answer honestly ("no" to gambling, no user-generated content shared publicly, no unrestricted web
+      access), then set the age rating override to **18+** (A211): the Gemini API terms forbid apps likely to be used by people under 18.
+- [ ] **Privacy policy URL** (required): the Google Sites page already linked in the app (`LegalLinks`). Republish it from `docs/legal/privacy.md` first (section 8).
 - [ ] **Support URL** (required): a page with a contact (the same site + Qassemha.App@gmail.com is enough).
 
 **App Privacy ("nutrition label")** — must match the app and `PrivacyInfo.xcprivacy`:
@@ -137,7 +137,8 @@ Everything below is in App Store Connect unless noted. Prepare the texts in Arab
       No iPad screenshots are needed because the app is iPhone only. Use real app screens (Arabic first); no Android status bar or frames.
 - [ ] Promotional text, description, keywords (≤ 100 chars), what's new.
 - [ ] Copyright line, e.g. `2026 Qassemha`.
-- [ ] Build: choose the TestFlight build. Price: Free. Availability: Egypt (and any other country you want).
+- [ ] Build: choose the TestFlight build. Price: Free. Availability: **Egypt only** (A211). Never the EEA, UK or Switzerland while the
+      scan uses Gemini's free tier (the Gemini terms allow only paid services there); staying out of the EU also means no DSA trader status.
 - [ ] **App Review Information**: contact name, phone, email; **sign-in required: No**; the notes in section 7.
 - [ ] Release: manual (recommended for the first version) or automatic after approval.
 
@@ -158,9 +159,10 @@ Everything below is in App Store Connect unless noted. Prepare the texts in Arab
 > Qassemha records shared group expenses (who paid what and who owes whom) and suggests the fewest transfers to settle up.
 > It does not hold, send or process money and has no payments, purchases or ads. Payment handles (InstaPay address, wallet number)
 > are text the user types to show friends; the app never opens a payment.
-> No account or sign-in is needed: all data stays on the device.
+> No account or sign-in is needed: all the user's data stays on the device.
 > Optional receipt scanning: after an in-app consent screen that names Google Gemini, a receipt photo is sent to Google's Gemini model
-> through Firebase AI Logic to read item names and prices; the user reviews every value. Nothing else leaves the device.
+> through Firebase AI Logic to read item names and prices; the user reviews every value. At launch the app asks Firebase Remote Config
+> whether an update is required (technical data only, no user data). Nothing else leaves the device.
 > To test: open the app → create a group → add two members → add an expense (try "Restaurant bill" and the camera icon to scan a receipt).
 
 ## 8. Apple rules that apply to this app, and how it meets them
@@ -179,8 +181,9 @@ Everything below is in App Store Connect unless noted. Prepare the texts in Arab
 | Privacy manifest | `PrivacyInfo.xcprivacy` with required-reason APIs | `Runner/PrivacyInfo.xcprivacy`; plugins ship their own |
 | Export compliance | Declare encryption | `ITSAppUsesNonExemptEncryption = false` (HTTPS only) |
 
-**Privacy policy:** `docs/legal/privacy.md` now has the iOS sentence (iCloud / computer backups may include the app's database), in Arabic and
-English. **Republish the Google Sites page** from it before submitting; the receipt-scan, reminder and sharing sections were already platform-neutral.
+**Privacy policy:** `docs/legal/privacy.md` has the iOS sentence (iCloud / computer backups may include the app's database) and the update
+check (Firebase Remote Config at launch, 2026-12-21), in Arabic and English. **Republish the Google Sites page** from it before submitting: on
+2026-12-21 the live page was still the 30 November version (no reminders, no iCloud, no update check). Then check the Play Data safety form too.
 
 ## 9. Not prepared (needs its own decision first)
 - **Server mode on iOS** (Google sign-in): needs an iOS OAuth client in Google Cloud, `GIDClientID` and the reversed-client-id URL scheme in
