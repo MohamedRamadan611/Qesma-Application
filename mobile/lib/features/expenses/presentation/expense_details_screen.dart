@@ -15,8 +15,10 @@ import '../../groups/presentation/group_dialogs.dart';
 import '../../groups/presentation/group_ui.dart';
 import '../application/expense_detail_controller.dart';
 import '../application/expenses_list_controller.dart';
+import '../data/expense_category.dart';
 import '../data/split_type.dart';
 import 'expense_blocks.dart';
+import 'expense_share_card.dart';
 import 'expense_ui.dart';
 import 'revisions_sheet.dart';
 import '../../../core/theme/palette.dart';
@@ -144,6 +146,8 @@ class _Content extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final split = SplitType.fromWire(expense.splitType);
+    final category = ExpenseCategory.fromWire(expense.category);
+    final (catBg, catFg) = category.colors;
     final yourMemberId = group?.yourMemberId;
     final hasItems = (expense.items?.isNotEmpty ?? false);
     const gap = SizedBox(height: QesmaSpacing.md);
@@ -161,8 +165,8 @@ class _Content extends StatelessWidget {
                   Container(
                     width: 48,
                     height: 48,
-                    decoration: BoxDecoration(color: context.colors.primaryContainer, borderRadius: BorderRadius.circular(QesmaRadii.control)),
-                    child: Icon(split?.icon ?? Icons.receipt_long, color: context.colors.onPrimaryContainer),
+                    decoration: BoxDecoration(color: catBg, borderRadius: BorderRadius.circular(QesmaRadii.control)),
+                    child: Icon(category.icon, color: catFg),
                   ),
                   const SizedBox(width: QesmaSpacing.md),
                   Expanded(
@@ -188,7 +192,10 @@ class _Content extends StatelessWidget {
                     label: spokenDate(context, expense.expenseDate),
                     child: ExcludeSemantics(child: AppTag(label: dateText(expense.expenseDate), icon: Icons.calendar_today_outlined)),
                   ),
+                  AppTag(label: category.label(l10n), icon: category.icon),
+                  if (expense.paidFromPool) AppTag(label: l10n.expensePoolTag, icon: Icons.savings_outlined, tone: AppTagTone.info),
                   if (split != null) AppTag(label: split.label(l10n), tone: split == SplitType.itemized ? AppTagTone.warning : AppTagTone.primary),
+                  if (periodLineOf(l10n, expense.periodFrom, expense.periodTo) case final period?) AppTag(label: period, icon: Icons.date_range_outlined, tone: AppTagTone.info),
                   if (expense.version > 1) AppTag(label: l10n.expenseEditedBadge('${expense.version}'), tone: AppTagTone.info, icon: Icons.history),
                 ],
               ),
@@ -196,10 +203,10 @@ class _Content extends StatelessWidget {
           ),
         ),
         gap,
-        PayersBlock(expense: expense, nameOf: nameOf, yourMemberId: yourMemberId),
+        PayersBlock(expense: expense, nameOf: nameOf, avatarOf: memberAvatarResolver(group), yourMemberId: yourMemberId),
         if (hasItems) ...[gap, ItemsAndChargesBlock(expense: expense, nameOf: nameOf)],
         gap,
-        BreakdownBlock(expense: expense, nameOf: nameOf, yourMemberId: yourMemberId),
+        BreakdownBlock(expense: expense, nameOf: nameOf, avatarOf: memberAvatarResolver(group), yourMemberId: yourMemberId),
         const SizedBox(height: QesmaSpacing.lg),
         AppButton(
           label: split == SplitType.itemized ? l10n.expenseEditItemized : l10n.expenseEdit,
@@ -208,6 +215,13 @@ class _Content extends StatelessWidget {
         ),
         const SizedBox(height: QesmaSpacing.sm),
         AppButton(label: l10n.expenseHistory, icon: Icons.history, variant: AppButtonVariant.secondary, onPressed: onHistory),
+        const SizedBox(height: QesmaSpacing.sm),
+        AppButton(
+          label: l10n.recapShareImage,
+          icon: Icons.photo_outlined,
+          variant: AppButtonVariant.secondary,
+          onPressed: () => showShareImageDialog(context, card: ExpenseShareCard(expense: expense, groupName: group?.name, nameOf: nameOf)),
+        ),
         const SizedBox(height: QesmaSpacing.sm),
         AppButton(
           label: l10n.expenseDelete,

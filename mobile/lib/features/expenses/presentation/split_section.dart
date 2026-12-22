@@ -8,15 +8,18 @@ import '../../../core/widgets/widgets.dart';
 import '../application/expense_form_controller.dart';
 import '../application/expense_form_state.dart';
 import '../application/expense_preview_controller.dart';
+import '../application/shares_field_errors.dart';
 import '../../../core/theme/palette.dart';
+import 'shares_editor.dart';
 
-/// The split part of the form (P5-01): the four tabs and the member list.
+/// The split part of the form (P5-01): the split method and the member list.
 ///
 /// - **Everyone / Selected:** every number per member is the server's (`members[].owedMinor` of
 ///   the preview). While the preview is loading, failed or older than the input, the amounts are
 ///   not shown as if they were current.
 /// - **Exact:** boxes the user edits; they start from the server's equal split.
 /// - **Restaurant bill:** opens the FL6 stub; the form keeps its mode.
+/// - **Shares (SA19):** [SharesEditor]; its numbers are the preview's, like Everyone / Selected.
 class SplitSection extends ConsumerWidget {
   const SplitSection({super.key, required this.formKey, required this.form, required this.members, required this.previewKey});
 
@@ -36,34 +39,24 @@ class SplitSection extends ConsumerWidget {
     final preview = ref.watch(expensePreviewControllerProvider((gid: formKey.gid, slot: PreviewSlot.split)));
     final mode = form.splitMode;
 
-    Widget chip(String label, SplitMode value, {IconData? icon, VoidCallback? onTap}) => AppChoiceChip(
-          label: label,
-          selected: mode == value,
-          icon: icon,
-          onSelected: (_) => onTap != null ? onTap() : controller.setSplitMode(value),
-        );
-
     final current = preview.isCurrentFor(previewKey) ? preview.preview : null;
     final owedByMember = {for (final s in current?.members ?? const <ShareView>[]) s.memberId: s.owedMinor};
+    // Shares: the server's refusal names a person's row or the period; shown under it, never as the English text.
+    final previewFailure = preview.status == PreviewStatus.failed && preview.key == previewKey ? preview.failure : null;
+    final sharesErrors = mode == SplitMode.shares
+        ? sharesFieldErrorsOf([view.failure, previewFailure], form.participantIds([for (final m in members) m.id]))
+        : SharesFieldErrors.none;
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(header: true, child: Text(l10n.expenseFormSplitTitle, style: theme.textTheme.titleMedium)),
-          const SizedBox(height: QesmaSpacing.sm),
-          Wrap(
-            spacing: QesmaSpacing.sm,
-            runSpacing: QesmaSpacing.xs,
-            children: [
-              chip(l10n.expenseFormSplitAll, SplitMode.all),
-              chip(l10n.expenseFormSplitSelected, SplitMode.selected),
-              chip(l10n.expenseSplitExact, SplitMode.exact),
-              chip(l10n.expenseSplitItemized, SplitMode.itemized, icon: Icons.receipt_long),
-            ],
+          SplitMethodRow(
+            mode: mode,
+            onChosen: controller.setSplitMode,
           ),
           const SizedBox(height: QesmaSpacing.md),
-          if (mode == SplitMode.all || mode == SplitMode.selected) _PreviewStatus(form: form, state: preview, current: current != null, previewKey: previewKey, formKey: formKey),
+          if (mode == SplitMode.all || mode == SplitMode.selected || (mode == SplitMode.shares && sharesErrors.isEmpty)) _PreviewStatus(form: form, state: preview, current: current != null, previewKey: previewKey, formKey: formKey),
           if (mode == SplitMode.exact) ...[
             Row(
               children: [
@@ -91,7 +84,15 @@ class SplitSection extends ConsumerWidget {
               ),
             const SizedBox(height: QesmaSpacing.sm),
           ],
-          if (mode != SplitMode.itemized)
+          if (mode == SplitMode.shares)
+            SharesEditor(
+              formKey: formKey,
+              form: form,
+              members: members,
+              previewShares: {for (final s in current?.members ?? const <ShareView>[]) s.memberId: s},
+              errors: sharesErrors,
+            ),
+          if (mode != SplitMode.itemized && mode != SplitMode.shares)
             for (final member in members)
             Padding(
               padding: const EdgeInsets.only(bottom: QesmaSpacing.sm),
@@ -107,6 +108,144 @@ class SplitSection extends ConsumerWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// The split method as one row (the redesign): the title, the chosen method with its one-line explanation, and a
+/// chevron; a tap opens a sheet with the four methods. Choosing one closes the sheet.
+class SplitMethodRow extends StatelessWidget {
+  const SplitMethodRow({super.key, required this.mode, required this.onChosen});
+
+  final SplitMode mode;
+  final ValueChanged<SplitMode> onChosen;
+
+  static String labelOf(AppLocalizations l10n, SplitMode mode) => switch (mode) {
+        SplitMode.all => l10n.expenseFormSplitAll,
+        SplitMode.selected => l10n.expenseFormSplitSelected,
+        SplitMode.exact => l10n.expenseSplitExact,
+        SplitMode.itemized => l10n.expenseSplitItemized,
+        SplitMode.shares => l10n.expenseSplitShares,
+      };
+
+  static String subtitleOf(AppLocalizations l10n, SplitMode mode) => switch (mode) {
+        SplitMode.all => l10n.expenseFormSplitSubtitleAll,
+        SplitMode.selected => l10n.expenseFormSplitSubtitleSelected,
+        SplitMode.exact => l10n.expenseFormSplitSubtitleExact,
+        SplitMode.itemized => l10n.expenseFormSplitSubtitleItemized,
+        SplitMode.shares => l10n.expenseFormSplitSubtitleShares,
+      };
+
+  static IconData iconOf(SplitMode mode) => switch (mode) {
+        SplitMode.all => Icons.groups_outlined,
+        SplitMode.selected => Icons.group_outlined,
+        SplitMode.exact => Icons.pin_outlined,
+        SplitMode.itemized => Icons.receipt_long,
+        SplitMode.shares => Icons.pie_chart_outline,
+      };
+
+  Future<void> _choose(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await showAppBottomSheet<SplitMode>(
+      context,
+      title: l10n.expenseFormSplitTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [for (final m in SplitMode.values) _MethodTile(mode: m, selected: m == mode)],
+      ),
+    );
+    if (picked != null && picked != mode) onChosen(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      label: '${l10n.expenseFormSplitTitle}: ${labelOf(l10n, mode)}, ${subtitleOf(l10n, mode)}',
+      onTap: () => _choose(context),
+      child: ExcludeSemantics(
+        child: Material(
+          color: context.colors.primaryContainer.withValues(alpha: 0.35),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(QesmaRadii.control),
+            side: BorderSide(color: context.colors.primary, width: 1.5),
+          ),
+          child: InkWell(
+          borderRadius: BorderRadius.circular(QesmaRadii.control),
+          onTap: () => _choose(context),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kMinTouch + 8),
+            child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: QesmaSpacing.sm + 4, vertical: QesmaSpacing.sm),
+            child: Row(
+              children: [
+                Icon(iconOf(mode), color: context.colors.primary),
+                const SizedBox(width: QesmaSpacing.sm + 4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.expenseFormSplitTitle, style: theme.textTheme.labelLarge?.copyWith(color: context.colors.primary, fontWeight: FontWeight.bold)),
+                      Text(labelOf(l10n, mode), style: theme.textTheme.titleMedium),
+                      Text(subtitleOf(l10n, mode), style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textSecondary)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: QesmaSpacing.sm),
+                Icon(Icons.chevron_right, color: context.colors.primary),
+              ],
+            ),
+            ),
+          ),
+        ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MethodTile extends StatelessWidget {
+  const _MethodTile({required this.mode, required this.selected});
+
+  final SplitMode mode;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${SplitMethodRow.labelOf(l10n, mode)}, ${SplitMethodRow.subtitleOf(l10n, mode)}',
+      onTap: () => Navigator.of(context).pop(mode),
+      child: ExcludeSemantics(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(QesmaRadii.control),
+          onTap: () => Navigator.of(context).pop(mode),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kMinTouch + 8),
+            child: Row(
+              children: [
+                Icon(SplitMethodRow.iconOf(mode), color: selected ? context.colors.primary : context.colors.textSecondary),
+                const SizedBox(width: QesmaSpacing.sm + 4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(SplitMethodRow.labelOf(l10n, mode), style: theme.textTheme.titleMedium),
+                      Text(SplitMethodRow.subtitleOf(l10n, mode), style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textSecondary)),
+                    ],
+                  ),
+                ),
+                if (selected) Icon(Icons.check, color: context.colors.primary),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -229,7 +368,7 @@ class _MemberRow extends StatelessWidget {
                 ),
           const SizedBox(width: QesmaSpacing.sm),
         ],
-        MemberAvatar(memberId: member.id, name: member.displayName, size: 36),
+        MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 36),
         const SizedBox(width: QesmaSpacing.sm + 4),
         Expanded(
           child: Wrap(

@@ -10,10 +10,14 @@ class ProfileRepository {
 
   final QesmaApi _api;
 
-  /// `PATCH /me` with the new display name; returns the user as the server stored it.
-  Future<UserDto> updateName(String displayName) async {
+  /// `PATCH /me`; returns the user as the server stored it. The name is always sent (A207); [avatar] null keeps the
+  /// avatar, `(key: null)` removes it.
+  Future<UserDto> updateName(String displayName, {({String? key})? avatar}) async {
     try {
-      final response = await _api.getMeControllerApi().updateMe(updateMeRequest: UpdateMeRequest((b) => b.displayName = displayName));
+      final response = await _api.getMeControllerApi().updateMe(updateMeRequest: UpdateMeRequest((b) => b
+        ..displayName = displayName
+        ..avatarKey = avatar?.key
+        ..clearAvatarKey = avatar != null && avatar.key == null ? true : null));
       final user = response.data;
       if (user == null) throw const ApiUnexpected();
       return user;

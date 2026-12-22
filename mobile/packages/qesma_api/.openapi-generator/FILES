@@ -14,6 +14,8 @@ doc/Charges.md
 doc/CreateGroupRequest.md
 doc/CreateMemberRequest.md
 doc/DeleteAccountRequest.md
+doc/DiscountCharge.md
+doc/DiscountInput.md
 doc/EventPayload.md
 doc/ExpenseCommand.md
 doc/ExpenseControllerApi.md
@@ -74,6 +76,7 @@ doc/SettlementCommand.md
 doc/SettlementControllerApi.md
 doc/SettlementView.md
 doc/ShareInput.md
+doc/ShareParticipantInput.md
 doc/ShareView.md
 doc/TaxCharge.md
 doc/TaxInput.md
@@ -126,6 +129,8 @@ lib/src/model/create_group_request.dart
 lib/src/model/create_member_request.dart
 lib/src/model/date.dart
 lib/src/model/delete_account_request.dart
+lib/src/model/discount_charge.dart
+lib/src/model/discount_input.dart
 lib/src/model/event_payload.dart
 lib/src/model/expense_command.dart
 lib/src/model/expense_preview.dart
@@ -173,6 +178,7 @@ lib/src/model/service_input.dart
 lib/src/model/settlement_command.dart
 lib/src/model/settlement_view.dart
 lib/src/model/share_input.dart
+lib/src/model/share_participant_input.dart
 lib/src/model/share_view.dart
 lib/src/model/tax_charge.dart
 lib/src/model/tax_input.dart
@@ -204,6 +210,8 @@ test/charges_test.dart
 test/create_group_request_test.dart
 test/create_member_request_test.dart
 test/delete_account_request_test.dart
+test/discount_charge_test.dart
+test/discount_input_test.dart
 test/event_payload_test.dart
 test/expense_command_test.dart
 test/expense_controller_api_test.dart
@@ -264,6 +272,7 @@ test/settlement_command_test.dart
 test/settlement_controller_api_test.dart
 test/settlement_view_test.dart
 test/share_input_test.dart
+test/share_participant_input_test.dart
 test/share_view_test.dart
 test/tax_charge_test.dart
 test/tax_input_test.dart

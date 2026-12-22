@@ -30,6 +30,7 @@ class AppTextField extends StatelessWidget {
     this.autocorrect = true,
     this.autofillHints,
     this.suffix,
+    this.prefix,
   });
 
   final TextEditingController controller;
@@ -64,6 +65,9 @@ class AppTextField extends StatelessWidget {
   /// Replaces the clear button (the show/hide button of a password).
   final Widget? suffix;
 
+  /// A tappable widget at the start of the field; wins over [prefixIcon].
+  final Widget? prefix;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -97,7 +101,7 @@ class AppTextField extends StatelessWidget {
                 hintText: hint,
                 errorText: errorText,
                 errorMaxLines: 3,
-                prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, color: context.colors.textHelper),
+                prefixIcon: prefix ?? (prefixIcon == null ? null : Icon(prefixIcon, color: context.colors.textHelper)),
                 suffixIcon: suffix ??
                     (showClear && enabled && length > 0 && !obscureText
                     ? IconButton(

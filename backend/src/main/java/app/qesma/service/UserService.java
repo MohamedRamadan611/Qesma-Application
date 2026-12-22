@@ -42,10 +42,14 @@ public class UserService {
     }
 
     @Transactional
-    public User updateDisplayName(UUID userId, String rawDisplayName) {
+    public User updateProfile(UUID userId, String rawDisplayName, String avatarKey, boolean clearAvatarKey) {
         String name = DisplayNames.validated(rawDisplayName);
+        FieldRules.avatarPatch(avatarKey, clearAvatarKey);
         User user = users.findById(userId).filter(u -> !u.isDeleted()).orElseThrow(ApiException::unauthorized);
         user.setDisplayName(name);
+        if (avatarKey != null || clearAvatarKey) { // absent = no change
+            user.setAvatarKey(avatarKey);
+        }
         return user;
     }
 }

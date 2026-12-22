@@ -10,11 +10,10 @@ import '../../../core/widgets/widgets.dart';
 import '../application/auth_state.dart';
 import '../../../core/theme/palette.dart';
 
-/// Terms and privacy pages. PLACEHOLDER URLs until the legal pages exist (open item: the
-/// Play Store needs a real privacy policy before release).
+/// Terms and privacy pages (Google Sites; text in docs/legal/).
 abstract final class LegalLinks {
-  static final Uri terms = Uri.parse('https://qesma.app/terms');
-  static final Uri privacy = Uri.parse('https://qesma.app/privacy');
+  static final Uri terms = Uri.parse('https://sites.google.com/view/qassemha-terms/terms-and-conditions');
+  static final Uri privacy = Uri.parse('https://sites.google.com/view/qassemha-privacy/policy-privacy');
 }
 
 /// Opens a URL in the browser. Overridden in tests.

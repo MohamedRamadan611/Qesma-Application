@@ -27,8 +27,8 @@ class ExpenseControllerApi {
 
   const ExpenseControllerApi(this._dio, this._serializers);
 
-  /// Create an expense (EQUAL, EXACT or ITEMIZED)
-  /// Idempotency-Key (UUID) is required. For ITEMIZED, totalMinor is optional: the server computes it and the payers must add up to it (PAYERS_TOTAL_MISMATCH otherwise).
+  /// Create an expense (EQUAL, EXACT, ITEMIZED or SHARES)
+  /// Idempotency-Key (UUID) is required. For ITEMIZED, totalMinor is optional: the server computes it and the payers must add up to it (PAYERS_TOTAL_MISMATCH otherwise). SHARES splits totalMinor by shareUnits (1..100) x days present in the optional periodFrom..periodTo (inclusive, at most 366 days); see STANDALONE_SPEC 19.
   ///
   /// Parameters:
   /// * [gid] 
@@ -367,6 +367,7 @@ class ExpenseControllerApi {
   /// * [fromDate] 
   /// * [toDate] 
   /// * [memberId] 
+  /// * [category] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -383,6 +384,7 @@ class ExpenseControllerApi {
     Date? fromDate,
     Date? toDate,
     String? memberId,
+    String? category,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -415,6 +417,7 @@ class ExpenseControllerApi {
       if (fromDate != null) r'fromDate': encodeQueryParameter(_serializers, fromDate, const FullType(Date)),
       if (toDate != null) r'toDate': encodeQueryParameter(_serializers, toDate, const FullType(Date)),
       if (memberId != null) r'memberId': encodeQueryParameter(_serializers, memberId, const FullType(String)),
+      if (category != null) r'category': encodeQueryParameter(_serializers, category, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(

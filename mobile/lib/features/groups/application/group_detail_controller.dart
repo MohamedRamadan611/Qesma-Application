@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qesma_api/qesma_api.dart';
 
+import '../../../core/money/active_currency.dart';
+
 import '../../../core/errors/api_failure.dart';
 import '../../../core/errors/api_problem.dart';
 import '../../balances/application/balances_refresh.dart';
@@ -64,6 +66,7 @@ class GroupDetailController extends Notifier<GroupDetailState> {
       final group = await _repo.get(gid);
       if (!ref.mounted) return null; // the user left the screen meanwhile
       state = GroupDetailState(group: group, loading: false);
+      ActiveCurrency.set(group.currencyCode);
       return null;
     } on ApiFailure catch (failure) {
       if (!ref.mounted) return failure;
@@ -85,7 +88,10 @@ class GroupDetailController extends Notifier<GroupDetailState> {
     if (reload) {
       try {
         final group = await _repo.get(gid);
-        if (ref.mounted) state = GroupDetailState(group: group, loading: false);
+        if (ref.mounted) {
+          state = GroupDetailState(group: group, loading: false);
+          ActiveCurrency.set(group.currencyCode);
+        }
       } on ApiFailure {
         // The change itself worked; the next read will catch up.
         if (ref.mounted) state = state.copyWith(busy: false);
@@ -103,16 +109,41 @@ class GroupDetailController extends Notifier<GroupDetailState> {
 
   /// `PATCH` with `If-Match`. On `VERSION_CONFLICT` the caller shows the conflict dialog and
   /// calls [load] when the user agrees; the form keeps what they typed.
-  Future<ApiFailure?> save({required String name, required String type}) => _change(() async {
-        final updated = await _repo.update(gid, name: name, type: type);
+  /// SA20: the budget fields are sent only when set; a `clear…` flag removes the stored value.
+  Future<ApiFailure?> save({
+    required String name,
+    required String type,
+    String? treasurerMemberId,
+    int? budgetMinor,
+    bool clearBudget = false,
+    Date? tripStartDate,
+    Date? tripEndDate,
+    bool clearTripStartDate = false,
+    bool clearTripEndDate = false,
+  }) => _change(() async {
+        final updated = await _repo.update(
+          gid,
+          name: name,
+          type: type,
+          treasurerMemberId: treasurerMemberId,
+          budgetMinor: budgetMinor,
+          clearBudget: clearBudget,
+          tripStartDate: tripStartDate,
+          tripEndDate: tripEndDate,
+          clearTripStartDate: clearTripStartDate,
+          clearTripEndDate: clearTripEndDate,
+        );
         state = state.copyWith(group: updated);
       });
 
   Future<ApiFailure?> delete() => _change(() => _repo.delete(gid), reload: false);
 
-  Future<ApiFailure?> addMember(String name) => _change(() => _repo.addMember(gid, name));
+  Future<ApiFailure?> addMember(String name, {String? avatarKey}) => _change(() => _repo.addMember(gid, name, avatarKey: avatarKey));
 
-  Future<ApiFailure?> renameMember(String mid, String name) => _change(() => _repo.renameMember(gid, mid, name));
+  Future<ApiFailure?> renameMember(String mid, String? name, {({String? key})? avatar}) => _change(() => _repo.renameMember(gid, mid, name, avatar: avatar));
+
+  /// SA19: sets (1..100) or clears (null) the member's default share; the group is re-read so the members carry it.
+  Future<ApiFailure?> setDefaultShare(String mid, int? units) => _change(() => _repo.setMemberDefaultShare(gid, mid, units));
 
   Future<ApiFailure?> deleteMember(String mid) => _change(() => _repo.deleteMember(gid, mid));
 

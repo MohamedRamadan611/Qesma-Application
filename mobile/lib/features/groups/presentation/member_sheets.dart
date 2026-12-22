@@ -8,14 +8,21 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import 'group_dialogs.dart';
 
-/// Add or rename a member (P4): one name field (max 40), inline `DUPLICATE_MEMBER_NAME`
+/// Add or edit a member (P4): the avatar, one name field (max 40), inline `DUPLICATE_MEMBER_NAME`
 /// error with the suggestion, no colour picker. [onSave] returns the failure or null.
+///
+/// A linked member's avatar is their profile's (A202): [linked] hides the picker; for the viewer ([onOpenProfile]
+/// set) a button closes the sheet and opens the profile instead.
 Future<void> showMemberNameSheet(
   BuildContext context, {
   required String title,
   String? subtitle,
   String initialName = '',
-  required Future<ApiFailure?> Function(String name) onSave,
+  String? memberId,
+  String? initialAvatar,
+  bool linked = false,
+  VoidCallback? onOpenProfile,
+  required Future<ApiFailure?> Function(String name, String? avatarKey) onSave,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -24,18 +31,22 @@ Future<void> showMemberNameSheet(
     constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
     builder: (sheetContext) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
-      child: _MemberNameSheet(title: title, subtitle: subtitle, initialName: initialName, onSave: onSave),
+      child: _MemberNameSheet(title: title, subtitle: subtitle, initialName: initialName, memberId: memberId, initialAvatar: initialAvatar, linked: linked, onOpenProfile: onOpenProfile, onSave: onSave),
     ),
   );
 }
 
 class _MemberNameSheet extends StatefulWidget {
-  const _MemberNameSheet({required this.title, required this.subtitle, required this.initialName, required this.onSave});
+  const _MemberNameSheet({required this.title, required this.subtitle, required this.initialName, required this.memberId, required this.initialAvatar, required this.linked, required this.onOpenProfile, required this.onSave});
 
   final String title;
   final String? subtitle;
   final String initialName;
-  final Future<ApiFailure?> Function(String name) onSave;
+  final String? memberId;
+  final String? initialAvatar;
+  final bool linked;
+  final VoidCallback? onOpenProfile;
+  final Future<ApiFailure?> Function(String name, String? avatarKey) onSave;
 
   @override
   State<_MemberNameSheet> createState() => _MemberNameSheetState();
@@ -43,6 +54,7 @@ class _MemberNameSheet extends StatefulWidget {
 
 class _MemberNameSheetState extends State<_MemberNameSheet> {
   late final TextEditingController _name = TextEditingController(text: widget.initialName);
+  late String? _avatar = widget.initialAvatar;
   bool _saving = false;
   ApiFailure? _failure;
 
@@ -58,7 +70,7 @@ class _MemberNameSheetState extends State<_MemberNameSheet> {
       _saving = true;
       _failure = null;
     });
-    final failure = await widget.onSave(name);
+    final failure = await widget.onSave(name, _avatar);
     if (!mounted) return;
     if (failure == null) {
       Navigator.of(context).pop();
@@ -92,6 +104,35 @@ class _MemberNameSheetState extends State<_MemberNameSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (!widget.linked)
+            ListenableBuilder(
+              listenable: _name,
+              builder: (context, _) => AvatarField(
+                memberId: widget.memberId ?? 'new',
+                name: _name.text,
+                avatarKey: _avatar,
+                onChanged: _saving ? null : (key) => setState(() => _avatar = key),
+              ),
+            )
+          else ...[
+            Center(child: MemberAvatar(memberId: widget.memberId ?? 'new', name: widget.initialName, avatarKey: widget.initialAvatar, size: 72)),
+            if (widget.onOpenProfile case final open?)
+              AppButton(
+                label: l10n.avatarYoursInProfile,
+                icon: Icons.person_outline,
+                variant: AppButtonVariant.text,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  open();
+                },
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.all(QesmaSpacing.sm),
+                child: Text(l10n.avatarFromTheirAccount, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+              ),
+          ],
+          const SizedBox(height: QesmaSpacing.md),
           AppTextField(
             controller: _name,
             label: l10n.memberNameLabel,

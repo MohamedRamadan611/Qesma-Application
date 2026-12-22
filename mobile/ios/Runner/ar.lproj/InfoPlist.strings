@@ -1,0 +1,5 @@
+/* A210: iOS shows these on an Arabic phone (app name under the icon and the permission prompts). */
+"CFBundleDisplayName" = "قسّمها";
+"CFBundleName" = "قسّمها";
+"NSCameraUsageDescription" = "قسّمها بيستخدم الكاميرا بس لما تصوّر فاتورة، علشان يقرا الأصناف والأسعار.";
+"NSPhotoLibraryUsageDescription" = "قسّمها بيفتح صورك بس لما تختار صورة فاتورة، علشان يقرا الأصناف والأسعار.";

@@ -4,13 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/api_failure.dart';
 import '../../../core/errors/error_copy.dart';
+import '../../../core/features_for_mode.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../application/groups_list_controller.dart';
+import '../../backup/presentation/backup_banner.dart';
+import 'group_actions.dart';
 import 'group_card.dart';
-import '../../../core/theme/palette.dart';
+import 'group_summary_card.dart';
 
 /// Home of the signed-in app: the paged list of groups (P2-01).
 /// Sign out lives on the Account tab.
@@ -57,6 +60,7 @@ class _GroupsListScreenState extends ConsumerState<GroupsListScreen> {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(groupsListControllerProvider);
     final controller = ref.read(groupsListControllerProvider.notifier);
+    final joinByCode = ref.watch(modeFeaturesProvider).joinByCode;
 
     Widget body;
     switch (state.status) {
@@ -92,6 +96,7 @@ class _GroupsListScreenState extends ConsumerState<GroupsListScreen> {
                             ),
                           ),
                           // Somebody who was sent an invite code starts here.
+                          if (joinByCode)
                           Padding(
                             padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, 0, QesmaSpacing.margin, QesmaSpacing.lg),
                             child: AppButton(
@@ -115,7 +120,12 @@ class _GroupsListScreenState extends ConsumerState<GroupsListScreen> {
                   itemCount: state.items.length + 1 + (state.loadingMore ? 1 : 0),
                   separatorBuilder: (_, _) => const SizedBox(height: QesmaSpacing.md - 4),
                   itemBuilder: (context, index) {
-                    if (index == 0) return _NetHeader(totalMinor: state.netTotalMinor);
+                    if (index == 0) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [const BackupBanner(), _SummaryHeader(state: state)],
+                      );
+                    }
                     if (index > state.items.length) {
                       return const Padding(
                         padding: EdgeInsets.all(QesmaSpacing.md),
@@ -123,7 +133,11 @@ class _GroupsListScreenState extends ConsumerState<GroupsListScreen> {
                       );
                     }
                     final group = state.items[index - 1];
-                    return GroupCard(group: group, onTap: () => context.push(Routes.group(group.id)));
+                    return GroupCard(
+                      group: group,
+                      onTap: () => context.push(Routes.group(group.id)),
+                      onLongPress: () => showGroupActions(context, ref, group),
+                    );
                   },
                 ),
               );
@@ -133,11 +147,12 @@ class _GroupsListScreenState extends ConsumerState<GroupsListScreen> {
       title: l10n.groupsTitle,
       showBack: false,
       actions: [
-        IconButton(
-          icon: const Icon(Icons.group_add),
-          tooltip: l10n.inviteEnterCodeButton,
-          onPressed: () => context.push(Routes.join),
-        ),
+        if (joinByCode)
+          IconButton(
+            icon: const Icon(Icons.group_add),
+            tooltip: l10n.inviteEnterCodeButton,
+            onPressed: () => context.push(Routes.join),
+          ),
       ],
       floatingActionButton: state.status == GroupsStatus.ready && state.items.isNotEmpty
           ? FloatingActionButton.extended(
@@ -151,29 +166,26 @@ class _GroupsListScreenState extends ConsumerState<GroupsListScreen> {
   }
 }
 
-/// Net across all groups: only shown when the controller says it is valid (all pages
-/// loaded, one currency). The number is a sum of server-sent values.
-class _NetHeader extends StatelessWidget {
-  const _NetHeader({required this.totalMinor});
+/// The "total shared" card across all groups. The amount and the position are hidden when they would be wrong (not
+/// every page loaded, or several currencies); the count and the status line always show.
+class _SummaryHeader extends StatelessWidget {
+  const _SummaryHeader({required this.state});
 
-  final int? totalMinor;
+  final GroupsListState state;
 
   @override
   Widget build(BuildContext context) {
-    final total = totalMinor;
-    if (total == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    return AppCard(
-      color: context.colors.tint,
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: QesmaSpacing.sm,
-        runSpacing: QesmaSpacing.sm,
-        children: [
-          Text(l10n.groupsNetTotal, style: Theme.of(context).textTheme.titleMedium),
-          BalanceStatusChip(total),
-        ],
+    final open = state.openGroupsCount;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: QesmaSpacing.xs),
+      child: GroupSummaryCard(
+        title: l10n.summaryAllGroups,
+        totalSpentMinor: state.totalSpentMinor,
+        countLabel: l10n.summaryGroupsCount('${state.items.length}'),
+        netMinor: state.netTotalMinor,
+        statusLabel: open == 0 ? l10n.summaryAllSettled : l10n.summaryOpenGroups('$open'),
+        settled: open == 0,
       ),
     );
   }

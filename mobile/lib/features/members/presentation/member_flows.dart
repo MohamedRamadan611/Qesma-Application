@@ -15,6 +15,7 @@ import '../../groups/presentation/group_dialogs.dart';
 import '../../groups/presentation/group_ui.dart';
 import '../../groups/presentation/member_sheets.dart';
 import '../application/member_actions.dart';
+import 'default_share_sheet.dart';
 
 /// Runs one action chosen in the options sheet: confirmation (when it changes who can do what), the call, then the
 /// error handling. The group (so the members, roles and statuses) is re-read by the controller after each success;
@@ -36,8 +37,24 @@ Future<void> runMemberAction(
         context,
         title: l10n.memberRenameTitle,
         initialName: name,
-        onSave: (value) => value == name ? Future.value() : controller.renameMember(member.id, value),
+        memberId: member.id,
+        initialAvatar: member.avatarKey,
+        linked: member.hasAccount || member.isYou,
+        onOpenProfile: member.isYou
+            ? () async {
+                // The group is re-read afterwards: "you" shows the profile's avatar.
+                await context.push(Routes.editProfile);
+                if (context.mounted) await controller.load();
+              }
+            : null,
+        onSave: (value, avatarKey) {
+          final newName = value == name ? null : value;
+          final avatar = avatarKey == member.avatarKey ? null : (key: avatarKey);
+          return newName == null && avatar == null ? Future.value() : controller.renameMember(member.id, newName, avatar: avatar);
+        },
       );
+    case MemberAction.defaultShare:
+      await showDefaultShareSheet(context, member: member, onSave: (units) => controller.setDefaultShare(member.id, units));
     case MemberAction.delete:
       if (!await showConfirmDialog(
         context,
@@ -220,7 +237,7 @@ Future<MemberDto?> showTransferPicker(BuildContext context, List<MemberDto> cand
                     semanticLabel: member.displayName,
                     child: Row(
                       children: [
-                        MemberAvatar(memberId: member.id, name: member.displayName, size: 40),
+                        MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 40),
                         const SizedBox(width: QesmaSpacing.md),
                         Expanded(child: Text(member.displayName, style: Theme.of(sheetContext).textTheme.titleMedium)),
                       ],

@@ -342,7 +342,7 @@ void main() {
         server.seedSettlement('pending');
         server.balances = balancesMap('balances_v4_pending');
         await openGroupTab(tester, server, locale: locale);
-        expect(find.text('${l10n.balanceOwed} ${money(locale, 10000, signed: true)}'), findsOneWidget);
+        expect(find.text('${l10n.balanceOwed} ${money(locale, 10000, signed: true)}'), findsNWidgets(2), reason: 'your net: summary card and your row');
         expect(find.text('${l10n.balanceOwes} ${money(locale, -8000, signed: true)}'), findsOneWidget);
         expect(find.text('${l10n.balanceOwes} ${money(locale, -2000, signed: true)}'), findsOneWidget);
         expect(find.text(money(locale, 8000)), findsWidgets);

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// App name shown in the task switcher and as the home title.
   ///
   /// In ar, this message translates to:
-  /// **'قسمة'**
+  /// **'قسّمها'**
   String get appTitle;
 
   /// Placeholder text on the bootstrap home screen (FL0 only).
@@ -365,7 +365,7 @@ abstract class AppLocalizations {
   /// GROUP_NOT_EMPTY dialog body.
   ///
   /// In ar, this message translates to:
-  /// **'المجموعة فيها مصاريف أو تسويات، فمينفعش تتمسح.'**
+  /// **'المجموعة لسه فيها حسابات مش متسوّية. سوّي كل الحسابات الأول وبعدين امسحها.'**
   String get errorGroupNotEmptyMessage;
 
   /// OWNER_MEMBER_PROTECTED dialog title.
@@ -425,7 +425,7 @@ abstract class AppLocalizations {
   /// The app name as a wordmark (Arabic with diacritics, as in the logo).
   ///
   /// In ar, this message translates to:
-  /// **'قِسْمَة'**
+  /// **'قسّمها'**
   String get brandWordmark;
 
   /// Tagline on the splash screen.
@@ -602,6 +602,174 @@ abstract class AppLocalizations {
   /// **'ابدأ بجروب جديد وضيف أصحابك، وإحنا نحسبها.'**
   String get groupsEmptyBody;
 
+  /// Archive screen title and the row in the Account tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرشيف'**
+  String get archiveTitle;
+
+  /// Button in Edit group and confirm label.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة الجروب'**
+  String get archiveAction;
+
+  /// Confirm dialog title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأرشف الجروب ده؟'**
+  String get archiveConfirmTitle;
+
+  /// Confirm dialog body; days is the retention period.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{name}» هيختفي من قايمة جروباتك وهيتمسح نهائيًا بكل مصاريفه ومدفوعاته بعد {days} يوم. تقدر ترجّعه قبل كده.'**
+  String archiveConfirmBody(Object days, Object name);
+
+  /// Snackbar after archiving.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجروب اتأرشف.'**
+  String get archiveDone;
+
+  /// Dialog title when the group is not settled.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مينفعش نأرشفه'**
+  String get archiveBlockedTitle;
+
+  /// Dialog body when the group is not settled.
+  ///
+  /// In ar, this message translates to:
+  /// **'سوّي كل الحسابات وفرّغ الصندوق الأول، وبعدين تقدر تأرشف الجروب.'**
+  String get archiveBlocked;
+
+  /// Label of the retention dropdown.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الجروبات المؤرشفة بعد'**
+  String get archiveRetentionLabel;
+
+  /// Retention option.
+  ///
+  /// In ar, this message translates to:
+  /// **'7 أيام'**
+  String get archiveRetention7;
+
+  /// Retention option.
+  ///
+  /// In ar, this message translates to:
+  /// **'15 يوم'**
+  String get archiveRetention15;
+
+  /// Retention option (30 days).
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر'**
+  String get archiveRetention30;
+
+  /// Explains the retention period.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجروب المؤرشف بيختفي من قايمتك. بعد المدة دي بيتمسح نهائيًا بكل مصاريفه. وقبلها تقدر ترجّعه.'**
+  String get archiveRetentionHint;
+
+  /// Empty archive title.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش جروبات مؤرشفة'**
+  String get archiveEmptyTitle;
+
+  /// Empty archive body.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجروبات اللي بتأرشفها بعد ما تسوّي الحسابات هتظهر هنا.'**
+  String get archiveEmptyBody;
+
+  /// Archived group row.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأرشف في {date}'**
+  String archiveArchivedOn(Object date);
+
+  /// Archived group row: when it is deleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتمسح نهائيًا في {date}'**
+  String archiveDeletesOn(Object date);
+
+  /// Restore an archived group.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع'**
+  String get archiveRestore;
+
+  /// Delete an archived group at once.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح دلوقتي'**
+  String get archiveDeleteNow;
+
+  /// Snackbar after restore.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجروب رجع.'**
+  String get archiveRestored;
+
+  /// Snackbar after delete.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجروب اتمسح.'**
+  String get archiveDeleted;
+
+  /// Title of the summary card on the Groups screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي كل جروباتك'**
+  String get summaryAllGroups;
+
+  /// Title of the summary card on a group home.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي مصاريف الجروب'**
+  String get summaryGroupTotal;
+
+  /// Chip on the Groups summary card: how many groups.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} جروبات'**
+  String summaryGroupsCount(Object n);
+
+  /// Label above the owed/owe chip on the summary card.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقفك'**
+  String get summaryYourPosition;
+
+  /// Label above the settlement status on the summary card.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة التسوية'**
+  String get summaryStatus;
+
+  /// Summary status when nothing is owed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل متسوّي'**
+  String get summaryAllSettled;
+
+  /// Summary status of a group where the caller still owes or is owed.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري الجمع'**
+  String get summaryOpen;
+
+  /// Summary status on the Groups screen: groups with open balances.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} جروب مفتوح'**
+  String summaryOpenGroups(Object n);
+
   /// Header card on the groups list: the user's net across all groups (shown only when all groups use one currency).
   ///
   /// In ar, this message translates to:
@@ -740,6 +908,78 @@ abstract class AppLocalizations {
   /// **'جنيه مصري (ج.م)'**
   String get groupCurrencyValue;
 
+  /// Optional switch on the create-group screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة أمين صندوق'**
+  String get groupPoolToggle;
+
+  /// Hint under the pool switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحد بيمسك كاش الجروب.'**
+  String get groupPoolToggleHint;
+
+  /// Label above the treasurer choice.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين اللي هيمسك الفلوس؟'**
+  String get groupPoolWho;
+
+  /// The creator as treasurer option.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا'**
+  String get groupPoolMe;
+
+  /// A199: label above the none / pool / budget radio group on the create-group screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبّع فلوس الجروب'**
+  String get groupMoneyModeLabel;
+
+  /// A199: radio option, neither a pool nor a budget.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير إضافات'**
+  String get groupMoneyModeNone;
+
+  /// A199: hint under the 'nothing extra' option.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجّلوا مين دفع ومين عليه بس.'**
+  String get groupMoneyModeNoneHint;
+
+  /// A199: radio option on the create-group screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد ميزانية للرحلة'**
+  String get groupBudgetToggle;
+
+  /// A199: hint under the budget option.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابعوا صرفكم مقارنة بحد معيّن.'**
+  String get groupBudgetToggleHint;
+
+  /// A199: one-line rule under the radio group.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجروب يا صندوق يا ميزانية، مش الاتنين. والصندوق مينفعش يتضاف بعدين.'**
+  String get groupMoneyModeLocked;
+
+  /// A199: snackbar when the budget could not be saved right after creating the group.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجروب اتعمل بس الميزانية ماتحفظتش. حدّدوها من إعدادات الجروب.'**
+  String get groupBudgetSetFailed;
+
+  /// Snackbar when the treasurer could not be set right after creating the group.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجروب اتعمل بس أمين الصندوق ماتحددش. حدده من إعدادات الجروب.'**
+  String get groupPoolSetFailed;
+
   /// Note under the currency: it cannot change later.
   ///
   /// In ar, this message translates to:
@@ -757,6 +997,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مش متأكدين إن الجروب اتعمل. هنتأكد الأول قبل ما نحاول تاني، عشان ميتكررش.'**
   String get groupCreateOutcomeUnknown;
+
+  /// Section title on the create-group screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعضاء الجروب (اختياري)'**
+  String get groupMembersLabel;
+
+  /// Note under the optional members section.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تتخطى الخطوة دي وتضيف الأعضاء بعدين من تبويب الأعضاء. إنت متضاف تلقائي.'**
+  String get groupMembersNote;
+
+  /// Hint of the member name field in create group.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العضو'**
+  String get groupMembersNameHint;
+
+  /// Label of the optional member-name field on create group.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العضو داخل الجروب (اختياري)'**
+  String get groupMemberNameOptional;
+
+  /// Adds the typed name to the list of members to create.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get groupMembersAddButton;
+
+  /// Inline error for a repeated member name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم ده مضاف بالفعل'**
+  String get groupMembersDuplicate;
+
+  /// Semantics label of the remove button on a member chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة {name}'**
+  String groupMembersRemove(String name);
+
+  /// Snackbar after the group was created but some members could not be added.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{عضو واحد ما اتضافش} two{عضوين ما اتضافوش} few{{count} أعضاء ما اتضافوش} many{{count} عضو ما اتضافوش} other{{count} عضو ما اتضافوش}}. ضيفهم من تبويب الأعضاء.'**
+  String groupMembersPartialFail(int count);
 
   /// Edit group screen title and the tooltip of the edit button.
   ///
@@ -791,7 +1079,7 @@ abstract class AppLocalizations {
   /// Delete group confirmation body.
   ///
   /// In ar, this message translates to:
-  /// **'هيتمسح «{name}» نهائيًا ومش هينفع ترجّعه.'**
+  /// **'هيتمسح «{name}» بكل مصاريفه ومدفوعاته نهائيًا ومش هينفع ترجّعه.'**
   String groupDeleteConfirmBody(String name);
 
   /// Blocked delete dialog: the recorded total.
@@ -1161,6 +1449,12 @@ abstract class AppLocalizations {
   /// **'فاتورة مفصلة'**
   String get expenseSplitItemized;
 
+  /// Split type chip: SHARES (weighted units, optionally by days present; BSA3).
+  ///
+  /// In ar, this message translates to:
+  /// **'بالحصص'**
+  String get expenseSplitShares;
+
   /// Title of the expense details screen.
   ///
   /// In ar, this message translates to:
@@ -1286,6 +1580,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count} أفراد'**
   String expenseBreakdownCount(String count);
+
+  /// Under a person's share on the details page: the names of the items they take part in.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف: {names}'**
+  String expensePersonItemsList(String names);
 
   /// Share breakdown part: items.
   ///
@@ -2393,7 +2693,7 @@ abstract class AppLocalizations {
   /// Edit profile: name label.
   ///
   /// In ar, this message translates to:
-  /// **'الاسم المعروض'**
+  /// **'الاسم'**
   String get profileNameLabel;
 
   /// Edit profile: helper under the name.
@@ -2723,7 +3023,7 @@ abstract class AppLocalizations {
   /// Text sent through the share sheet.
   ///
   /// In ar, this message translates to:
-  /// **'انضم لجروب «{group}» على قسمة:\n{link}\nأو اكتب الكود: {code}'**
+  /// **'انضم لجروب «{group}» على قسّمها:\n{link}\nأو اكتب الكود: {code}'**
   String inviteShareText(String group, String link, String code);
 
   /// Expiry text computed from the server expiry time.
@@ -3503,7 +3803,7 @@ abstract class AppLocalizations {
   /// Label of the receiver's InstaPay address.
   ///
   /// In ar, this message translates to:
-  /// **'عنوان إنستا باي'**
+  /// **'عنوان أو لينك إنستا باي'**
   String get payInstapayLabel;
 
   /// Label of the receiver's mobile wallet number.
@@ -3929,19 +4229,19 @@ abstract class AppLocalizations {
   /// Hint of the InstaPay field.
   ///
   /// In ar, this message translates to:
-  /// **'مثال: username@instapay'**
+  /// **'username@instapay أو https://ipn.eg/S/...'**
   String get handlesInstapayHint;
 
   /// Hint of the wallet field.
   ///
   /// In ar, this message translates to:
-  /// **'فودافون كاش، أورنج، وي، اتصالات أو محفظة بنكية'**
+  /// **'انستا باي، فودافون كاش، أورنج، وي، اتصالات أو محفظة بنكية'**
   String get handlesWalletHint;
 
   /// Inline error of the InstaPay field.
   ///
   /// In ar, this message translates to:
-  /// **'العنوان لازم يبقى بالشكل ده: name@bank، حروف إنجليزي وأرقام من غير مسافات (من 3 لـ 60 حرف).'**
+  /// **'اكتب العنوان بالشكل ده name@bank (حروف إنجليزي وأرقام من غير مسافات) أو الصق لينك إنستا باي اللي بيبدأ بـ https://ipn.eg/'**
   String get handlesInstapayInvalid;
 
   /// Inline error of the wallet field.
@@ -4051,6 +4351,2767 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'معرفناش نبعت التذكير. جرّب تاني.'**
   String get remindRetry;
+
+  /// Local mode onboarding: title above the one name field.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك إيه؟'**
+  String get onboardingNameTitle;
+
+  /// Local onboarding: heading of the optional InstaPay / wallet fields.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الدفع (اختياري)'**
+  String get onboardingPaymentTitle;
+
+  /// Local onboarding: helper under the payment details heading.
+  ///
+  /// In ar, this message translates to:
+  /// **'علشان صحابك يعرفوا يبعتولك فلوسك فين. تقدر تضيفها أو تغيّرها بعدين.'**
+  String get onboardingPaymentHelper;
+
+  /// Local mode onboarding: helper under the name field.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم ده هيظهر في مجموعاتك. تقدر تغيّره بعدين.'**
+  String get onboardingNameHelper;
+
+  /// Local mode onboarding: save the name and go to the groups list.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل'**
+  String get onboardingContinue;
+
+  /// Profile hub: section title for export and restore.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة الاحتياطية'**
+  String get backupSectionTitle;
+
+  /// Profile hub row and confirm dialog title: save a backup file.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ نسخة احتياطية'**
+  String get backupExportTitle;
+
+  /// Export confirm dialog body: privacy warning.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنجهّز ملف فيه كل مجموعاتك ومصاريفك بالأسماء والمبالغ. احتفظ بيه في مكان آمن وماتبعتوش غير لحد بتثق فيه.'**
+  String get backupExportBody;
+
+  /// Export confirm dialog: confirm button.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهّز الملف'**
+  String get backupExportConfirm;
+
+  /// Text sent with the backup file in the share sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة قسّمها الاحتياطية. الملف فيه أسماء ومبالغ، فاحتفظ بيه في مكان آمن وماتبعتوش غير لحد بتثق فيه.'**
+  String get backupShareText;
+
+  /// Snackbar after the backup file was handed to the share sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة الاحتياطية اتجهزت.'**
+  String get backupExportDone;
+
+  /// Snackbar when the export failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفناش نجهّز النسخة الاحتياطية. جرّب تاني.'**
+  String get backupExportFailed;
+
+  /// Profile hub row: restore from a backup file.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجع من نسخة احتياطية'**
+  String get backupRestoreTitle;
+
+  /// Profile hub row value: date of the last export (ISO date).
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نسخة: {date}'**
+  String backupLastExport(String date);
+
+  /// Profile hub row value: never exported.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماعملتش نسخة'**
+  String get backupNeverExported;
+
+  /// Restore confirm dialog title.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسترجع النسخة دي؟'**
+  String get backupRestoreConfirmTitle;
+
+  /// Restore confirm dialog body with counts.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة فيها {groups} مجموعة و{expenses} مصروف (اتعملت {date}). هنمسح كل البيانات اللي على التليفون دلوقتي ونحط بياناتها مكانها. مينفعش نرجّع اللي اتمسح.'**
+  String backupRestoreConfirmBody(String groups, String expenses, String date);
+
+  /// Restore confirm dialog: destructive confirm button.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجع وامسح الحالي'**
+  String get backupRestoreConfirm;
+
+  /// Snackbar after a successful restore.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات اتسترجعت.'**
+  String get backupRestoreDone;
+
+  /// Restore error: not a backup file.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف ده مش نسخة احتياطية من قسمة، أو باظ. بياناتك زي ما هي.'**
+  String get backupErrorUnreadable;
+
+  /// Restore error: file or content too large.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف كبير أوي ومينفعش نفتحه. بياناتك زي ما هي.'**
+  String get backupErrorTooLarge;
+
+  /// Restore error: newer format version.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة دي اتعملت بإصدار أحدث من قسّمها. حدّث التطبيق وجرّب تاني. بياناتك زي ما هي.'**
+  String get backupErrorNewer;
+
+  /// Restore error: invalid structure.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف ناقص أو فيه بيانات غلط. بياناتك زي ما هي.'**
+  String get backupErrorInvalid;
+
+  /// Restore error: recompute check failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات الملف مش مظبوطة، فمرجّعناش حاجة. بياناتك زي ما هي.'**
+  String get backupErrorInconsistent;
+
+  /// Restore error: write failed and was rolled back.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة وإحنا بنسترجع، ومحدش اتغيّر. بياناتك زي ما هي.'**
+  String get backupErrorFailed;
+
+  /// Reminder banner: title.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ نسخة احتياطية'**
+  String get backupBannerTitle;
+
+  /// Reminder banner: body.
+  ///
+  /// In ar, this message translates to:
+  /// **'التليفون ده هو النسخة الوحيدة من بياناتك. احفظ نسخة دلوقتي عشان ماتضيعش.'**
+  String get backupBannerBody;
+
+  /// Reminder banner: action.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ نسخة'**
+  String get backupBannerAction;
+
+  /// Reminder banner: dismiss tooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get backupBannerDismiss;
+
+  /// تصنيف: طعام ومشروبات
+  ///
+  /// In ar, this message translates to:
+  /// **'طعام ومشروبات'**
+  String get categoryFood;
+
+  /// تصنيف: مواصلات
+  ///
+  /// In ar, this message translates to:
+  /// **'مواصلات'**
+  String get categoryTransport;
+
+  /// تصنيف: بنزين
+  ///
+  /// In ar, this message translates to:
+  /// **'بنزين'**
+  String get categoryFuel;
+
+  /// تصنيف: سكن وإقامة
+  ///
+  /// In ar, this message translates to:
+  /// **'سكن وإقامة'**
+  String get categoryAccommodation;
+
+  /// تصنيف: بقالة وسوبرماركت
+  ///
+  /// In ar, this message translates to:
+  /// **'بقالة وسوبرماركت'**
+  String get categoryGroceries;
+
+  /// تصنيف: تسوق ومشتريات
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوق ومشتريات'**
+  String get categoryShopping;
+
+  /// تصنيف: ترفيه وخروجات
+  ///
+  /// In ar, this message translates to:
+  /// **'ترفيه وخروجات'**
+  String get categoryEntertainment;
+
+  /// تصنيف: فواتير وخدمات
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير وخدمات'**
+  String get categoryBills;
+
+  /// تصنيف: أخرى
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get categoryOther;
+
+  /// عنوان زر تصفية التصنيف
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيف'**
+  String get expenseFilterCategory;
+
+  /// عنوان صفحة اختيار تصنيف التصفية
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية حسب التصنيف'**
+  String get expenseFilterCategoryTitle;
+
+  /// وصف صفحة اختيار تصنيف التصفية
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض مصاريف تصنيف واحد فقط'**
+  String get expenseFilterCategoryHint;
+
+  /// خيار عرض كل التصنيفات
+  ///
+  /// In ar, this message translates to:
+  /// **'كل التصنيفات'**
+  String get expenseFilterAllCategories;
+
+  /// عنوان اختيار التصنيف في نموذج المصروف
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيف'**
+  String get expenseCategoryPickerTitle;
+
+  /// عنوان صفحة نصيبي
+  ///
+  /// In ar, this message translates to:
+  /// **'نصيبي'**
+  String get myShareTitle;
+
+  /// وصف مختصر لصفحة نصيبي في الإعدادات
+  ///
+  /// In ar, this message translates to:
+  /// **'استهلاكك ومصاريفك الشهرية'**
+  String get myShareSubtitle;
+
+  /// عنوان فرعي للمصاريف الشهرية
+  ///
+  /// In ar, this message translates to:
+  /// **'المصاريف الشهرية'**
+  String get myShareMonthlySpend;
+
+  /// إجمالي ما استهلكه المستخدم في الشهر
+  ///
+  /// In ar, this message translates to:
+  /// **'استهلاكك'**
+  String get myShareConsumed;
+
+  /// إجمالي ما دفعه المستخدم مقدمًا في الشهر
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت مقدمًا'**
+  String get mySharePaidUpFront;
+
+  /// الفرق بين ما دفعه المستخدم وما استهلكه
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق'**
+  String get myShareDifference;
+
+  /// حالة عندما يدفع المستخدم أكثر مما يستهلك
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت أكثر مما استهلكت'**
+  String get myShareYouPaidMore;
+
+  /// حالة عندما يستهلك المستخدم أكثر مما يدفع
+  ///
+  /// In ar, this message translates to:
+  /// **'استهلكت أكثر مما دفعت'**
+  String get myShareYouConsumedMore;
+
+  /// حالة التساوي بين الدفع والاستهلاك
+  ///
+  /// In ar, this message translates to:
+  /// **'استهلاكك مساوٍ لما دفعته'**
+  String get myShareBalanced;
+
+  /// تلميح أسفل عنوان المصاريف الشهرية
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على فئة لعرض المصاريف الخاصة بها'**
+  String get myShareHint;
+
+  /// توضيح أن صفحة نصيبي ليست ديونًا
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه أرقام إنفاقك أنت وليست مبالغ عليك. لمعرفة من يدين لمن افتح تبويب الأرصدة.'**
+  String get myShareExplainer;
+
+  /// وصف قارئ الشاشة لبطاقة الفئة
+  ///
+  /// In ar, this message translates to:
+  /// **'{category}، {percent} بالمئة من استهلاكك، {amount}'**
+  String myShareCategorySemantics(
+    String category,
+    String percent,
+    String amount,
+  );
+
+  /// عنوان الحالة الفارغة لصفحة نصيبي
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مصاريف بعد'**
+  String get myShareEmptyTitle;
+
+  /// وصف الحالة الفارغة لصفحة نصيبي
+  ///
+  /// In ar, this message translates to:
+  /// **'عند تسجيل المصاريف في مجموعاتك، ستظهر تفاصيل استهلاكك هنا.'**
+  String get myShareEmptyBody;
+
+  /// عنوان نافذة تفاصيل مصاريف الفئة
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الفئة'**
+  String get myShareDrilldownTitle;
+
+  /// عدد المصاريف في الفئة
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مصروف واحد} =2{مصروفان} few{{count} مصاريف} many{{count} مصروفًا} other{{count} مصروف}}'**
+  String myShareExpensesCount(int count);
+
+  /// نص عند عدم وجود مصاريف للفئة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مصاريف لهذه الفئة'**
+  String get myShareNoExpensesInCategory;
+
+  /// عنوان صفحة ملخص الرحلة
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الرحلة'**
+  String get recapTitle;
+
+  /// زر مشاركة الملخص كصورة
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة كصورة'**
+  String get recapShareImage;
+
+  /// عنوان قائمة المبالغ في صورة المصروف المشتركة
+  ///
+  /// In ar, this message translates to:
+  /// **'كل واحد عليه كام'**
+  String get shareWhoOwes;
+
+  /// زر مشاركة الملخص كنص
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة كنص'**
+  String get recapShareText;
+
+  /// عنوان نافذة تأكيد مشاركة الملخص
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة ملخص الرحلة'**
+  String get recapConfirmShareTitle;
+
+  /// نص نافذة تأكيد مشاركة الملخص والأسماء
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر أسماء أعضاء المجموعة في الملخص المشترك. هل تريد المتابعة؟'**
+  String get recapConfirmShareBody;
+
+  /// زر تأكيد المشاركة
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get recapConfirmShareAction;
+
+  /// عنوان إجمالي المصاريف في الملخص
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المصاريف'**
+  String get recapTotalSpent;
+
+  /// عدد المصاريف في ملخص الرحلة
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مصروف واحد} =2{مصروفان} few{{count} مصاريف} many{{count} مصروفًا} other{{count} مصروف}}'**
+  String recapExpensesCount(int count);
+
+  /// عنوان العضو الأكثر دفعًا
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر من دفع'**
+  String get recapTopPayer;
+
+  /// عنوان أكبر مصروف منفرد
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر مصروف'**
+  String get recapBiggestExpense;
+
+  /// عنوان قسم توزيع المصاريف حسب الفئات
+  ///
+  /// In ar, this message translates to:
+  /// **'توزيع المصاريف'**
+  String get recapCategoriesTitle;
+
+  /// عنوان الحالة الفارغة لملخص الرحلة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مصاريف بعد'**
+  String get recapEmptyTitle;
+
+  /// نص الحالة الفارغة لملخص الرحلة
+  ///
+  /// In ar, this message translates to:
+  /// **'عند تسجيل مصاريف في هذه المجموعة، سيظهر ملخص الرحلة هنا.'**
+  String get recapEmptyBody;
+
+  /// العلامة المائية للتطبيق
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّمها • Qassemha'**
+  String get recapWatermark;
+
+  /// زر فتح شاشة ملخص الرحلة
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض ملخص الرحلة'**
+  String get recapViewButton;
+
+  /// عنوان الملخص النصي للمجموعة
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص مصاريف {groupName}'**
+  String recapTextSummaryHeader(String groupName);
+
+  /// سطر إجمالي المصاريف في الملخص النصي
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المصاريف: {amount} ({count})'**
+  String recapTextSummaryTotal(String amount, String count);
+
+  /// عنوان قسم التسويات في الملخص النصي
+  ///
+  /// In ar, this message translates to:
+  /// **'التسويات المقترحة:'**
+  String get recapTextSummaryTransfersHeader;
+
+  /// سطر تسوية فردية في الملخص النصي
+  ///
+  /// In ar, this message translates to:
+  /// **'• {from} يدفع لـ {to}: {amount}'**
+  String recapTextSummaryTransferLine(String from, String to, String amount);
+
+  /// نص تسوية كافة المصاريف في الملخص النصي
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت تسوية جميع المصاريف!'**
+  String get recapTextSummaryAllSettled;
+
+  /// تذييل الملخص النصي
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحساب بواسطة تطبيق قسّمها'**
+  String get recapTextSummaryFooter;
+
+  /// عنوان نافذة إرسال تذكير بالتحويل
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بالتحويل'**
+  String get reminderSheetTitle;
+
+  /// وصف نافذة إرسال تذكير بالتحويل
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة واتساب جاهزة للتعديل والإرسال'**
+  String get reminderSheetSubtitle;
+
+  /// عنوان اختيار نبرة التذكير
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الكلام'**
+  String get reminderToneLabel;
+
+  /// نبرة التذكير الهادئة
+  ///
+  /// In ar, this message translates to:
+  /// **'هادي'**
+  String get reminderToneSoftChip;
+
+  /// نبرة التذكير الواضحة والمباشرة
+  ///
+  /// In ar, this message translates to:
+  /// **'واضح'**
+  String get reminderToneFirmChip;
+
+  /// نبرة التذكير المرحة
+  ///
+  /// In ar, this message translates to:
+  /// **'هزار'**
+  String get reminderToneFunnyChip;
+
+  /// زر تفعيل إضافة إنستاباي إلى الرسالة
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة حساب إنستاباي للرسالة'**
+  String get reminderIncludeInstapay;
+
+  /// عنوان حقل تعديل نص الرسالة
+  ///
+  /// In ar, this message translates to:
+  /// **'نص الرسالة'**
+  String get reminderMessageFieldLabel;
+
+  /// رسالة تظهر لما واتساب ولا قائمة المشاركة اتفتحوا
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نفتح واتساب أو المشاركة. جرّب تاني.'**
+  String get reminderLaunchFailed;
+
+  /// زر فتح تطبيق واتساب بالمحادثة
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح واتساب'**
+  String get reminderOpenWhatsapp;
+
+  /// Secondary button that opens the system share sheet so the user picks WhatsApp, WhatsApp Business or another app
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار التطبيق (واتساب، واتساب بيزنس...)'**
+  String get reminderChooseApp;
+
+  /// سطر إضافة عنوان إنستاباي
+  ///
+  /// In ar, this message translates to:
+  /// **'\n\nده الانستا باي بتاعي : {handle}'**
+  String reminderInstapayLine(String handle);
+
+  /// سطر إضافة رقم المحفظة
+  ///
+  /// In ar, this message translates to:
+  /// **'\n\nرقم المحفظة بتاعتي : {handle}'**
+  String reminderWalletLine(String handle);
+
+  /// Label above the InstaPay/wallet choice in the reminder sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب نكتب أنهي وسيلة دفع؟'**
+  String get reminderPayMethodLabel;
+
+  /// InstaPay choice chip
+  ///
+  /// In ar, this message translates to:
+  /// **'إنستا باي'**
+  String get reminderMethodInstapay;
+
+  /// Mobile wallet choice chip
+  ///
+  /// In ar, this message translates to:
+  /// **'محفظة إلكترونية'**
+  String get reminderMethodWallet;
+
+  /// Toggle label to include payment details
+  ///
+  /// In ar, this message translates to:
+  /// **'أضيف بيانات الدفع بتاعتي'**
+  String get reminderIncludePayment;
+
+  /// قالب التذكير الهادئ
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الفل يا {name}، تذكير بسيط بس بخصوص قعدتنا في {group}، كان عليك {amount}. لما تفضى ابعتهم براحتك يا غالي{handle}'**
+  String reminderToneSoft(
+    String name,
+    String group,
+    String amount,
+    String handle,
+  );
+
+  /// قالب التذكير الواضح والمباشر
+  ///
+  /// In ar, this message translates to:
+  /// **'يا {name}، بنقفل حسابات {group} ومتبقي عليك {amount}. يا ريت تحولهم أول ما تشوف الرسالة{handle}'**
+  String reminderToneFirm(
+    String name,
+    String group,
+    String amount,
+    String handle,
+  );
+
+  /// قالب التذكير الفكاهي واللطيف
+  ///
+  /// In ar, this message translates to:
+  /// **'يا {name} يا فنان، تذكير لطيف قبل ما الجيب يعلن إفلاسه بخصوص {group}: عليك {amount}. متخليش المحفظة تعيط!{handle}'**
+  String reminderToneFunny(
+    String name,
+    String group,
+    String amount,
+    String handle,
+  );
+
+  /// SA10: edit-group section and pool screen title (the pooled kitty).
+  ///
+  /// In ar, this message translates to:
+  /// **'الصندوق'**
+  String get poolSectionTitle;
+
+  /// SA10: one-line explanation of the pool under the edit-group section title.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحد بيمسك كاش الجروب.'**
+  String get poolSectionHint;
+
+  /// SA10: label of the treasurer field.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمين الصندوق'**
+  String get poolTreasurerLabel;
+
+  /// SA10: treasurer field value when none is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أمين صندوق لسه'**
+  String get poolTreasurerNone;
+
+  /// SA10: title of the treasurer picker and the field's action.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار أمين الصندوق'**
+  String get poolTreasurerChoose;
+
+  /// SA10: why the treasurer field is disabled (A137); also the copy of the 409 on save.
+  ///
+  /// In ar, this message translates to:
+  /// **'مينفعش تغيّر أمين الصندوق بعد أول إيداع أو أول مصروف من الصندوق.'**
+  String get poolTreasurerLocked;
+
+  /// SA10: who holds the pool, on the pool card and screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمين الصندوق: {name}'**
+  String poolTreasurerIs(String name);
+
+  /// SA10: meter row, what is left in the pool.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي في الصندوق'**
+  String get poolRemaining;
+
+  /// SA10: meter row, sum of received deposits.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الإيداعات'**
+  String get poolDeposited;
+
+  /// SA10: meter row, sum of pool expenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف من الصندوق'**
+  String get poolSpent;
+
+  /// SA10: the meter is negative; the words carry the meaning, not the colour.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمين الصندوق دفع من جيبه {amount}'**
+  String poolCovered(String amount);
+
+  /// SA10: under a negative meter: the treasurer gets it back through the balances transfers.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيرجعلهم في التحويلات اللي في تبويب الحسابات.'**
+  String get poolCoveredHint;
+
+  /// SA10: the meter is exactly zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصندوق فاضي'**
+  String get poolEmptyMeter;
+
+  /// SA10: accessible name of the tap on the pool card.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الصندوق'**
+  String get poolOpenDetails;
+
+  /// SA10: button that opens the deposit sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة إيداع'**
+  String get poolAddDeposit;
+
+  /// SA10: title of the deposits list on the pool screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيداعات'**
+  String get poolDepositsTitle;
+
+  /// SA10: empty deposits list title.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش إيداعات'**
+  String get poolDepositsEmpty;
+
+  /// SA10: empty deposits list body.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الفلوس اللي كل واحد سلّمها لأمين الصندوق.'**
+  String get poolDepositsEmptyBody;
+
+  /// SA10: title of the deposit sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيداع في الصندوق'**
+  String get poolDepositSheetTitle;
+
+  /// Title of the deposit sheet when correcting a recorded deposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الإيداع'**
+  String get poolEditDepositTitle;
+
+  /// Tooltip and confirm label of the remove button on a deposit row.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الإيداع'**
+  String get poolRemoveDeposit;
+
+  /// Confirm dialog title when removing a pool deposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحذف الإيداع ده؟'**
+  String get poolRemoveDepositTitle;
+
+  /// Confirm dialog body when removing a pool deposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدمها لو كتبت المبلغ غلط. الإيداع هيفضل في القايمة بحالة «ملغي» ومش هيتحسب في الصندوق.'**
+  String get poolRemoveDepositBody;
+
+  /// Snackbar after removing a deposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحذف الإيداع.'**
+  String get poolDepositRemoved;
+
+  /// Snackbar when removing a deposit failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفناش نحذف الإيداع. جرّب تاني.'**
+  String get poolRemoveDepositFailed;
+
+  /// Tooltip of the edit button on a deposit row.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الإيداع ده'**
+  String get poolEditDeposit;
+
+  /// SA10: deposit sheet, the depositor field.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين اللي سلّم الفلوس؟'**
+  String get poolDepositFrom;
+
+  /// SA10: deposit sheet, fixed receiver line.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأمين الصندوق: {name}'**
+  String poolDepositTo(String name);
+
+  /// SA10: deposit amount field label.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ (ج.م)'**
+  String get poolDepositAmountLabel;
+
+  /// SA10: deposit sheet primary button.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الإيداع'**
+  String get poolDepositSave;
+
+  /// SA10: snackbar after a deposit is recorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجّل الإيداع'**
+  String get poolDepositSaved;
+
+  /// SA10: deposit sheet when nobody but the treasurer can deposit (A138).
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش غير أمين الصندوق في المجموعة. أضف أعضاء الأول عشان يودعوا.'**
+  String get poolDepositOnlyTreasurer;
+
+  /// SA10: expense form switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتدفع من الصندوق'**
+  String get expensePaidFromPool;
+
+  /// SA10: under the switch when on; the payer editor is off.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} (أمين الصندوق) دفع من فلوس الصندوق، فهو الدافع الوحيد.'**
+  String expensePaidFromPoolHint(String name);
+
+  /// SA10: tag on an expense paid from the pool.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الصندوق'**
+  String get expensePoolTag;
+
+  /// SA10: one line on the balances tab when the group has a pool.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس اللي فاضلة في الصندوق، أو اللي دفعها أمين الصندوق من جيبه، بتتسوّى في التحويلات اللي تحت.'**
+  String get balancesPoolNote;
+
+  /// SA11: title of the fuel and ride calculator screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة الخروجة'**
+  String get calcTitle;
+
+  /// SA11: FAB menu row that opens the add-expense form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مصروف'**
+  String get calcMenuAddExpense;
+
+  /// SA11: FAB menu row subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المبلغ ومين هيتقسم عليهم'**
+  String get calcMenuAddExpenseHint;
+
+  /// SA11: FAB menu row that opens the calculator.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة البنزين والمشوار'**
+  String get calcMenuCalculator;
+
+  /// SA11: FAB menu row subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّم البنزين والكارتة، أو مشوار مشترك فيه محطات'**
+  String get calcMenuCalculatorHint;
+
+  /// Calculator menu: entry for a shared-housing bill.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة السكن المشترك'**
+  String get calcMenuFlatShare;
+
+  /// Calculator menu: what the shared-housing bill entry is for.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيجار أو كهرباء أو إنترنت، بالحصص أو بأيام الإقامة'**
+  String get calcMenuFlatShareHint;
+
+  /// Button that opens the expense filters.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية'**
+  String get expenseFilterButton;
+
+  /// Title of the expense filter sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية المصاريف'**
+  String get expenseFilterSheetTitle;
+
+  /// SA11: calculator tab: road-trip fuel and tolls.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنزين'**
+  String get calcTabFuel;
+
+  /// SA11: calculator tab: a shared ride (taxi/app) with stops.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشوار مشترك'**
+  String get calcTabRide;
+
+  /// SA11: distance field label.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة (كم)'**
+  String get calcDistance;
+
+  /// SA11: invalid distance.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مسافة لحد 10,000 كم، وبعد العلامة رقم واحد بس'**
+  String get calcDistanceError;
+
+  /// SA11: consumption field label.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستهلاك (لتر لكل 100 كم)'**
+  String get calcConsumption;
+
+  /// SA11: consumption helper.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغلب العربيات بين 6 و 10'**
+  String get calcConsumptionHint;
+
+  /// SA11: invalid consumption.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم من 1 لـ 30، وبعد العلامة رقم واحد بس'**
+  String get calcConsumptionError;
+
+  /// SA11: fuel type chips label.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع البنزين'**
+  String get calcFuelType;
+
+  /// SA11: fuel type chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنزين 80'**
+  String get calcFuel80;
+
+  /// SA11: fuel type chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنزين 92'**
+  String get calcFuel92;
+
+  /// SA11: fuel type chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنزين 95'**
+  String get calcFuel95;
+
+  /// SA11: fuel type chip: diesel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سولار'**
+  String get calcFuelDiesel;
+
+  /// SA11: no saved price for the chosen fuel type.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش سعر متسجّل. اكتب سعر البنزينة النهارده.'**
+  String get calcPriceNotSet;
+
+  /// SA11: saved price line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} للتر · آخر تحديث {date}'**
+  String calcPriceSaved(String price, String date);
+
+  /// SA11: button: edit the saved price.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل السعر'**
+  String get calcPriceEdit;
+
+  /// SA11: button: add a price when none is saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة السعر'**
+  String get calcPriceSet;
+
+  /// Chip that fills the fuel price with the bundled reference price.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم {price} (السعر الرسمي، {date})'**
+  String calcPriceSuggest(String price, String date);
+
+  /// SA11: price dialog title.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر اللتر: {fuel}'**
+  String calcPriceDialogTitle(String fuel);
+
+  /// SA11: price dialog helper (A142: no fetched price).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب السعر اللي دفعته في البنزينة. قسّمها مش بتجيب الأسعار من أي مكان.'**
+  String get calcPriceDialogHint;
+
+  /// SA11: invalid price.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سعر لحد 1,000 جنيه'**
+  String get calcPriceError;
+
+  /// SA11: tolls section title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارتة'**
+  String get calcTolls;
+
+  /// SA11: one toll row label.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارتة {number}'**
+  String calcTollLabel(String number);
+
+  /// SA11: add a toll row.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة كارتة'**
+  String get calcTollAdd;
+
+  /// SA11: remove a toll row (tooltip).
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل الكارتة دي'**
+  String get calcTollRemove;
+
+  /// SA11: invalid toll amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المبلغ، أو شيل الكارتة دي'**
+  String get calcTollError;
+
+  /// SA11: driver picker; the driver is the payer.
+  ///
+  /// In ar, this message translates to:
+  /// **'السواق (دفع البنزين)'**
+  String get calcDriver;
+
+  /// SA11: switch: the driver shares the cost.
+  ///
+  /// In ar, this message translates to:
+  /// **'السواق بيدفع نصيب هو كمان'**
+  String get calcDriverShares;
+
+  /// SA11: passenger chips label.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين في العربية'**
+  String get calcPassengers;
+
+  /// SA11: total fare field.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجرة كلها'**
+  String get calcFare;
+
+  /// SA11: payer of the ride fare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين دفع الأجرة'**
+  String get calcFarePayer;
+
+  /// SA11: stops section title.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحطات'**
+  String get calcStops;
+
+  /// SA11: a numbered stop.
+  ///
+  /// In ar, this message translates to:
+  /// **'محطة {number}'**
+  String calcStopName(String number);
+
+  /// SA11: distance of one leg.
+  ///
+  /// In ar, this message translates to:
+  /// **'من محطة {from} لمحطة {to} (كم)'**
+  String calcLegDistance(String from, String to);
+
+  /// SA11: add a stop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة محطة'**
+  String get calcStopAdd;
+
+  /// SA11: remove the last stop.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل آخر محطة'**
+  String get calcStopRemove;
+
+  /// SA11: riders section title.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين ركب'**
+  String get calcRiders;
+
+  /// SA11: boarding stop picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركب من'**
+  String get calcGetsIn;
+
+  /// SA11: leaving stop picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزل عند'**
+  String get calcGetsOut;
+
+  /// SA11: result card title.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصيب كل واحد'**
+  String get calcResultTitle;
+
+  /// SA11: result row: fuel cost.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنزين'**
+  String get calcFuelCost;
+
+  /// SA11: result row: tolls.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارتة'**
+  String get calcTollsCost;
+
+  /// SA11: result row: total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get calcTotal;
+
+  /// SA11: result row: one leg's fare.
+  ///
+  /// In ar, this message translates to:
+  /// **'من محطة {from} لمحطة {to}'**
+  String calcLegFare(String from, String to);
+
+  /// SA11: nobody shares the cost.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار شخص واحد على الأقل يشارك في التكلفة.'**
+  String get calcErrorNoSharers;
+
+  /// SA11: a leg without riders (A141).
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حد راكب من محطة {from} لمحطة {to}. غيّر مين ركب أو نزل فين.'**
+  String calcErrorEmptyLeg(String from, String to);
+
+  /// SA11: total is zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المسافة والسعر، أو كارتة، عشان تشوف النصيب.'**
+  String get calcErrorZero;
+
+  /// SA11: total above the limit.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ ده كبير أوي.'**
+  String get calcErrorTooLarge;
+
+  /// SA11: any other invalid input.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع الأرقام اللي فوق.'**
+  String get calcErrorRange;
+
+  /// SA11: button: open the add-expense form filled in.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل المصروف'**
+  String get calcCreateExpense;
+
+  /// SA11: under the create button: nothing is saved yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتراجعه قبل ما يتحفظ.'**
+  String get calcCreateHint;
+
+  /// SA11: title of the prefilled fuel expense.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنزين، {km} كم'**
+  String calcDraftFuelTitle(String km);
+
+  /// SA11: title of the prefilled expense when there is only tolls.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارتة'**
+  String get calcDraftTollsTitle;
+
+  /// SA11: title of the prefilled ride expense.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشوار مشترك'**
+  String get calcDraftRideTitle;
+
+  /// SA12: menu item and button that fill the bill from a receipt photo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصوير الإيصال'**
+  String get scanReceiptAction;
+
+  /// SA12: one-line explanation under the scan menu item.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف تتكتب من الصورة، وانت بتراجع كل رقم.'**
+  String get scanReceiptHint;
+
+  /// SA12: title of the camera/gallery sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الإيصال'**
+  String get scanSourceTitle;
+
+  /// SA12: take a photo with the camera.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر دلوقتي'**
+  String get scanSourceCamera;
+
+  /// SA12: pick a photo from the gallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار من المعرض'**
+  String get scanSourceGallery;
+
+  /// SA12: fall back to typing the items by hand.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب بإيدك'**
+  String get scanTypeManually;
+
+  /// SA12: progress text while the photo is read.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنقرأ الإيصال…'**
+  String get scanReading;
+
+  /// SA12: progress hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممكن ياخد كام ثانية.'**
+  String get scanReadingHint;
+
+  /// SA12: title of the scan failure sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نقرأ الإيصال'**
+  String get scanErrorTitle;
+
+  /// SA12: failure, no internet.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش إنترنت. اتصل وجرب تاني، أو اكتب الأصناف بنفسك.'**
+  String get scanErrorOffline;
+
+  /// SA12: failure, timeout.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخد وقت طويل. جرب تاني، أو اكتب الأصناف بنفسك.'**
+  String get scanErrorTimeout;
+
+  /// SA12: failure, free quota used up.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراءة المجانية خلصت دلوقتي. جرب بعدين، أو اكتب الأصناف بنفسك.'**
+  String get scanErrorQuota;
+
+  /// SA12: failure, App Check or permission refused.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الإيصال مش متاحة على التليفون ده دلوقتي. اكتب الأصناف بنفسك.'**
+  String get scanErrorPermission;
+
+  /// SA12: failure, nothing readable in the photo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملقيناش أصناف في الصورة دي. صوّر الإيصال مستقيم وواضح أكتر، أو اكتب الأصناف بنفسك.'**
+  String get scanErrorPhoto;
+
+  /// SA12: failure, the answer was not valid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرد مكانش مفهوم. جرب تاني، أو اكتب الأصناف بنفسك.'**
+  String get scanErrorInvalid;
+
+  /// SA12: failure, the daily limit of 20 scans was reached.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت للحد النهاردة: 20 إيصال. اكتب الأصناف بنفسك، أو صوّر بكرة.'**
+  String get scanErrorCap;
+
+  /// SA12: failure, scanning is not available.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الإيصال مش متاحة دلوقتي. اكتب الأصناف بنفسك.'**
+  String get scanErrorUnavailable;
+
+  /// SA12: retry the scan.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرب تاني'**
+  String get scanTryAgain;
+
+  /// SA12: consent screen title.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل ما تصوّر'**
+  String get scanConsentTitle;
+
+  /// SA12: consent, what is sent and to whom.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الإيصال بتتبعت لجوجل (Gemini) عشان تتقرأ. مفيش حاجة تانية بتتبعت: لا أسماء ولا بيانات المجموعة.'**
+  String get scanConsentSent;
+
+  /// SA12: consent, free-tier data use (A146).
+  ///
+  /// In ar, this message translates to:
+  /// **'ده بيستخدم الخدمة المجانية من جوجل. ممكن جوجل تستخدم اللي بتبعته لتحسين منتجاتها، وممكن ناس تراجعه. متصوّرش حاجة خاصة.'**
+  String get scanConsentFree;
+
+  /// SA12: consent, the photo is not kept.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّمها مش بتحتفظ بالصورة. بتتمسح بعد القراءة على طول.'**
+  String get scanConsentKept;
+
+  /// SA12: consent, how to avoid it.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش لازم تصوّر. تقدر دايمًا تكتب الأصناف بنفسك.'**
+  String get scanConsentAvoid;
+
+  /// SA12: consent, it can be revoked in the profile.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر توقّف ده في أي وقت من الملف الشخصي.'**
+  String get scanConsentRevoke;
+
+  /// SA12: consent, agree.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق، كمّل'**
+  String get scanConsentAccept;
+
+  /// SA12: consent, decline and type manually.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب بإيدك بدل كده'**
+  String get scanConsentDecline;
+
+  /// SA12: profile switch title.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الإيصالات'**
+  String get scanProfileTitle;
+
+  /// SA12: profile switch, on.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّالة. الصورة بتتبعت لجوجل عشان تتقرأ.'**
+  String get scanProfileOn;
+
+  /// SA12: profile switch, off.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة. هنسألك قبل المرة الجاية.'**
+  String get scanProfileOff;
+
+  /// SA12: profile switch, hidden after repeated permission errors.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متاحة دلوقتي. اكتب الأصناف بنفسك.'**
+  String get scanProfileHidden;
+
+  /// SA12: confirm replacing typed items.
+  ///
+  /// In ar, this message translates to:
+  /// **'تستبدل الأصناف؟'**
+  String get scanReplaceTitle;
+
+  /// SA12: confirm replacing typed items, body.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراءة هتستبدل الأصناف اللي كتبتها.'**
+  String get scanReplaceBody;
+
+  /// SA12: confirm replacing typed items, button.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبدل'**
+  String get scanReplaceConfirm;
+
+  /// SA12: the bill total equals the printed total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي زي إجمالي الإيصال ({total}).'**
+  String scanTotalMatches(String total);
+
+  /// SA12: the bill total differs from the printed total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي مش زي إجمالي الإيصال ({total}). راجع المبالغ.'**
+  String scanTotalDiffers(String total);
+
+  /// SA12: some amounts could not be read.
+  ///
+  /// In ar, this message translates to:
+  /// **'في مبالغ مقدرناش نقرأها. راجع الأصناف المعلّمة.'**
+  String get scanFlaggedHint;
+
+  /// SA17: a printed quantity could not be read; those items opened as quantity 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'في كميات مقدرناش نقرأها فكتبناها 1. راجع الكميات.'**
+  String get scanQuantityCheck;
+
+  /// SA17: a quantity above 1 was printed without a unit price; the line total was entered with quantity 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أصناف عليها كمية من غير سعر الوحدة. كتبنا إجمالي السطر والكمية 1، راجعها.'**
+  String get scanUnitPriceCheck;
+
+  /// SA17: a discount was read from the receipt and filled in.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقينا خصم على الإيصال وحطيناه. راجعه.'**
+  String get scanDiscountFound;
+
+  /// SA17: the discount was printed as a percentage and an amount; the percentage was kept.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم مكتوب نسبة ومبلغ مع بعض. استخدمنا النسبة، راجعها.'**
+  String get scanDiscountPercentKept;
+
+  /// SA17: a discount as large as the items total (or 100%) was left out.
+  ///
+  /// In ar, this message translates to:
+  /// **'في خصم على الإيصال بس مش أصغر من إجمالي الأصناف، فمحطيناهوش. اكتبه بنفسك لو محتاجه.'**
+  String get scanDiscountDropped;
+
+  /// SA17: the title and/or category were filled from the receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتبنا الاسم أو النوع من الإيصال. غيّرهم لو مش مظبوطين.'**
+  String get scanTitleCategorySuggested;
+
+  /// SA12: more than 100 items, the rest were dropped.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصال فيه أكتر من 100 صنف. قرأنا أول 100 بس.'**
+  String get scanTruncated;
+
+  /// SA16: assignment mode, one card per item.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الصنف'**
+  String get expenseItzModeByItem;
+
+  /// SA16: assignment mode, choose a person then tick items.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الشخص'**
+  String get expenseItzModeByPerson;
+
+  /// SA16: screen-reader label of the mode switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة توزيع الأصناف'**
+  String get expenseItzModeLabel;
+
+  /// SA16: item quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get expenseItzQuantityLabel;
+
+  /// SA16: stepper button.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّل الكمية'**
+  String get expenseItzQuantityMinus;
+
+  /// SA16: stepper button.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد الكمية'**
+  String get expenseItzQuantityPlus;
+
+  /// SA16: spoken stepper value.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية {n}'**
+  String expenseItzQuantitySpoken(String n);
+
+  /// SA16: quantity error.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية من 1 لـ 999.'**
+  String get expenseItzQuantityInvalid;
+
+  /// SA16: price field when quantity is above 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الوحدة'**
+  String get expenseItzUnitPriceLabel;
+
+  /// SA16: screen-reader suffix of a required field.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get expenseItzRequired;
+
+  /// Open item card: label of the typed price line.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصنف'**
+  String get expenseItzLineLabel;
+
+  /// By person: closes the inline add-item form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get expenseItzAddItemCancel;
+
+  /// SA16: quantity times unit price, shown as typed (never multiplied).
+  ///
+  /// In ar, this message translates to:
+  /// **'{qty} × {price}'**
+  String expenseItzLineTimes(String qty, String price);
+
+  /// SA16: tooltip of the item menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات الصنف'**
+  String get expenseItzItemMenu;
+
+  /// SA16: spoken item menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات الصنف {n}'**
+  String expenseItzItemMenuSpoken(String n);
+
+  /// SA16: item menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار الصنف'**
+  String get expenseItzDuplicate;
+
+  /// SA16: item menu (quantity above 1).
+  ///
+  /// In ar, this message translates to:
+  /// **'وزّع الوحدات على الأشخاص'**
+  String get expenseItzSplitUnits;
+
+  /// SA16: item menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الصنف'**
+  String get expenseItzDeleteItem;
+
+  /// SA16: snackbar after deleting an item.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحذف الصنف.'**
+  String get expenseItzItemDeleted;
+
+  /// SA16: snackbar action.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get expenseItzUndo;
+
+  /// SA16: split sheet title.
+  ///
+  /// In ar, this message translates to:
+  /// **'وزّع الوحدات'**
+  String get expenseItzSplitTitle;
+
+  /// SA16: split sheet subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كام وحدة من «{name}» لكل شخص (الإجمالي {n}). هيتحوّل لصنف لكل شخص.'**
+  String expenseItzSplitHint(String name, String n);
+
+  /// SA16: units not yet given to anyone.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {n} وحدة'**
+  String expenseItzSplitRemaining(String n);
+
+  /// SA16: more units than the item has.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة {n} وحدة'**
+  String expenseItzSplitOver(String n);
+
+  /// SA16: split matches the quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الوحدات موزّعة'**
+  String get expenseItzSplitMatches;
+
+  /// SA16: split sheet button.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقسيم'**
+  String get expenseItzSplitConfirm;
+
+  /// SA16: spoken row of the split sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: {n} وحدة'**
+  String expenseItzSplitPersonSpoken(String name, String n);
+
+  /// SA16: assignee summary chip when everyone shares.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get expenseItzSummaryAll;
+
+  /// SA16: summary chip with nobody chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المشاركين'**
+  String get expenseItzSummaryNone;
+
+  /// SA16: more people than avatars.
+  ///
+  /// In ar, this message translates to:
+  /// **'+{n}'**
+  String expenseItzSummaryMore(String n);
+
+  /// SA16: spoken summary chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشاركون: {names}. اضغط للتعديل.'**
+  String expenseItzSummarySpoken(String names);
+
+  /// Picker title; the item name is the subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين شارك في الصنف ده؟'**
+  String get expenseItzPickerTitleShort;
+
+  /// SA16: picker sheet title.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين شارك في «{item}»؟'**
+  String expenseItzPickerTitle(String item);
+
+  /// SA16: picker search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على عضو'**
+  String get expenseItzPickerSearch;
+
+  /// SA16: select everyone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get expenseItzPickerAll;
+
+  /// SA16: clear the selection.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أحد'**
+  String get expenseItzPickerNone;
+
+  /// SA16: picker selection count.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} من {total}'**
+  String expenseItzPickerCount(String n, String total);
+
+  /// SA16: sticky confirm button of the picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم ({n})'**
+  String expenseItzPickerDone(String n);
+
+  /// SA16: empty search result.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حد بالاسم ده.'**
+  String get expenseItzPickerNoResults;
+
+  /// SA16: person selector label.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الشخص'**
+  String get expenseItzPersonPick;
+
+  /// SA16: by-person hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم الأصناف اللي شارك فيها {name}.'**
+  String expenseItzPersonHint(String name);
+
+  /// SA16: by-person: tick everything.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأصناف'**
+  String get expenseItzPersonAllItems;
+
+  /// SA16: by-person: clear everything.
+  ///
+  /// In ar, this message translates to:
+  /// **'ولا صنف'**
+  String get expenseItzPersonNoItems;
+
+  /// SA16: flag of an item with nobody.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{item}» لم يشارك فيه أحد'**
+  String expenseItzPersonUnassigned(String item);
+
+  /// SA16: by-person with no items.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أصناف الأول.'**
+  String get expenseItzPersonNoItemsYet;
+
+  /// SA16: charges card title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم والتوصيل والخدمة والضريبة'**
+  String get expenseItzChargesTitle;
+
+  /// SA16: discount row.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم'**
+  String get expenseItzDiscountLabel;
+
+  /// SA16: percent toggle label.
+  ///
+  /// In ar, this message translates to:
+  /// **'%'**
+  String get expenseItzModePercent;
+
+  /// SA16: amount toggle label.
+  ///
+  /// In ar, this message translates to:
+  /// **'ج.م'**
+  String get expenseItzModeAmount;
+
+  /// SA16: spoken toggle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}: نسبة مئوية أم مبلغ'**
+  String expenseItzModeSpoken(String title);
+
+  /// SA16: spoken percent option.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة مئوية'**
+  String get expenseItzModePercentSpoken;
+
+  /// SA16: spoken amount option.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ بالجنيه'**
+  String get expenseItzModeAmountSpoken;
+
+  /// SA16: charge amount box label.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ (ج.م)'**
+  String get expenseItzAmountLabel;
+
+  /// SA16: charge amount hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال 50'**
+  String get expenseItzAmountHint;
+
+  /// SA16: discount rate error.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب خصم من 0.01 لـ 99.99%.'**
+  String get expenseItzDiscountPercentInvalid;
+
+  /// SA16: charge amount error.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغ صحيح أكبر من صفر.'**
+  String get expenseItzChargeAmountInvalid;
+
+  /// SA16: discount amount error.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغ الخصم.'**
+  String get expenseItzDiscountNeedsAmount;
+
+  /// SA16: note after the printed-total tolerance set the adjustment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم ضبط فرق {x} قرش تلقائيًا لمطابقة إجمالي الإيصال'**
+  String expenseItzAutoAdjusted(String x);
+
+  /// SA16: spoken expand.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض تفاصيل {name}'**
+  String expenseItzExpandPerson(String name);
+
+  /// SA16: spoken collapse.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء تفاصيل {name}'**
+  String expenseItzCollapsePerson(String name);
+
+  /// SA16: share breakdown part: discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount}'**
+  String expenseItzPartDiscount(String amount);
+
+  /// SA16: bottom bar count of missing fields.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حقل واحد ناقص} =2{حقلان ناقصان} few{{count} حقول ناقصة} many{{count} حقلًا ناقصًا} other{{count} حقل ناقص}}'**
+  String expenseItzMissingCount(int count);
+
+  /// SA16: primary button of the restaurant bill (add).
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الفاتورة'**
+  String get expenseItzSave;
+
+  /// SA16: note under the items title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحقول اللي عليها * مطلوبة.'**
+  String get expenseItzRequiredFieldsNote;
+
+  /// SA16: details: discount row.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم'**
+  String get expenseItzDetailsDiscount;
+
+  /// SA16: details: first names and how many more.
+  ///
+  /// In ar, this message translates to:
+  /// **'{names} +{n}'**
+  String expenseItzAssigneesMore(String names, String n);
+
+  /// SA16: details: expand.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كل الأسماء'**
+  String get expenseItzAssigneesExpandSpoken;
+
+  /// SA16: details: collapse.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض أقل'**
+  String get expenseItzAssigneesCollapseSpoken;
+
+  /// A180: delivery charge row label.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل'**
+  String get expenseItzDeliveryLabel;
+
+  /// A180: delivery hint with the server's per-person amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتقسم بالتساوي على اللي معاهم أصناف: {amount} لكل واحد'**
+  String expenseItzDeliveryHint(String amount);
+
+  /// A180: delivery hint when the parts differ by the leftover piaster.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتقسم بالتساوي على اللي معاهم أصناف: من {min} لـ {max} لكل واحد'**
+  String expenseItzDeliveryHintRange(String min, String max);
+
+  /// A180: delivery part in a person's breakdown line.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل {amount}'**
+  String expensePartDelivery(String amount);
+
+  /// A171: the discount is not below the items total (the server refused the bill).
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم لازم يكون أقل من إجمالي الأصناف.'**
+  String get expenseItzDiscountTooLarge;
+
+  /// Redesign: title of the list of problems shown after Save.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{في حاجة لازم تتصلّح قبل الحفظ} =2{في حاجتين لازم تتصلّحوا قبل الحفظ} few{في {count} حاجات لازم تتصلّح قبل الحفظ} many{في {count} حاجة لازم تتصلّح قبل الحفظ} other{في {count} حاجة لازم تتصلّح قبل الحفظ}}'**
+  String expenseItzSummaryTitle(int count);
+
+  /// Redesign: hint under the list of problems.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على أي حاجة عشان توصلها'**
+  String get expenseItzSummaryHint;
+
+  /// Redesign: problem row, the bill has no items.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف صنف واحد على الأقل'**
+  String get expenseItzIssueItemsEmpty;
+
+  /// Redesign: problem row, an item without a name.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الصنف رقم {n}'**
+  String expenseItzIssueItemName(String n);
+
+  /// Redesign: problem row, an item price.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصنف: {item}'**
+  String expenseItzIssueItemPrice(String item);
+
+  /// Redesign: problem row, an item quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمية الصنف: {item}'**
+  String expenseItzIssueItemQuantity(String item);
+
+  /// Redesign: problem row, an item nobody shares.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف مش متقسم على حد: {item}'**
+  String expenseItzIssueItemMembers(String item);
+
+  /// Warning above the itemized bill while some items have no member.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فيه صنف واحد لسه مش متقسم على حد} other{فيه {count} أصناف لسه مش متقسمة على حد}}'**
+  String expenseItzUnassignedWarning(int count);
+
+  /// Redesign: spoken label of a collapsed item row.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح {item}'**
+  String expenseItzItemExpandSpoken(String item);
+
+  /// Redesign: spoken label of the collapse button of an open item.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل {item}'**
+  String expenseItzItemCollapseSpoken(String item);
+
+  /// Redesign: spoken hint of a collapsed item that has a problem.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف ناقص بيانات'**
+  String get expenseItzItemNeedsFixing;
+
+  /// Redesign: label above the members button of an item.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين شارك؟'**
+  String get expenseItzWhoShared;
+
+  /// Redesign: picker mode, everyone selected shares the item equally.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالتساوي'**
+  String get expenseItzPickerModeEqual;
+
+  /// Redesign: picker mode, each person gets a number of units.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الكمية'**
+  String get expenseItzPickerModeQuantity;
+
+  /// Redesign: units given so far in the picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'وزّعت {x} من {n}'**
+  String expenseItzPickerDistributed(String x, String n);
+
+  /// Redesign: quantity times the typed unit price, as typed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية {qty} × {price}'**
+  String expenseItzPickerQtyLine(String qty, String price);
+
+  /// Redesign: set every unit count back to zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الكل'**
+  String get expenseItzPickerClearAll;
+
+  /// Redesign: footer of the picker, who got what.
+  ///
+  /// In ar, this message translates to:
+  /// **'{names}'**
+  String expenseItzPickerSelectedNames(String names);
+
+  /// Redesign: hint at the top of the by-person mode.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف لكل شخص الأصناف اللي أكلها. لو صنف مشترك، استخدم «نسخ صنف موجود».'**
+  String get expenseItzPersonByPersonHint;
+
+  /// Redesign: by person, add an item for this person.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صنف لـ {name}'**
+  String expenseItzAddItemFor(String name);
+
+  /// Redesign: by person, label of the existing-items chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ صنف موجود'**
+  String get expenseItzCopyItem;
+
+  /// Redesign: by person, spoken chip that puts an existing item on this person.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف «{item}» لـ {name}'**
+  String expenseItzCopyItemSpoken(String item, String name);
+
+  /// Redesign: by person, tooltip of the remove button of an item row.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل «{item}» من {name}'**
+  String expenseItzPersonRemoveItem(String item, String name);
+
+  /// Redesign: by person, folded section of members with no item.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعضاء من غير أصناف ({n})'**
+  String expenseItzMembersWithoutItems(String n);
+
+  /// Redesign: by person, a card of a member who has no item.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير أصناف'**
+  String get expenseItzPersonNoItemsLine;
+
+  /// Redesign: split method row, everyone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالتساوي على كل الأعضاء'**
+  String get expenseFormSplitSubtitleAll;
+
+  /// Redesign: split method row, selected members.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالتساوي على ناس محددين'**
+  String get expenseFormSplitSubtitleSelected;
+
+  /// Redesign: split method row, exact amounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل واحد بمبلغ محدد'**
+  String get expenseFormSplitSubtitleExact;
+
+  /// Redesign: split method row, restaurant bill.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل صنف وليه ناسه'**
+  String get expenseFormSplitSubtitleItemized;
+
+  /// Redesign: change button of the payer row and the split method row.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get expenseFormChange;
+
+  /// Split method row: shares (SA19).
+  ///
+  /// In ar, this message translates to:
+  /// **'كل واحد بعدد حصص، وممكن بأيام الإقامة'**
+  String get expenseFormSplitSubtitleShares;
+
+  /// Shares editor: header of the list of people.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأشخاص'**
+  String get sharesPeopleTitle;
+
+  /// Shares editor: opens the member picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل الأشخاص'**
+  String get sharesEditPeople;
+
+  /// Shares editor: title of the member picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين بيشارك؟'**
+  String get sharesPickerTitle;
+
+  /// Shares editor: one-line explanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي حصصه أكتر بيدفع أكتر.'**
+  String get sharesHint;
+
+  /// Shares editor: nobody selected.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار شخص واحد على الأقل.'**
+  String get sharesNeedPeople;
+
+  /// Shares: one unit.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصة واحدة'**
+  String get sharesUnitsOne;
+
+  /// Shares: two units.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصتين'**
+  String get sharesUnitsTwo;
+
+  /// Shares: 3 to 10 units.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} حصص'**
+  String sharesUnitsFew(String count);
+
+  /// Shares: 11 or more units.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} حصة'**
+  String sharesUnitsMany(String count);
+
+  /// Stepper label (spoken) of a person's shares.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصص'**
+  String get sharesStepperLabel;
+
+  /// Stepper button.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّل الحصص'**
+  String get sharesStepperMinus;
+
+  /// Stepper button.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد الحصص'**
+  String get sharesStepperPlus;
+
+  /// Shares editor: switch title and details tag.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة الفاتورة'**
+  String get sharesPeriodTitle;
+
+  /// Shares editor: switch subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو فيه حد قعد جزء من الفترة بس'**
+  String get sharesPeriodSubtitle;
+
+  /// Shares editor: opens the date range picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد الفترة'**
+  String get sharesPeriodPick;
+
+  /// Shares editor: opens the date range picker again.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الفترة'**
+  String get sharesPeriodChange;
+
+  /// A date range as typed by the user or sent by the server.
+  ///
+  /// In ar, this message translates to:
+  /// **'{from} – {to}'**
+  String sharesRange(String from, String to);
+
+  /// Details and history: the billing period.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة الفاتورة: {range}'**
+  String sharesPeriodLine(String range);
+
+  /// Shares editor: label of a person's presence.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام الإقامة'**
+  String get sharesDaysPresent;
+
+  /// Shares editor: the person is there for the whole billing period.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة كلها'**
+  String get sharesFullPeriod;
+
+  /// Shares editor: opens the range picker for a person.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد أيام الإقامة'**
+  String get sharesPresencePick;
+
+  /// Shares editor: clears a person's presence range.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للفترة كلها'**
+  String get sharesPresenceReset;
+
+  /// Spoken label of the presence control.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام إقامة {name}'**
+  String sharesPresenceFor(String name);
+
+  /// Details and editor: a person's presence range.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام الإقامة: {range}'**
+  String sharesDaysPresentLine(String range);
+
+  /// Shares editor: the server refused the units.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصص من 1 لـ 100.'**
+  String get sharesErrUnits;
+
+  /// Shares editor: the server refused the presence range.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام الإقامة لازم تبقى جوه فترة الفاتورة.'**
+  String get sharesErrPresence;
+
+  /// Shares editor: the server refused the billing period.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة الفاتورة مش مظبوطة. اختار أول وآخر يوم تاني.'**
+  String get sharesErrPeriod;
+
+  /// Screen-reader label of a person row with the server amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، {units}، نصيبه {amount}'**
+  String sharesRowSpoken(String name, String units, String amount);
+
+  /// Screen-reader label of a person row before the amount is known.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، {units}'**
+  String sharesRowSpokenNoAmount(String name, String units);
+
+  /// History: a person with units and presence.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · {units} · {range}'**
+  String sharesHistoryRow(String name, String units, String range);
+
+  /// History: a person with units.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · {units}'**
+  String sharesHistoryRowNoRange(String name, String units);
+
+  /// Member options: default shares for a shares split.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصة الافتراضية'**
+  String get membersActionDefaultShare;
+
+  /// Member options: hint when none is set.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتحط تلقائي لما التقسيم بالحصص'**
+  String get membersActionDefaultShareHint;
+
+  /// Member options: hint with the current default share.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالية: {units}'**
+  String membersDefaultShareCurrent(String units);
+
+  /// Default share sheet: title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصة الافتراضية لـ {name}'**
+  String memberDefaultShareTitle(String name);
+
+  /// Default share sheet: explanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتحط تلقائي لما تقسم بالحصص، وتقدر تغيّرها في كل مصروف.'**
+  String get memberDefaultShareBody;
+
+  /// Default share sheet: clears it.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الحصة الافتراضية'**
+  String get memberDefaultShareClear;
+
+  /// SA20: title of the pool card on the group home (the budget card says 'budget left').
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد الصندوق'**
+  String get poolBalanceLabel;
+
+  /// SA20: edit-group section title for the trip budget.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية'**
+  String get budgetSectionTitle;
+
+  /// SA20: one-line explanation under the budget section title.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّدوا ميزانية للرحلة وتابعوا الصرف. دي للمتابعة بس ومش بتغيّر حساب حد.'**
+  String get budgetSectionHint;
+
+  /// SA20: label of the budget amount field.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ الميزانية'**
+  String get budgetAmountLabel;
+
+  /// SA20: inline error for an invalid budget amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغ أكبر من صفر'**
+  String get budgetAmountError;
+
+  /// SA20: trip start date row.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول يوم في الرحلة (اختياري)'**
+  String get budgetStartLabel;
+
+  /// SA20: trip end date row.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر يوم في الرحلة (اختياري)'**
+  String get budgetEndLabel;
+
+  /// SA20: a trip date that is not set.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش محدّد'**
+  String get budgetDateNotSet;
+
+  /// SA20: clears a trip date.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح التاريخ'**
+  String get budgetDateClear;
+
+  /// Edit group: label of the field for extra budget to add on top of the current one.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد الميزانية'**
+  String get budgetTopUpLabel;
+
+  /// Edit group: button that adds the typed amount to the budget amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get budgetTopUpAction;
+
+  /// Edit group: hint under the add-to-budget field.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ بيتضاف على الميزانية اللي فوق. اضغط حفظ عشان يتثبّت.'**
+  String get budgetTopUpHint;
+
+  /// Edit group: inline error for the amount to add.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغ أكبر من صفر وميعدّيش الحد الأقصى للميزانية'**
+  String get budgetTopUpError;
+
+  /// SA20: removes the budget from the group.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الميزانية'**
+  String get budgetClear;
+
+  /// SA20: title of the budget card on the group home.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية المتبقية'**
+  String get budgetCardTitle;
+
+  /// SA20: spent versus budget line.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف {spent} من {budget}'**
+  String budgetSpentOf(String spent, String budget);
+
+  /// SA20: progress text next to the bar (uncapped).
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent} من الميزانية'**
+  String budgetProgress(String percent);
+
+  /// SA20: said in words when the spending is above the budget.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطّيتوا الميزانية بـ {amount}'**
+  String budgetOverBy(String amount);
+
+  /// SA20: screen-reader label of the budget card.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الميزانية'**
+  String get budgetOpenDetails;
+
+  /// SA20: budget screen title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية'**
+  String get budgetScreenTitle;
+
+  /// SA20: average spending per elapsed day.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط الصرف في اليوم'**
+  String get budgetDailyAverage;
+
+  /// SA20: the number of days the daily average covers.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{على يوم واحد} =2{على يومين} few{على {count} أيام} many{على {count} يوم} other{على {count} يوم}}'**
+  String budgetOverDays(int count);
+
+  /// SA20: what is left per remaining day.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدروا تصرفوا في اليوم'**
+  String get budgetPerDayLeft;
+
+  /// SA20: days left in the trip.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{باقي يوم واحد} =2{باقي يومين} few{باقي {count} أيام} many{باقي {count} يوم} other{باقي {count} يوم}}'**
+  String budgetDaysLeft(int count);
+
+  /// SA20: the budget divided over the active members, an estimate.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصيب الفرد من الميزانية (تقريبًا)'**
+  String get budgetCostPerHead;
+
+  /// SA20: says the per-person figure is not anyone's real share.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدير بس: نصيب كل واحد الفعلي على حسب تقسيم كل مصروف.'**
+  String get budgetCostPerHeadHint;
+
+  /// SA20: heading of the per-day spending list.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصرف في كل يوم'**
+  String get budgetPerDayTitle;
+
+  /// SA20: empty state of the per-day list.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش مصاريف.'**
+  String get budgetNoExpenses;
+
+  /// SA22: title of the avatar picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار صورة رمزية'**
+  String get avatarPickerTitle;
+
+  /// SA22: button that opens the picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة رمزية'**
+  String get avatarButton;
+
+  /// SA22: first choice of the picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير صورة (أول حرف)'**
+  String get avatarNone;
+
+  /// SA22: spoken label and chip tooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الصورة الرمزية لـ {name}'**
+  String avatarChangeFor(String name);
+
+  /// SA22: hint under the member chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الاسم لاختيار صورة رمزية'**
+  String get avatarHintChips;
+
+  /// SA22: own member in the edit sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورتك بتتغير من حسابك'**
+  String get avatarYoursInProfile;
+
+  /// SA22: linked member in the edit sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة من حساب صاحبها'**
+  String get avatarFromTheirAccount;
+
+  /// SA22: what avatar 1 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بشعر أسود مموج وبيريه مرجاني'**
+  String get avatarPerson01;
+
+  /// SA22: what avatar 2 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بحجاب مرجاني'**
+  String get avatarPerson02;
+
+  /// SA22: what avatar 3 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بشعر بني محمر وكنزة كحلي'**
+  String get avatarPerson03;
+
+  /// SA22: what avatar 4 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بقبعة قش وقميص أزرق'**
+  String get avatarPerson04;
+
+  /// SA22: what avatar 5 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بشعر أسود مجعد ولحية'**
+  String get avatarPerson05;
+
+  /// SA22: what avatar 6 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بشعر نحاسي قصير ونظارة'**
+  String get avatarPerson06;
+
+  /// SA22: what avatar 7 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بحجاب تركواز ونظارة'**
+  String get avatarPerson07;
+
+  /// SA22: what avatar 8 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بتوربان وردي وحلق ذهبي'**
+  String get avatarPerson08;
+
+  /// SA22: what avatar 9 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بحجاب بنفسجي فاتح'**
+  String get avatarPerson09;
+
+  /// SA22: what avatar 10 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بحجاب كحلي'**
+  String get avatarPerson10;
+
+  /// SA22: what avatar 11 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بحجاب وردي منقط'**
+  String get avatarPerson11;
+
+  /// SA22: what avatar 12 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بشعر مجعد وبلوزة خضراء'**
+  String get avatarPerson12;
+
+  /// SA22: what avatar 13 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بشعر مرفوع ونظارة'**
+  String get avatarPerson13;
+
+  /// SA22: what avatar 14 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بشعر قصير جدا وهودي مرجاني'**
+  String get avatarPerson14;
+
+  /// SA22: what avatar 15 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بشعر مفروق على الجنب وقميص أزرق'**
+  String get avatarPerson15;
+
+  /// SA22: what avatar 16 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل حليق الرأس بلحية ونظارة'**
+  String get avatarPerson16;
+
+  /// SA22: what avatar 17 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بطاقية بيضاء ولحية'**
+  String get avatarPerson17;
+
+  /// SA22: what avatar 18 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'امرأة بشعر طويل ناعم'**
+  String get avatarPerson18;
+
+  /// SA22: what avatar 19 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بشعر بني مجعد وبلوفر'**
+  String get avatarPerson19;
+
+  /// SA22: what avatar 20 shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل بسماعات رأس'**
+  String get avatarPerson20;
+
+  /// A205: global switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير التصفية'**
+  String get settleRemindersTitle;
+
+  /// A205: under the global switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو في مجموعة لسه ما اتقفلتش'**
+  String get settleRemindersHint;
+
+  /// A205: the OS permission is off.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير مقفول على موبايلك. شغّل الزرار، ولو ما ظهرش طلب الإذن فعّله من إعدادات الموبايل.'**
+  String get settleRemindersBlocked;
+
+  /// A205: per-group switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني بالمجموعة دي'**
+  String get settleRemindersGroupTitle;
+
+  /// A205: permission card.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب نفكّرك لو الحساب لسه مفتوح؟'**
+  String get settleRemindersAsk;
+
+  /// A205: permission card, yes.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل التذكير'**
+  String get settleRemindersAllow;
+
+  /// A205: permission card, no.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش دلوقتي'**
+  String get settleRemindersLater;
+
+  /// A204: one trip.
+  ///
+  /// In ar, this message translates to:
+  /// **'‏{name} لسه ما اتقفلتش 🌴'**
+  String settleReminderTrip(String name);
+
+  /// A204: one outing.
+  ///
+  /// In ar, this message translates to:
+  /// **'‏{name} لسه ما اتقفلتش 🍽️'**
+  String settleReminderOuting(String name);
+
+  /// A204: one shared home.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب {name} لسه ما اتقفلش 🏠'**
+  String settleReminderHousing(String name);
+
+  /// A204: one group of another type.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب {name} لسه ما اتقفلش 🧾'**
+  String settleReminderOther(String name);
+
+  /// A204: two groups.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك مجموعتين لسه ما اتقفلوش'**
+  String get settleReminderTwo;
+
+  /// A204: 3 to 10 groups.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك {count} مجموعات لسه ما اتقفلتش'**
+  String settleReminderFew(String count);
+
+  /// A204: 11 groups or more.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك {count} مجموعة لسه ما اتقفلتش'**
+  String settleReminderMany(String count);
+
+  /// A204: second line of the reminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح وشوف الحساب'**
+  String get settleReminderBody;
+
+  /// Title of the blocking screen shown when the installed build is older than the minimum allowed one.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديث مطلوب'**
+  String get forceUpdateTitle;
+
+  /// Body of the force-update screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد إصدار جديد من قسّمها. حدّث التطبيق عشان تكمّل استخدامه.'**
+  String get forceUpdateBody;
+
+  /// Button that opens the store page.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث الآن'**
+  String get forceUpdateAction;
 }
 
 class _AppLocalizationsDelegate

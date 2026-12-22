@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.Formula;
 import org.springframework.data.domain.Persistable;
 
 /**
@@ -50,6 +51,18 @@ public class Member implements Persistable<UUID> {
 
     @Column(name = "left_at")
     private Instant leftAt;
+
+    // A188: a SHARES form prefill only (1..100 or NULL); never changes an existing expense
+    @Column(name = "default_share_units")
+    private Integer defaultShareUnits;
+
+    /** A202: the avatar of a member without an account. A linked member shows the account's key instead. */
+    @Column(name = "avatar_key")
+    private String avatarKey;
+
+    // read-only, inline in the member SELECT (users primary key): no extra statement per member
+    @Formula("(select u.avatar_key from users u where u.id = user_id)")
+    private String accountAvatarKey;
 
     public static final String ROLE_OWNER = "OWNER";
     public static final String ROLE_ADMIN = "ADMIN";
@@ -162,6 +175,25 @@ public class Member implements Persistable<UUID> {
             throw new IllegalArgumentException("Role must be ADMIN or MEMBER");
         }
         this.role = newRole;
+    }
+
+    public Integer getDefaultShareUnits() {
+        return defaultShareUnits;
+    }
+
+    /** A188: set (1..100, validated by the service) or clear (null) the default weight. */
+    public void setDefaultShareUnits(Integer units) {
+        this.defaultShareUnits = units;
+    }
+
+    /** The key to show: the account's for a linked member, else the member's own; null means the initial. */
+    public String getAvatarKey() {
+        return userId == null ? avatarKey : accountAvatarKey;
+    }
+
+    /** Only for a member without an account (the service refuses a linked one). */
+    public void setAvatarKey(String key) {
+        this.avatarKey = key;
     }
 
     public int getSortOrder() {

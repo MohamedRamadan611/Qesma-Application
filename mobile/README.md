@@ -1,6 +1,6 @@
-# mobile/ — Qesma (قسمة) Flutter app
+# mobile/ — Qassemha (قسّمها) Flutter app
 
-Android-only Flutter app. Arabic first (RTL), English secondary. It records who paid what; it never moves money. Rules: `AGENTS.md` here, `../.claude/mobile/SCREEN_MAP.md`, decisions: `../docs/adr/ADR-006-mobile-stack.md`.
+Flutter app for Android and iPhone (iOS: standalone local mode only, see `../docs/ios-release.md`). Arabic first (RTL), English secondary. It records who paid what; it never moves money. Rules: `AGENTS.md` here, `../.claude/mobile/SCREEN_MAP.md`, decisions: `../docs/adr/ADR-006-mobile-stack.md`.
 
 Status: **FL1 (design system)**. There are no feature screens yet: generated API client, money/error/idempotency/ETag helpers, localization and routing, plus the theme, bundled font and shared widgets.
 
@@ -61,6 +61,18 @@ tool/generate_api.*             regeneration script
 test/                           unit, contract, guard and widget tests
 ```
 
+## Local database (SA2, standalone release)
+`lib/local/db/`: drift schema in `schema.drift` (SQLite, every table STRICT, CHECK/UNIQUE/FK ported from the Flyway migrations), thin DAOs in `daos/`, `memberNameKey` in `name_key.dart`, `localDatabaseProvider` (file `qesma_local.sqlite` in the app documents directory). Decisions A151–A157 in `docs/PROJECT_SPEC.md`.
+
+```
+dart run build_runner build                       # regenerate *.g.dart after editing schema.drift or a DAO
+dart run drift_dev make-migrations                # after bumping schemaVersion: exports drift_schemas/local/drift_schema_vN.json + steps
+dart run drift_dev schema generate drift_schemas/local/ test/local/db/generated/   # test helpers for migration_test.dart
+flutter test test/local                           # schema, DAO and migration tests (in-memory SQLite)
+```
+
+**Native SQLite for `flutter test` (Windows).** No manual install. `sqlite3` 3.x ships SQLite through a Dart build hook: on the first `flutter test` (or build) the hook downloads the prebuilt `sqlite3.dll` for the host from the package's GitHub release, checks it against the sha256 pinned in the package, and caches it under `.dart_tool/hooks_runner/shared/sqlite3/` (copied to `.dart_tool/lib/`). The first run therefore needs network access; later runs are offline. Without network, add to `pubspec.yaml` `hooks: user_defines: sqlite3: source: system` and put a `sqlite3.dll` (3.37+, for STRICT tables) on `PATH` (see the package's `doc/hook.md`). `sqlite3_flutter_libs` is end-of-life and not used (ADR-012). Generated drift files and schema snapshots are committed.
+
 ## Rules enforced by tests (see `test/guards`)
 No `double`/`num`/`/ 100`/`* 100`/`.round()` outside `core/money` (`double` allowed for pixel sizes in `core/theme` and `core/widgets`); no hard-coded UI strings; no prints; the fake token appears only in `dev_settings.dart`; the release manifest has no cleartext and no emulator host.
 
@@ -89,7 +101,7 @@ flutter run --dart-define=API_BASE_URL=http://localhost:18080
 ### Google Cloud setup — NOT VERIFIED (needs the owner's Google Cloud console)
 Real Google sign-in cannot work until this is done; everything else is verified against the backend's `fake-auth` profile.
 1. **OAuth consent screen:** configure it (external, testing mode is fine for development) and add your Google accounts as test users.
-2. **Android OAuth client:** type "Android", package name `app.qesma.app`, and the **SHA-1 of the signing key**. Debug key: `keytool -list -v -alias androiddebugkey -keystore %USERPROFILE%\.android\debug.keystore -storepass android -keypass android` (PowerShell) and copy the SHA1 line. Add the release keystore's SHA-1 later.
+2. **Android OAuth client:** type "Android", package name `app.qassemha.app`, and the **SHA-1 of the signing key**. Debug key: `keytool -list -v -alias androiddebugkey -keystore %USERPROFILE%\.android\debug.keystore -storepass android -keypass android` (PowerShell) and copy the SHA1 line. Add the release keystore's SHA-1 later.
 3. **Web OAuth client:** type "Web application". Its **client id** is the `serverClientId`: it becomes the `aud` of the ID token.
 4. **Tell both sides the same id:**
    - app: `--dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>.apps.googleusercontent.com`
@@ -105,7 +117,7 @@ MSYS_NO_PATHCONV=1 flutter test test/integration --dart-define=API_BASE_URL=http
 Runs the real login, `GET /me`, refresh rotation, reuse detection and logout. Skipped when `API_BASE_URL` is not given. The backend allows 10 `/auth/**` requests per minute per IP: wait a minute between repeated runs.
 
 ### Open items from FL2
-- Terms and Privacy links point to placeholder pages (`https://qesma.app/terms`, `/privacy`, see `LegalLinks`); real pages and a Play Store privacy policy are needed before release.
+- Terms and Privacy links open Google Sites pages (see `LegalLinks`; text in `docs/legal/`). The privacy URL also goes in the Play listing.
 - The logo is a code-drawn placeholder (`BrandLogo`); the welcome hero photo from the mock-up is omitted (no licensed image).
 
 ## Groups and members (FL3)
@@ -172,10 +184,10 @@ Runs the real login, `GET /me`, refresh rotation, reuse detection and logout. Sk
 - **Invite sheet** (`features/invites/presentation/invite_sheet.dart`): opened from the group header icon and the members tab, only when `Permissions.canManageInvites` (Owner/Admin). Code `XXXX-XXXX`, link, copy, system share sheet (`share_plus` 13.3.1, behind `InviteSharer`), expiry 1/7/30 days (text computed from the server's `expiresAt`), approval toggle, revoke with confirm, other active invites.
 - **Join screen** (`join_screen.dart`) at `/join/:code`, code entry at `/join`. Unclaimed names only, no balances (the preview has none). States: expired, revoked, unknown, already a member, waiting for approval (refresh status), rate limited, offline.
 - **Pending invite**: a signed-out person opening a link has the code kept in memory and in secure storage (`qesma.pending_invite`) until it is used or found dead; sign-in leads back to the join screen (also after the process was killed). The code is never logged (`RequestLogInterceptor.redactSecrets` hides `/invites/<code>`).
-- **App Link**: `AndroidManifest.xml` has an `autoVerify` intent filter for `https://${qesmaLinkHost}/join/`. The host is the Gradle property `qesmaLinkHost` (default `qesma.app`) and must equal the backend's `qesma.invites.link-base`.
-- Try it on a phone: `adb shell am start -a android.intent.action.VIEW -d "https://qesma.app/join/ABCD2345"` (warm: app open; cold: app closed).
+- **App Link**: `AndroidManifest.xml` has an `autoVerify` intent filter for `https://${qesmaLinkHost}/join/`. The host is the Gradle property `qesmaLinkHost` (default `qassemha.app`) and must equal the backend's `qesma.invites.link-base`.
+- Try it on a phone: `adb shell am start -a android.intent.action.VIEW -d "https://qassemha.app/join/ABCD2345"` (warm: app open; cold: app closed).
 
 ### Open items (not done here)
-- **`https://<host>/.well-known/assetlinks.json`** (package `app.qesma.app` + release signing SHA-256) must be served by the backend/infra, otherwise Android asks "open with" instead of opening the app directly. The Play Store landing page for "app not installed" is out of scope.
-- **Production link host** is unconfirmed (`qesma.app` is the design's value).
+- **`https://<host>/.well-known/assetlinks.json`** (package `app.qassemha.app` + release signing SHA-256) must be served by the backend/infra, otherwise Android asks "open with" instead of opening the app directly. The Play Store landing page for "app not installed" is out of scope.
+- **Production link host** is unconfirmed (`qassemha.app` is the design's value).
 - `InvitePreview` has no group id, so "already a member -> open the group" finds the group by name in the refreshed list (opens the list when the name is not unique). Suggest `groupId` in the preview for members (B11 follow-up).

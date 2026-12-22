@@ -7,6 +7,11 @@ void main() {
   // TODO add properties to the builder and call build()
 
   group(ExpenseView, () {
+    // String category
+    test('to test the property `category`', () async {
+      // TODO
+    });
+
     // Charges charges
     test('to test the property `charges`', () async {
       // TODO
@@ -37,8 +42,23 @@ void main() {
       // TODO
     });
 
+    // bool paidFromPool
+    test('to test the property `paidFromPool`', () async {
+      // TODO
+    });
+
     // BuiltList<PayerView> payers
     test('to test the property `payers`', () async {
+      // TODO
+    });
+
+    // Date periodFrom
+    test('to test the property `periodFrom`', () async {
+      // TODO
+    });
+
+    // Date periodTo
+    test('to test the property `periodTo`', () async {
       // TODO
     });
 

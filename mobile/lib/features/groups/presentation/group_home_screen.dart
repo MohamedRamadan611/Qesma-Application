@@ -4,19 +4,28 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/api_failure.dart';
 import '../../../core/errors/error_copy.dart';
+import '../../../core/features_for_mode.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../balances/presentation/balances_tab.dart';
 import '../../balances/presentation/receiver_card.dart';
+import '../../expenses/application/expense_draft.dart';
 import '../../expenses/application/expenses_list_controller.dart';
 import '../../expenses/presentation/expenses_tab.dart';
 import '../../invites/presentation/invite_sheet.dart';
+import '../../budget/presentation/budget_card.dart';
+import '../../pool/presentation/pool_card.dart';
+import '../../receipt_scan/application/receipt_scan_providers.dart';
+import '../../receipt_scan/presentation/scan_flow.dart';
+import '../../reminders/presentation/reminder_widgets.dart';
 import '../application/group_detail_controller.dart';
 import '../application/group_permissions.dart';
 import '../data/group_type.dart';
+import 'group_summary_card.dart';
 import 'group_ui.dart';
+import '../../../core/format/date_format.dart';
 import 'members_tab.dart';
 
 /// Group home shell (P3-01): header with name, type, member count and total spent, and the
@@ -34,7 +43,17 @@ class GroupHomeScreen extends ConsumerStatefulWidget {
 
 class _GroupHomeScreenState extends ConsumerState<GroupHomeScreen> {
   static const _tabNames = ['expenses', 'balances', 'members'];
-  late int _tab = _tabNames.indexOf(widget.initialTab ?? '').clamp(0, 2);
+  late int _tab = _indexOf(widget.initialTab);
+
+  static int _indexOf(String? name) => _tabNames.indexOf(name ?? '').clamp(0, 2);
+
+  /// A tapped reminder can point an already open group at another tab.
+  // shortcut: a tap for the URL already open keeps the tab chosen since; use a navigation event if it matters.
+  @override
+  void didUpdateWidget(GroupHomeScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.initialTab != null && widget.initialTab != old.initialTab) _tab = _indexOf(widget.initialTab);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +122,12 @@ class _GroupHomeScreenState extends ConsumerState<GroupHomeScreen> {
       onBack: () => context.go(Routes.home),
       // Only an owner or an admin edits the group (the server still decides; a plain member would get 403).
       actions: [
+        if (ref.watch(modeFeaturesProvider).recap)
+          IconButton(
+            icon: const Icon(Icons.photo),
+            tooltip: l10n.recapTitle,
+            onPressed: () => context.push(Routes.recap(group.id)),
+          ),
         // Owner and Admin invite people (the server still decides; a plain member would get 403).
         if (ref.watch(groupPermissionsProvider(widget.gid)).canManageInvites)
           IconButton(
@@ -119,15 +144,49 @@ class _GroupHomeScreenState extends ConsumerState<GroupHomeScreen> {
       ],
       floatingActionButton: _tab == 0
           ? FloatingActionButton.extended(
-              onPressed: () => context.push(Routes.addExpense(group.id)),
+              // SA11: in local mode the button offers the calculator next to a plain expense.
+              onPressed: ref.watch(modeFeaturesProvider).calculator || ref.watch(receiptScanVisibleProvider)
+                  ? () => _showAddMenu(context, group.id)
+                  : () => context.push(Routes.addExpense(group.id)),
               icon: const Icon(Icons.add),
               label: Text(l10n.expensesAdd),
             )
           : null,
-      body: Column(
+      // The header (summary, pool, tabs) scrolls away with the list instead of staying fixed.
+      body: NestedScrollView(
+        headerSliverBuilder: (context, _) => [
+          SliverToBoxAdapter(
+            child: Column(
         children: [
           // Payments waiting for this person to confirm (FL13), visible on every tab.
           IncomingPaymentsBanner(gid: group.id),
+          // SA23: asks once, before the OS dialog, when this group is still open.
+          if (ref.watch(modeFeaturesProvider).settleReminders) ReminderPermissionCard(gid: group.id),
+          // The "total shared" card: total spent, member count, the caller's position and the settlement status.
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, 0, QesmaSpacing.margin, QesmaSpacing.sm),
+            child: GroupSummaryCard(
+              title: l10n.summaryGroupTotal,
+              totalSpentMinor: group.totalSpentMinor,
+              countLabel: memberCountText(l10n, group.members.length),
+              netMinor: group.yourNetMinor,
+              statusLabel: group.yourNetMinor == 0 ? l10n.summaryAllSettled : l10n.summaryOpen,
+              settled: group.yourNetMinor == 0,
+              footnote: group.lastExpenseAt == null ? l10n.groupNoActivity : l10n.groupLastActivity(ltrIsolate(isoDate(group.lastExpenseAt!))),
+            ),
+          ),
+          // SA10: the pool card, only when the group has a treasurer.
+          if (ref.watch(modeFeaturesProvider).pool && group.treasurerMemberId != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, 0, QesmaSpacing.margin, QesmaSpacing.sm),
+              child: PoolCard(group: group),
+            ),
+          // SA20: the budget card, only when the group has a budget.
+          if (ref.watch(modeFeaturesProvider).budget && group.budgetMinor != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, 0, QesmaSpacing.margin, QesmaSpacing.sm),
+              child: BudgetCard(gid: group.id),
+            ),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               QesmaSpacing.margin,
@@ -141,9 +200,84 @@ class _GroupHomeScreenState extends ConsumerState<GroupHomeScreen> {
               onChanged: (i) => setState(() => _tab = i),
             ),
           ),
-          Expanded(child: tabBody),
         ],
+            ),
+          ),
+        ],
+        // SA20: the header (summary, pool and budget cards, tabs) can fill the screen at large text sizes.
+        body: MinHeightBody(child: tabBody),
       ),
     );
+  }
+
+  /// SA11: add a plain expense, or open the Khorouga calculator (which prefills one).
+  void _showAddMenu(BuildContext context, String gid) {
+    final l10n = AppLocalizations.of(context);
+    showAppBottomSheet<void>(
+      context,
+      title: l10n.expensesAdd,
+      child: Builder(builder: (context) {
+        // Option titles are bold in both languages.
+        final bold = Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit_note),
+              title: Text(l10n.calcMenuAddExpense, style: bold),
+              subtitle: Text(l10n.calcMenuAddExpenseHint),
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push(Routes.addExpense(gid));
+              },
+            ),
+            // SA12: a photo of the receipt becomes an unsaved itemized bill.
+            if (ref.read(receiptScanVisibleProvider))
+              ListTile(
+                leading: const Icon(Icons.document_scanner_outlined),
+                title: Text(l10n.scanReceiptAction, style: bold),
+                subtitle: Text(l10n.scanReceiptHint),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _scanReceipt(gid);
+                },
+              ),
+            if (ref.read(modeFeaturesProvider).calculator)
+              ListTile(
+                leading: const Icon(Icons.local_gas_station_outlined),
+                title: Text(l10n.calcMenuCalculator, style: bold),
+                subtitle: Text(l10n.calcMenuCalculatorHint),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  context.push(Routes.calculator(gid));
+                },
+              ),
+            // Flat-share bills (rent, utilities) open the form already on the "by shares" split.
+            ListTile(
+              leading: const Icon(Icons.home_work_outlined),
+              title: Text(l10n.calcMenuFlatShare, style: bold),
+              subtitle: Text(l10n.calcMenuFlatShareHint),
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push(Routes.addExpense(gid), extra: const SharesStart());
+              },
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  Future<void> _scanReceipt(String gid) async {
+    final result = await runReceiptScan(context, ref);
+    if (!mounted) return;
+    switch (result) {
+      case ScanFlowDraft(:final draft):
+        await context.push(Routes.addExpense(gid), extra: draft);
+      case ScanFlowManual():
+        await context.push(Routes.addExpense(gid));
+      case ScanFlowCancelled():
+        break;
+    }
   }
 }

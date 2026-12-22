@@ -219,6 +219,9 @@ public class OpenApiConfig {
         if (path.endsWith("/groups/{gid}") && method == PathItem.HttpMethod.DELETE) {
             add(errors, 409, ErrorCode.GROUP_NOT_EMPTY);
         }
+        if (path.endsWith("/groups/{gid}") && method == PathItem.HttpMethod.PATCH) {
+            add(errors, 409, ErrorCode.INVALID_STATE_TRANSITION);          // BSA1: treasurer locked once the pool is used
+        }
         if (path.endsWith("/members/{mid}/unlink")
                 || path.endsWith("/members/{mid}") && method == PathItem.HttpMethod.PATCH) {
             add(errors, 409, ErrorCode.OWNER_MEMBER_PROTECTED);
@@ -395,21 +398,31 @@ public class OpenApiConfig {
     /** Response objects always carry every field (null where noted), so a generated client gets non-null types. */
     private static final java.util.Set<String> RESPONSE_SCHEMAS = java.util.Set.of("AuthResponse", "TokenResponse",
             "UserDto", "GroupDto", "GroupSummaryDto", "MemberDto", "ExpenseView", "ExpensePreview", "BalanceView", "Net",
-            "TransferView", "SettlementView", "ExpenseRevisionView", "Charges", "ServiceCharge", "TaxCharge", "ItemView",
+            "TransferView", "SettlementView", "ExpenseRevisionView", "Charges", "DiscountCharge", "ServiceCharge", "TaxCharge", "ItemView",
             "PayerView", "ShareView", "PaymentHandlesView", "ActivityPage", "ActivityItem", "NotificationPage",
             "NotificationItem", "UnreadCount", "MarkReadResult", "EventPayload", "ReminderView", "NotificationPrefsView",
             "GroupNotificationPrefsView");
 
     /** Response fields that can be null (all other response fields are always present and non-null). */
     static final Map<String, java.util.Set<String>> NULLABLE = Map.ofEntries(
-            Map.entry("ExpenseView", java.util.Set.of("items", "charges")),
-            Map.entry("ShareView", java.util.Set.of("itemsMinor", "serviceMinor", "taxMinor", "adjustmentMinor")),
-            Map.entry("Charges", java.util.Set.of("service", "tax")),
-            Map.entry("ExpensePreview", java.util.Set.of("subtotalMinor", "serviceMinor", "taxMinor", "adjustmentMinor")),
+            // BSA3 (A195): the SHARES period and per-share units/presence are null unless SHARES (presence also null
+            // without a period).
+            Map.entry("ExpenseView", java.util.Set.of("items", "charges", "periodFrom", "periodTo")),
+            Map.entry("ShareView", java.util.Set.of("itemsMinor", "discountMinor", "serviceMinor", "taxMinor", "adjustmentMinor",
+                    "deliveryMinor", "shareUnits", "presentFrom", "presentTo")),
+            Map.entry("MemberDto", java.util.Set.of("defaultShareUnits", "avatarKey")),
+            Map.entry("Charges", java.util.Set.of("discount", "service", "tax")),
+            // BSA2: bps is null when the charge was given as an amount.
+            Map.entry("DiscountCharge", java.util.Set.of("bps")),
+            Map.entry("ServiceCharge", java.util.Set.of("bps")),
+            Map.entry("TaxCharge", java.util.Set.of("bps")),
+            Map.entry("ExpensePreview", java.util.Set.of("subtotalMinor", "discountMinor", "serviceMinor", "taxMinor",
+                    "adjustmentMinor", "deliveryMinor", "periodFrom", "periodTo")),
             Map.entry("SettlementView", java.util.Set.of("note", "createdByMemberId", "confirmedAt", "disputedAt", "cancelledAt")),
-            Map.entry("GroupDto", java.util.Set.of("lastExpenseAt")),
+            Map.entry("GroupDto", java.util.Set.of("lastExpenseAt", "treasurerMemberId", "poolBalanceMinor", "budgetMinor",
+                    "tripStartDate", "tripEndDate")),
             Map.entry("GroupSummaryDto", java.util.Set.of("lastExpenseAt")),
-            Map.entry("UserDto", java.util.Set.of("email", "username")),
+            Map.entry("UserDto", java.util.Set.of("email", "username", "avatarKey")),
             Map.entry("TransferView", java.util.Set.of("receiverHandles", "canRemindAt")),
             Map.entry("PaymentHandlesView", java.util.Set.of("instapay", "wallet")),
             // B15: the feed shapes. Which payload fields are set depends on the event type, so none is required.
@@ -438,9 +451,14 @@ public class OpenApiConfig {
             Map.entry("ExpenseCommand", List.of("title", "expenseDate", "splitType")),
             Map.entry("PayerInput", List.of("memberId", "amountMinor")),
             Map.entry("ShareInput", List.of("memberId", "amountMinor")),
-            Map.entry("ItemInput", List.of("name", "amountMinor", "assigneeMemberIds")),
-            Map.entry("ServiceInput", List.of("bps")),
-            Map.entry("TaxInput", List.of("bps")));
+            // BSA2: an item sends amountMinor or unitAmountMinor (+ quantity); a charge sends bps or amountMinor. Exactly
+            // one of each pair is enforced by the validator (422), so neither is "required" in the schema.
+            Map.entry("ItemInput", List.of("name", "assigneeMemberIds")),
+            Map.entry("ServiceInput", List.of()),
+            Map.entry("TaxInput", List.of()),
+            Map.entry("DiscountInput", List.of()),
+            // BSA3 (A185-A186): presence is optional (defaults to the period bounds).
+            Map.entry("ShareParticipantInput", List.of("memberId", "shareUnits")));
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static void markRequiredAndNullable(Components components) {

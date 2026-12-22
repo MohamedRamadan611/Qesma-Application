@@ -7,6 +7,11 @@ void main() {
   // TODO add properties to the builder and call build()
 
   group(CreateMemberRequest, () {
+    // String avatarKey
+    test('to test the property `avatarKey`', () async {
+      // TODO
+    });
+
     // String displayName
     test('to test the property `displayName`', () async {
       // TODO

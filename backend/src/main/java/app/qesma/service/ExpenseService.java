@@ -104,6 +104,7 @@ public class ExpenseService {
         GroupContext ctx = access.requireForUpdate(userId, groupId, Permission.ADD_EXPENSE); // 2. membership (404), role (403) + group row lock
 
         ExpenseValidator.Valid request = ExpenseValidator.validate(command);   // 3. shape validation, no I/O
+        ExpenseValidator.requirePoolRules(request, ctx.group().getTreasurerMemberId());
         String requestHash = hasher.hash(CREATE_ENDPOINT, groupId, request);
         Optional<IdempotencyService.Outcome> replay = idempotency.findReplay(userId, key, CREATE_ENDPOINT, requestHash);
         if (replay.isPresent()) {                                              // 4. replay: no writes at all
@@ -146,9 +147,11 @@ public class ExpenseService {
         ExpenseCalculator.Computation calc = ExpenseCalculator.compute(request, access.listMembers(ctx));
         boolean payersMatch = ExpenseCalculator.payersMatch(calc);
         metrics.counter("qesma.expense_previews", "splitType", request.splitType()).increment();
-        return new ExpensePreview(calc.totalMinor(), calc.subtotalMinor(),
-                calc.itemized() ? calc.serviceMinor() : null, calc.itemized() ? calc.taxMinor() : null,
-                calc.itemized() ? calc.adjustmentMinor() : null, calc.shares(), payersMatch);
+        boolean itemized = calc.itemized();
+        return new ExpensePreview(calc.totalMinor(), calc.subtotalMinor(), itemized ? calc.discountMinor() : null,
+                itemized ? calc.serviceMinor() : null, itemized ? calc.taxMinor() : null,
+                itemized ? calc.adjustmentMinor() : null, calc.shares(), payersMatch,
+                itemized ? calc.deliveryMinor() : null, calc.periodFrom(), calc.periodTo());
     }
 
     /**
@@ -166,6 +169,7 @@ public class ExpenseService {
         requireVersion(expense, expectedVersion, ctx);
 
         ExpenseValidator.Valid request = ExpenseValidator.validate(command);
+        ExpenseValidator.requirePoolRules(request, ctx.group().getTreasurerMemberId());
         List<Member> members = access.listMembers(ctx);
         // A member who left may stay in an expense that already has them, but cannot be added (B12, A79).
         java.util.Set<UUID> before = memberIdsOf(expenseId);   // read before the replace: also the edit's recipients (A99)
@@ -230,7 +234,7 @@ public class ExpenseService {
             throw ApiException.notFound();
         }
         return revisions.findByExpense(expenseId).stream().map(r -> new ExpenseRevisionView(r.version(),
-                r.changeType(), r.changedAt(), r.changedByUserId(), readTree(r.snapshot()))).toList();
+                r.changeType(), r.changedAt(), r.changedByUserId(), upgradeSnapshot(readTree(r.snapshot())))).toList();
     }
 
     /** Called under the group lock, so the comparison and the write that follows cannot be interleaved. */
@@ -253,8 +257,9 @@ public class ExpenseService {
 
     @Transactional(readOnly = true)
     public Page<ExpenseView> list(UUID userId, UUID groupId, int page, int size, LocalDate fromDate, LocalDate toDate,
-                                  UUID memberId) {
+                                  UUID memberId, String category) {
         FieldRules.page(page, size);
+        String cat = category == null || category.isBlank() ? null : ExpenseValidator.category(category);
         if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
             throw ApiException.validation("fromDate must not be after toDate");
         }
@@ -262,7 +267,10 @@ public class ExpenseService {
         LocalDate from = fromDate == null ? OPEN_FROM : fromDate;
         LocalDate to = toDate == null ? OPEN_TO : toDate;
         PageRequest paging = PageRequest.of(page, size);
-        Page<Expense> found = memberId == null
+        Page<Expense> found = cat != null
+                ? (memberId == null ? expenses.findPageByCategory(groupId, from, to, cat, paging)
+                   : expenses.findPageForMemberByCategory(groupId, from, to, memberId, cat, paging))
+                : memberId == null
                 ? expenses.findPage(groupId, from, to, paging)
                 : expenses.findPageForMember(groupId, from, to, memberId, paging);
         List<Member> members = access.listMembers(ctx);
@@ -307,19 +315,26 @@ public class ExpenseService {
                                       ExpenseCalculator.Computation calc, Instant now) {
         if (calc.itemized()) {
             return Expense.itemized(id, groupId, request.title(), calc.totalMinor(), request.expenseDate(), userId,
-                    now, calc.subtotalMinor(), calc.serviceBps(), calc.serviceMinor(), calc.taxBps(), calc.taxMinor(),
-                    calc.taxBase(), calc.adjustmentMinor());
+                    now, calc.charges()).withPool(request.category(), request.paidFromPool());
+        }
+        if (Expense.SHARES.equals(calc.splitType())) {
+            return Expense.shares(id, groupId, request.title(), calc.totalMinor(), request.expenseDate(), userId, now,
+                    calc.periodFrom(), calc.periodTo()).withPool(request.category(), request.paidFromPool());
         }
         return new Expense(id, groupId, request.title(), request.splitType(), calc.totalMinor(),
-                request.expenseDate(), userId, now);
+                request.expenseDate(), userId, now).withPool(request.category(), request.paidFromPool());
     }
 
     private static ExpenseSplit split(UUID expenseId, ExpenseView.ShareView s) {
+        if (s.shareUnits() != null) {
+            return ExpenseSplit.shares(expenseId, s.memberId(), s.owedMinor(), s.shareUnits(), s.presentFrom(),
+                    s.presentTo());
+        }
         if (s.itemsMinor() == null) {
             return new ExpenseSplit(expenseId, s.memberId(), s.owedMinor());
         }
-        return new ExpenseSplit(expenseId, s.memberId(), s.owedMinor(), s.itemsMinor(), s.serviceMinor(),
-                s.taxMinor(), s.adjustmentMinor());
+        return new ExpenseSplit(expenseId, s.memberId(), s.owedMinor(), s.itemsMinor(), s.discountMinor(),
+                s.serviceMinor(), s.taxMinor(), s.adjustmentMinor(), s.deliveryMinor() == null ? 0 : s.deliveryMinor());
     }
 
     /** Writes payers, resolved shares and (ITEMIZED) items, and returns the expense as the API shows it. */
@@ -336,7 +351,8 @@ public class ExpenseService {
         List<ExpenseView.ItemView> itemViews = calc.itemized() ? saveItems(expenseId, request.items(), order) : null;
         return new ExpenseView(expenseId, expense.getGroupId(), expense.getTitle(), expense.getSplitType(),
                 calc.totalMinor(), expense.getExpenseDate(), payerViews(calc.payers(), order), calc.shares(),
-                expense.getCreatedAt(), expense.getVersion(), itemViews, calc.itemized() ? charges(calc) : null);
+                expense.getCreatedAt(), expense.getVersion(), itemViews, calc.itemized() ? charges(calc) : null,
+                expense.getCategory(), expense.isPaidFromPool(), expense.getPeriodFrom(), expense.getPeriodTo());
     }
 
     /** Items keep the order the client sent; each item's assignees are listed in member sort order. */
@@ -346,21 +362,84 @@ public class ExpenseService {
         int position = 0;
         for (ExpenseCommand.ItemInput input : inputs) {
             UUID itemId = UUID.randomUUID();
-            items.save(new ExpenseItem(itemId, expenseId, input.name(), input.amountMinor(), position++));
+            // The validator normalized every item: quantity, unit price and the line amount are all set.
+            items.save(new ExpenseItem(itemId, expenseId, input.name(), input.quantity(), input.unitAmountMinor(),
+                    input.amountMinor(), position++));
             for (UUID memberId : input.assigneeMemberIds()) {
                 assignees.save(new ExpenseItemAssignee(itemId, memberId));
             }
-            views.add(new ExpenseView.ItemView(itemId, input.name(), input.amountMinor(),
-                    byMemberOrder(input.assigneeMemberIds(), order)));
+            views.add(new ExpenseView.ItemView(itemId, input.name(), input.quantity(), input.unitAmountMinor(),
+                    input.amountMinor(), byMemberOrder(input.assigneeMemberIds(), order)));
         }
         return views;
     }
 
     private static ExpenseView.Charges charges(ExpenseCalculator.Computation c) {
         return new ExpenseView.Charges(c.subtotalMinor(),
-                c.serviceBps() == null ? null : new ExpenseView.ServiceCharge(c.serviceBps(), c.serviceMinor()),
-                c.taxBps() == null ? null : new ExpenseView.TaxCharge(c.taxBps(), c.taxBase(), c.taxMinor()),
-                c.adjustmentMinor());
+                c.hasDiscount() ? new ExpenseView.DiscountCharge(c.discountBps(), c.discountMinor()) : null,
+                c.hasService() ? new ExpenseView.ServiceCharge(c.serviceBps(), c.serviceMinor()) : null,
+                c.hasTax() ? new ExpenseView.TaxCharge(c.taxBps(), c.taxBase(), c.taxMinor()) : null,
+                c.adjustmentMinor(), c.deliveryMinor());
+    }
+
+    /**
+     * BSA2: revisions written before V21 lack the item quantity/unit and the discount fields. They read back as
+     * quantity 1 with unit = amount, and an ITEMIZED share's discount as 0 (no discount existed then). The stored
+     * JSON is never rewritten (history is immutable).
+     */
+    static com.fasterxml.jackson.databind.JsonNode upgradeSnapshot(com.fasterxml.jackson.databind.JsonNode snapshot) {
+        if (!(snapshot instanceof com.fasterxml.jackson.databind.node.ObjectNode root)) {
+            return snapshot;
+        }
+        for (com.fasterxml.jackson.databind.JsonNode item : root.path("items")) {
+            if (item instanceof com.fasterxml.jackson.databind.node.ObjectNode o && !o.has("quantity")) {
+                o.put("quantity", 1);
+                o.set("unitAmountMinor", o.get("amountMinor"));
+            }
+        }
+        for (com.fasterxml.jackson.databind.JsonNode share : root.path("shares")) {
+            if (share instanceof com.fasterxml.jackson.databind.node.ObjectNode o && !o.has("discountMinor")) {
+                com.fasterxml.jackson.databind.JsonNode items = o.get("itemsMinor");
+                if (items == null || items.isNull()) {
+                    o.putNull("discountMinor");
+                } else {
+                    o.put("discountMinor", 0L);
+                }
+            }
+        }
+        for (com.fasterxml.jackson.databind.JsonNode share : root.path("shares")) {
+            if (share instanceof com.fasterxml.jackson.databind.node.ObjectNode o && !o.has("deliveryMinor")) {
+                com.fasterxml.jackson.databind.JsonNode items = o.get("itemsMinor");
+                if (items == null || items.isNull()) {
+                    o.putNull("deliveryMinor");
+                } else {
+                    o.put("deliveryMinor", 0L);
+                }
+            }
+        }
+        // A197 (BSA3): revisions written before V23 have no SHARES fields; they were never SHARES, so all are null.
+        if (!root.has("periodFrom")) {
+            root.putNull("periodFrom");
+        }
+        if (!root.has("periodTo")) {
+            root.putNull("periodTo");
+        }
+        for (com.fasterxml.jackson.databind.JsonNode share : root.path("shares")) {
+            if (share instanceof com.fasterxml.jackson.databind.node.ObjectNode o && !o.has("shareUnits")) {
+                o.putNull("shareUnits");
+                o.putNull("presentFrom");
+                o.putNull("presentTo");
+            }
+        }
+        if (root.get("charges") instanceof com.fasterxml.jackson.databind.node.ObjectNode charges) {
+            if (!charges.has("discount")) {
+                charges.putNull("discount");
+            }
+            if (!charges.has("deliveryMinor")) {
+                charges.put("deliveryMinor", 0L); // A180: no delivery existed before V22
+            }
+        }
+        return root;
     }
 
     private String toJson(ExpenseView view) {
@@ -433,30 +512,36 @@ public class ExpenseService {
                     .toList();
             List<ExpenseView.ShareView> shareViews = splitsByExpense.getOrDefault(e.getId(), List.of()).stream()
                     .map(s -> new ExpenseView.ShareView(s.getMemberId(), s.getOwedMinor(), s.getItemsMinor(),
-                            s.getServiceMinor(), s.getTaxMinor(), s.getAdjustmentMinor()))
+                            s.getDiscountMinor(), s.getServiceMinor(), s.getTaxMinor(), s.getAdjustmentMinor(),
+                            s.getDeliveryMinor(), s.getShareUnits(), s.getPresentFrom(), s.getPresentTo()))
                     .sorted(Comparator.comparingInt(s -> order.getOrDefault(s.memberId(), Integer.MAX_VALUE)))
                     .toList();
             boolean itemized = Expense.ITEMIZED.equals(e.getSplitType());
             return new ExpenseView(e.getId(), e.getGroupId(), e.getTitle(), e.getSplitType(), e.getTotalMinor(),
                     e.getExpenseDate(), payerViews, shareViews, e.getCreatedAt(), e.getVersion(),
-                    itemized ? itemViews(e) : null, itemized ? charges(e) : null);
+                    itemized ? itemViews(e) : null, itemized ? charges(e) : null, e.getCategory(),
+                    e.isPaidFromPool(), e.getPeriodFrom(), e.getPeriodTo());
         }
 
         private List<ExpenseView.ItemView> itemViews(Expense e) {
             return itemsByExpense.getOrDefault(e.getId(), List.of()).stream()
                     .sorted(Comparator.comparingInt(ExpenseItem::getSortOrder))
-                    .map(i -> new ExpenseView.ItemView(i.getId(), i.getName(), i.getAmountMinor(),
+                    .map(i -> new ExpenseView.ItemView(i.getId(), i.getName(), i.getQuantity(), i.getUnitAmountMinor(),
+                            i.getAmountMinor(),
                             byMemberOrder(assigneesByItem.getOrDefault(i.getId(), List.of()).stream()
                                     .map(ExpenseItemAssignee::getMemberId).toList(), order)))
                     .toList();
         }
 
         private ExpenseView.Charges charges(Expense e) {
+            boolean discount = e.getDiscountBps() != null || e.getDiscountAmountMinor() != null;
+            boolean service = e.getServiceBps() != null || e.getServiceAmountMinor() != null;
+            boolean tax = e.getTaxBps() != null || e.getTaxAmountMinor() != null;
             return new ExpenseView.Charges(e.getSubtotalMinor(),
-                    e.getServiceBps() == null ? null : new ExpenseView.ServiceCharge(e.getServiceBps(), e.getServiceMinor()),
-                    e.getTaxBps() == null ? null
-                            : new ExpenseView.TaxCharge(e.getTaxBps(), e.getTaxBase(), e.getTaxMinor()),
-                    e.getAdjustmentMinor());
+                    discount ? new ExpenseView.DiscountCharge(e.getDiscountBps(), e.getDiscountMinor()) : null,
+                    service ? new ExpenseView.ServiceCharge(e.getServiceBps(), e.getServiceMinor()) : null,
+                    tax ? new ExpenseView.TaxCharge(e.getTaxBps(), e.getTaxBase(), e.getTaxMinor()) : null,
+                    e.getAdjustmentMinor(), e.getDeliveryMinor() == null ? 0 : e.getDeliveryMinor());
         }
     }
 }

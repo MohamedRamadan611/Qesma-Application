@@ -8,7 +8,11 @@ part of 'member_dto.dart';
 
 class _$MemberDto extends MemberDto {
   @override
+  final String? avatarKey;
+  @override
   final DateTime createdAt;
+  @override
+  final int? defaultShareUnits;
   @override
   final String displayName;
   @override
@@ -28,7 +32,9 @@ class _$MemberDto extends MemberDto {
       (MemberDtoBuilder()..update(updates))._build();
 
   _$MemberDto._(
-      {required this.createdAt,
+      {this.avatarKey,
+      required this.createdAt,
+      this.defaultShareUnits,
       required this.displayName,
       required this.hasAccount,
       required this.id,
@@ -48,7 +54,9 @@ class _$MemberDto extends MemberDto {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is MemberDto &&
+        avatarKey == other.avatarKey &&
         createdAt == other.createdAt &&
+        defaultShareUnits == other.defaultShareUnits &&
         displayName == other.displayName &&
         hasAccount == other.hasAccount &&
         id == other.id &&
@@ -61,7 +69,9 @@ class _$MemberDto extends MemberDto {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, avatarKey.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
+    _$hash = $jc(_$hash, defaultShareUnits.hashCode);
     _$hash = $jc(_$hash, displayName.hashCode);
     _$hash = $jc(_$hash, hasAccount.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
@@ -76,7 +86,9 @@ class _$MemberDto extends MemberDto {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'MemberDto')
+          ..add('avatarKey', avatarKey)
           ..add('createdAt', createdAt)
+          ..add('defaultShareUnits', defaultShareUnits)
           ..add('displayName', displayName)
           ..add('hasAccount', hasAccount)
           ..add('id', id)
@@ -91,9 +103,18 @@ class _$MemberDto extends MemberDto {
 class MemberDtoBuilder implements Builder<MemberDto, MemberDtoBuilder> {
   _$MemberDto? _$v;
 
+  String? _avatarKey;
+  String? get avatarKey => _$this._avatarKey;
+  set avatarKey(String? avatarKey) => _$this._avatarKey = avatarKey;
+
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
+
+  int? _defaultShareUnits;
+  int? get defaultShareUnits => _$this._defaultShareUnits;
+  set defaultShareUnits(int? defaultShareUnits) =>
+      _$this._defaultShareUnits = defaultShareUnits;
 
   String? _displayName;
   String? get displayName => _$this._displayName;
@@ -130,7 +151,9 @@ class MemberDtoBuilder implements Builder<MemberDto, MemberDtoBuilder> {
   MemberDtoBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _avatarKey = $v.avatarKey;
       _createdAt = $v.createdAt;
+      _defaultShareUnits = $v.defaultShareUnits;
       _displayName = $v.displayName;
       _hasAccount = $v.hasAccount;
       _id = $v.id;
@@ -159,8 +182,10 @@ class MemberDtoBuilder implements Builder<MemberDto, MemberDtoBuilder> {
   _$MemberDto _build() {
     final _$result = _$v ??
         _$MemberDto._(
+          avatarKey: avatarKey,
           createdAt: BuiltValueNullFieldError.checkNotNull(
               createdAt, r'MemberDto', 'createdAt'),
+          defaultShareUnits: defaultShareUnits,
           displayName: BuiltValueNullFieldError.checkNotNull(
               displayName, r'MemberDto', 'displayName'),
           hasAccount: BuiltValueNullFieldError.checkNotNull(

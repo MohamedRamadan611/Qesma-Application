@@ -7,6 +7,12 @@ void main() {
   // TODO add properties to the builder and call build()
 
   group(GroupDto, () {
+    // Integer minor units (piasters: 1 EGP = 100). Never a decimal.
+    // int budgetMinor
+    test('to test the property `budgetMinor`', () async {
+      // TODO
+    });
+
     // DateTime createdAt
     test('to test the property `createdAt`', () async {
       // TODO
@@ -43,8 +49,29 @@ void main() {
     });
 
     // Integer minor units (piasters: 1 EGP = 100). Never a decimal.
+    // int poolBalanceMinor
+    test('to test the property `poolBalanceMinor`', () async {
+      // TODO
+    });
+
+    // Integer minor units (piasters: 1 EGP = 100). Never a decimal.
     // int totalSpentMinor
     test('to test the property `totalSpentMinor`', () async {
+      // TODO
+    });
+
+    // String treasurerMemberId
+    test('to test the property `treasurerMemberId`', () async {
+      // TODO
+    });
+
+    // Date tripEndDate
+    test('to test the property `tripEndDate`', () async {
+      // TODO
+    });
+
+    // Date tripStartDate
+    test('to test the property `tripStartDate`', () async {
       // TODO
     });
 

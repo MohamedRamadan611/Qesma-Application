@@ -35,12 +35,19 @@ abstract final class Money {
     return negative ? -minor : minor;
   }
 
+  /// A + B for adding to a budget (A199 follow-up), or null when the result is beyond [maxMinor].
+  static int? addCapped(int a, int b) => a + b > maxMinor ? null : a + b;
+
   /// The number without the currency: "1,061.79", "−5.25"; with [signed] also "+1,061.79".
   /// Widgets add the (localized) currency and isolate this part for right-to-left layouts.
   static String formatNumber(int minor, {bool signed = false}) {
     final sign = minor < 0 ? minus : (signed && minor > 0 ? '+' : '');
     return '$sign${_grouped(minor.abs())}';
   }
+
+  /// The size of an amount without its sign (SA10: a negative pool meter is shown as "the treasurer covered X",
+  /// where the words carry the direction). The only place outside the backend that drops a sign.
+  static int magnitude(int minor) => minor.abs();
 
   /// "1,061.79 ج.م". Negative values get a leading minus; use [formatSigned] for balances.
   static String format(int minor) {
@@ -131,4 +138,56 @@ String _normalize(String input) {
     }
   }
   return buffer.toString();
+}
+
+/// A whole count printed on a receipt (an item quantity, SA17). String logic only: Western or Arabic-Indic digits,
+/// 1 to 4 of them, no sign, no decimals. Null when it is not a whole number or outside [min]..[max].
+abstract final class Count {
+  static int? parse(String input, {required int min, required int max}) {
+    final text = _normalize(input.trim());
+    if (!_digits.hasMatch(text)) return null;
+    final value = int.parse(text);
+    return value < min || value > max ? null : value;
+  }
+
+  static final RegExp _digits = RegExp(r'^\d{1,4}$');
+}
+
+/// Decimal inputs with one decimal, as integer tenths: kilometres and L/100 km in the Khorouga calculator
+/// (STANDALONE_SPEC 11, A168). String logic only, never `double`.
+abstract final class Tenths {
+  /// "12.5" -> 125, "120" -> 1200. Western and Arabic-Indic digits; `.`, `,` and `٫` are all the decimal point
+  /// (there is no thousands grouping, so "1,200" is rejected as too many decimals). At most one decimal.
+  /// Null when it is not a number or outside [min]..[max] (in tenths).
+  static int? parse(String input, {required int min, required int max}) {
+    final text = _normalize(input.trim()).replaceAll(',', '.');
+    final match = _tenths.firstMatch(text);
+    if (match == null) return null;
+    final whole = match.group(1)!;
+    if (whole.length > 12) return null; // avoids int overflow; far beyond any limit
+    final tenths = int.parse(whole) * 10 + int.parse(match.group(2) ?? '0');
+    return tenths < min || tenths > max ? null : tenths;
+  }
+
+  /// 125 -> "12.5", 1200 -> "120" (Western digits).
+  static String format(int tenths) {
+    final whole = tenths ~/ 10;
+    final frac = tenths % 10;
+    return frac == 0 ? '$whole' : '$whole.$frac';
+  }
+
+  static final RegExp _tenths = RegExp(r'^(\d+)(?:\.(\d))?$');
+}
+
+/// A1/A174 (STANDALONE_SPEC 18.3): a scanned receipt's printed total is accepted as a match when the preview
+/// differs from it by at most this many piasters (1 EGP). Defined here and nowhere else.
+const int kPrintedTotalTolerance = 100;
+
+/// The adjustment that would make the preview's [total] equal the receipt's [printed] total: `printed - total`
+/// when that is between 1 and [kPrintedTotalTolerance] piasters in either direction, otherwise null (no gap, or too
+/// big to be rounding). The only arithmetic the tolerance needs; kept here with the other money logic.
+int? toleratedGap(int printed, int total) {
+  final gap = printed - total;
+  final size = gap < 0 ? -gap : gap;
+  return size >= 1 && size <= kPrintedTotalTolerance ? gap : null;
 }

@@ -23,6 +23,8 @@ import 'package:qesma_api/src/model/charges.dart';
 import 'package:qesma_api/src/model/create_group_request.dart';
 import 'package:qesma_api/src/model/create_member_request.dart';
 import 'package:qesma_api/src/model/delete_account_request.dart';
+import 'package:qesma_api/src/model/discount_charge.dart';
+import 'package:qesma_api/src/model/discount_input.dart';
 import 'package:qesma_api/src/model/event_payload.dart';
 import 'package:qesma_api/src/model/expense_command.dart';
 import 'package:qesma_api/src/model/expense_preview.dart';
@@ -70,6 +72,7 @@ import 'package:qesma_api/src/model/service_input.dart';
 import 'package:qesma_api/src/model/settlement_command.dart';
 import 'package:qesma_api/src/model/settlement_view.dart';
 import 'package:qesma_api/src/model/share_input.dart';
+import 'package:qesma_api/src/model/share_participant_input.dart';
 import 'package:qesma_api/src/model/share_view.dart';
 import 'package:qesma_api/src/model/tax_charge.dart';
 import 'package:qesma_api/src/model/tax_input.dart';
@@ -100,6 +103,8 @@ part 'serializers.g.dart';
   CreateGroupRequest,
   CreateMemberRequest,
   DeleteAccountRequest,
+  DiscountCharge,
+  DiscountInput,
   EventPayload,
   ExpenseCommand,
   ExpensePreview,
@@ -147,6 +152,7 @@ part 'serializers.g.dart';
   SettlementCommand,
   SettlementView,
   ShareInput,
+  ShareParticipantInput,
   ShareView,
   TaxCharge,
   TaxInput,

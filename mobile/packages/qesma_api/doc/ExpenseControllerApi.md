@@ -9,7 +9,7 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**createExpense**](ExpenseControllerApi.md#createexpense) | **POST** /api/v1/groups/{gid}/expenses | Create an expense (EQUAL, EXACT or ITEMIZED)
+[**createExpense**](ExpenseControllerApi.md#createexpense) | **POST** /api/v1/groups/{gid}/expenses | Create an expense (EQUAL, EXACT, ITEMIZED or SHARES)
 [**deleteExpense**](ExpenseControllerApi.md#deleteexpense) | **DELETE** /api/v1/groups/{gid}/expenses/{eid} | Delete an expense (soft delete, keeps the history)
 [**getExpense**](ExpenseControllerApi.md#getexpense) | **GET** /api/v1/groups/{gid}/expenses/{eid} | 
 [**listExpenseRevisions**](ExpenseControllerApi.md#listexpenserevisions) | **GET** /api/v1/groups/{gid}/expenses/{eid}/revisions | History of an expense, oldest first
@@ -21,9 +21,9 @@ Method | HTTP request | Description
 # **createExpense**
 > ExpenseView createExpense(gid, idempotencyKey, expenseCommand)
 
-Create an expense (EQUAL, EXACT or ITEMIZED)
+Create an expense (EQUAL, EXACT, ITEMIZED or SHARES)
 
-Idempotency-Key (UUID) is required. For ITEMIZED, totalMinor is optional: the server computes it and the payers must add up to it (PAYERS_TOTAL_MISMATCH otherwise).
+Idempotency-Key (UUID) is required. For ITEMIZED, totalMinor is optional: the server computes it and the payers must add up to it (PAYERS_TOTAL_MISMATCH otherwise). SHARES splits totalMinor by shareUnits (1..100) x days present in the optional periodFrom..periodTo (inclusive, at most 366 days); see STANDALONE_SPEC 19.
 
 ### Example
 ```dart
@@ -200,7 +200,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listExpenses**
-> PageResponseExpenseView listExpenses(gid, page, size, fromDate, toDate, memberId)
+> PageResponseExpenseView listExpenses(gid, page, size, fromDate, toDate, memberId, category)
 
 
 
@@ -215,9 +215,10 @@ final int size = 56; // int |
 final Date fromDate = 2013-10-20; // Date | 
 final Date toDate = 2013-10-20; // Date | 
 final String memberId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String category = category_example; // String | 
 
 try {
-    final response = api.listExpenses(gid, page, size, fromDate, toDate, memberId);
+    final response = api.listExpenses(gid, page, size, fromDate, toDate, memberId, category);
     print(response);
 } catch on DioException (e) {
     print('Exception when calling ExpenseControllerApi->listExpenses: $e\n');
@@ -234,6 +235,7 @@ Name | Type | Description  | Notes
  **fromDate** | **Date**|  | [optional] 
  **toDate** | **Date**|  | [optional] 
  **memberId** | **String**|  | [optional] 
+ **category** | **String**|  | [optional] 
 
 ### Return type
 

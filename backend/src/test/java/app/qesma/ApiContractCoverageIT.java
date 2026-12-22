@@ -101,7 +101,7 @@ class ApiContractCoverageIT extends AbstractApiIT {
         Session me = new Session(body(login).get("accessToken").asText(), UUID.fromString(body(login).get("user").get("id").asText()));
         String refresh = body(login).get("refreshToken").asText();
         assertThat(status(hit(GET, "/api/v1/me", me, null))).isEqualTo(200);
-        assertThat(status(hit(PATCH, "/api/v1/me", me, Map.of("displayName", "Walker 2")))).isEqualTo(200);
+        assertThat(status(hit(PATCH, "/api/v1/me", me, Map.of("displayName", "Walker 2", "avatarKey", "person_01")))).isEqualTo(200);
         assertThat(status(hit(PUT, "/api/v1/me/payment-handles", me, Map.of("instapay", "walker@instapay", "wallet", "01012345678")))).isEqualTo(200);
         assertThat(status(hit(GET, "/api/v1/me/payment-handles", me, null))).isEqualTo(200);
         MvcResult refreshed = hit(POST, "/api/v1/auth/refresh", null, Map.of("refreshToken", refresh));
@@ -147,16 +147,53 @@ class ApiContractCoverageIT extends AbstractApiIT {
         String g = "/api/v1/groups/" + gid;
         assertThat(status(hit(GET, "/api/v1/groups", me, null))).isEqualTo(200);
         assertThat(status(hit(GET, g, me, null))).isEqualTo(200);
-        MvcResult patched = hit(PATCH, g, me, Map.of("name", "Walk 2"), "If-Match", "\"1\"");
+        // BSA3 (A190): the trip budget settings ride on the same PATCH.
+        MvcResult patched = hit(PATCH, g, me, Map.of("name", "Walk 2", "budgetMinor", 100000L, "tripStartDate", "2026-10-18"),
+                "If-Match", "\"1\"");
         assertThat(status(patched)).isEqualTo(200);
+        assertThat(body(patched).get("budgetMinor").asLong()).isEqualTo(100000L);
         String a = body(hit(POST, g + "/members", me, Map.of("displayName", "A"))).get("id").asText();
         String b = body(hit(POST, g + "/members", me, Map.of("displayName", "B"))).get("id").asText();
-        String c = body(hit(POST, g + "/members", me, Map.of("displayName", "C"))).get("id").asText();
-        assertThat(status(hit(PATCH, g + "/members/" + c, me, Map.of("displayName", "C2")))).isEqualTo(200);
+        String c = body(hit(POST, g + "/members", me, Map.of("displayName", "C", "avatarKey", "person_02"))).get("id").asText();
+        assertThat(status(hit(PATCH, g + "/members/" + c, me, Map.of("displayName", "C2", "clearAvatarKey", true)))).isEqualTo(200);
+        assertThat(body(hit(PATCH, g + "/members/" + b, me, Map.of("defaultShareUnits", 2))).get("defaultShareUnits")
+                .asInt()).isEqualTo(2);   // BSA3 (A188)
         assertThat(status(hit(DELETE, g + "/members/" + c, me, null))).isEqualTo(204);
 
         // ---- expenses ---------------------------------------------------------------------------------------------
         assertThat(status(hit(POST, g + "/expenses/preview", me, equalBody("P", 1000, null, a, 1000L)))).isEqualTo(200);
+        // BSA2: the itemized v2 request fields (unit price + quantity, discount, service/tax as amounts) and the
+        // response fields they produce (ItemView.quantity/unitAmountMinor, Charges.discount, discountMinor).
+        Map<String, Object> v2 = new java.util.LinkedHashMap<>(Map.of("title", "Snacks", "expenseDate", "2026-10-18",
+                "splitType", "ITEMIZED", "payers", List.of(Map.of("memberId", a, "amountMinor", 5800L)),
+                "items", List.of(Map.of("name", "Pepsi", "unitAmountMinor", 1500L, "quantity", 4,
+                        "assigneeMemberIds", List.of(a, b))),
+                "discount", Map.of("amountMinor", 500L), "service", Map.of("amountMinor", 100L),
+                "tax", Map.of("amountMinor", 200L, "base", "SUBTOTAL")));
+        JsonNode v2Preview = body(hit(POST, g + "/expenses/preview", me, v2));
+        assertThat(v2Preview.get("discountMinor").asLong()).isEqualTo(500);
+        assertThat(v2Preview.get("totalMinor").asLong()).isEqualTo(5800);
+        JsonNode v2Expense = body(hit(POST, g + "/expenses", me, v2, "Idempotency-Key", key()));
+        assertThat(v2Expense.get("items").get(0).get("quantity").asInt()).isEqualTo(4);
+        assertThat(v2Expense.get("items").get(0).get("unitAmountMinor").asLong()).isEqualTo(1500);
+        assertThat(v2Expense.get("charges").get("discount").get("bps").isNull()).isTrue();
+        assertThat(v2Expense.get("charges").get("service").get("bps").isNull()).isTrue();
+        assertThat(v2Expense.get("shares").get(0).get("discountMinor").asLong()).isEqualTo(250);
+        assertThat(code(hit(POST, g + "/expenses/preview", me, Map.of("title", "Bad", "expenseDate", "2026-10-18",
+                "splitType", "ITEMIZED", "items", List.of(Map.of("name", "X", "amountMinor", 1L, "unitAmountMinor", 1L,
+                        "assigneeMemberIds", List.of(a)))))))
+                .isEqualTo("VALIDATION_ERROR");
+        // BSA3: a SHARES expense with a period and a shorter presence (request and response fields).
+        Map<String, Object> rent = Map.of("title", "Rent", "expenseDate", "2026-12-01", "splitType", "SHARES",
+                "totalMinor", 10000L, "payers", List.of(Map.of("memberId", a, "amountMinor", 10000L)),
+                "periodFrom", "2026-11-01", "periodTo", "2026-11-30",
+                "shareParticipants", List.of(Map.of("memberId", a, "shareUnits", 1),
+                        Map.of("memberId", b, "shareUnits", 1, "presentFrom", "2026-11-30", "presentTo", "2026-11-30")));
+        assertThat(body(hit(POST, g + "/expenses/preview", me, rent)).get("periodFrom").asText()).isEqualTo("2026-11-01");
+        JsonNode rentExpense = body(hit(POST, g + "/expenses", me, rent, "Idempotency-Key", key()));
+        assertThat(rentExpense.get("shares").findValues("owedMinor").stream().map(JsonNode::asLong).toList())
+                .containsExactly(9677L, 323L);   // V25
+        assertThat(rentExpense.get("shares").get(1).get("shareUnits").asInt()).isEqualTo(1);
         JsonNode expense = body(hit(POST, g + "/expenses", me, equalBody("Dinner", 3000, null, a, 3000L),
                 "Idempotency-Key", key()));
         String eid = expense.get("id").asText();

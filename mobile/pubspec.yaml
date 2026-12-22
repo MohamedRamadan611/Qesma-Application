@@ -1,7 +1,7 @@
 name: qesma
-description: "Qesma (قسمة): group expense splitting for Egypt. Records who paid what; never moves money."
+description: "Qassemha (قسّمها): group expense splitting for Egypt. Records who paid what; never moves money."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+4
 
 # Pinned exactly (ADR-006). Dependabot proposes bumps; a human reviews them.
 environment:
@@ -22,10 +22,27 @@ dependencies:
   # GENERATED from ../docs/openapi.json by tool/generate_api.sh. Never edit by hand.
   qesma_api:
     path: packages/qesma_api
+  # Pure Dart split engine (SA1). Imported only under lib/local/** (A149, source guard).
+  qesma_engine:
+    path: packages/qesma_engine
   google_sign_in: 7.2.0
   flutter_secure_storage: 11.2.0
   url_launcher: 6.3.3
   share_plus: 13.3.1
+  # Pick a backup file to restore (ADR-012, SA5).
+  file_picker: 13.4.0
+  # Standalone local database (ADR-012, SA2).
+  drift: 2.35.4
+  sqlite3: 3.9.1
+  path_provider: 2.1.6
+  # Receipt OCR (ADR-012, SA12): photo capture and Firebase AI Logic (Gemini, free tier) with App Check.
+  image_picker: 1.2.4
+  firebase_core: 5.2.0
+  firebase_ai: 5.2.0
+  firebase_app_check: 0.5.2
+  flutter_local_notifications: 23.0.4
+  timezone: 0.11.2
+  firebase_remote_config: 7.1.0
 
 dev_dependencies:
   integration_test:
@@ -33,6 +50,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   crypto: 3.0.8
+  drift_dev: 2.35.3
+  build_runner: 2.17.1
   flutter_lints: 6.0.0
 
 flutter:
@@ -41,6 +60,7 @@ flutter:
   assets:
     - assets/fonts/OFL.txt
     - assets/brand/google_g.png
+    - assets/avatars/
   fonts:
     # IBM Plex Sans Arabic (SIL OFL 1.1), bundled: see assets/fonts/README.md.
     - family: IBMPlexSansArabic

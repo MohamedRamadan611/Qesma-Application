@@ -31,7 +31,7 @@ void main() {
         final handle = tester.ensureSemantics();
         await pumpScreen(tester, const SplashScreen(), const AuthRestoring(), locale: c.locale, textScale: c.textScale);
         expect(tester.takeException(), isNull);
-        expect(find.text(_t(c, 'قِسْمَة', 'Qesma')), findsOneWidget);
+        expect(find.text(_t(c, 'قسّمها', 'Qassemha')), findsOneWidget);
         expect(find.bySemanticsLabel(RegExp(_t(c, 'جاري التحميل', 'Loading'))), findsWidgets);
         handle.dispose();
       });

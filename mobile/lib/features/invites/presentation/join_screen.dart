@@ -197,7 +197,7 @@ class _JoinFormState extends ConsumerState<_JoinForm> {
                   _ChoiceCard(
                     selected: state.claimMemberId == member.id,
                     onTap: state.joining || member.id == null ? null : () => controller.selectMember(member.id!),
-                    leading: MemberAvatar(memberId: member.id ?? '', name: member.name ?? '', size: 44),
+                    leading: MemberAvatar(memberId: member.id ?? '', name: member.name ?? '', avatarKey: null, size: 44),
                     title: member.name ?? '',
                   ),
                   const SizedBox(height: QesmaSpacing.sm),

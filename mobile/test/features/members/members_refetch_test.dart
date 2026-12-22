@@ -40,7 +40,9 @@ void main() {
     expect(server.groupReads, greaterThan(groupReadsBefore), reason: 'group (and so the members) re-read');
     expect(server.count('GET', '/balances'), greaterThan(balancesBefore), reason: 'balances re-read');
 
-    await tapText(tester, l10n.groupTabBalances);
+    await tester.ensureVisible(find.text(l10n.groupTabBalances, skipOffstage: false));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.groupTabBalances));
     expect(find.textContaining(ghost.name), findsWidgets, reason: 'a member who left is still in the balances');
   });
 }

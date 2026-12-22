@@ -16,6 +16,9 @@ const String kPreviewTitle = 'x';
 /// - EQUAL "selected": the explicit selected ids.
 /// - EXACT: `shares` for the selected members with the typed amounts.
 /// - ITEMIZED: [buildItemizedCommand] (items, service, tax, adjustment; no total).
+/// - SHARES (SA19): `shareParticipants` (member, units, and presence only when it is not the whole period) in member
+///   order; `periodFrom`/`periodTo` only while the billing period is on. Never `participantMemberIds`, `shares` or
+///   `items`; the server prorates (this builder never counts days).
 /// - Payers: single = the payer with the total (a copy, not a division); several = the typed
 ///   amounts. A PREVIEW may go without payers, so it sends them only when they are valid.
 ExpenseCommand? buildExpenseCommand(
@@ -49,6 +52,8 @@ ExpenseCommand? buildExpenseCommand(
     b
       ..title = title
       ..expenseDate = form.date
+      ..category = form.category
+      ..paidFromPool = form.paidFromPool ? true : null
       ..totalMinor = total;
     if (form.splitMode == SplitMode.exact) {
       b.splitType = 'EXACT';
@@ -58,6 +63,27 @@ ExpenseCommand? buildExpenseCommand(
             ..memberId = id
             ..amountMinor = form.exactMinorOf(id) ?? 0),
       ]);
+    } else if (form.splitMode == SplitMode.shares) {
+      final draft = form.shares;
+      b.splitType = 'SHARES';
+      b.shareParticipants.addAll([
+        for (final row in draft.rowsAmong(memberIds))
+          ShareParticipantInput((s) {
+            s
+              ..memberId = row.memberId
+              ..shareUnits = row.units;
+            if (draft.periodOn && row.hasPresence) {
+              s
+                ..presentFrom = row.presentFrom
+                ..presentTo = row.presentTo;
+            }
+          }),
+      ]);
+      if (draft.periodOn) {
+        b
+          ..periodFrom = draft.periodFrom
+          ..periodTo = draft.periodTo;
+      }
     } else {
       b.splitType = 'EQUAL';
       final explicit = form.splitMode == SplitMode.selected || edit;
@@ -110,6 +136,7 @@ String commandKey(ExpenseCommand command) {
     if (json['payers'] != null) 'payers': sorted('payers'),
     if (json['participantMemberIds'] != null) 'participantMemberIds': sorted('participantMemberIds'),
     if (json['shares'] != null) 'shares': sorted('shares'),
+    if (json['shareParticipants'] != null) 'shareParticipants': sorted('shareParticipants'),
   });
 }
 
@@ -142,9 +169,12 @@ ExpenseCommand buildPayersCheck({
 /// request.
 ///
 /// - `items`: name (trimmed), amount, assignees (current members, in member order).
+///   Quantity 1 sends `amountMinor`; above 1 it sends `unitAmountMinor` and `quantity` (SA16, A172).
+/// - `discount {bps|amountMinor}` only when the discount switch is on; service and tax likewise take either form (A171, A173).
 /// - `service {bps}` ONLY when the service switch is on; `tax {bps, base}` ONLY when the tax switch is
 ///   on (base always explicit). Off means the field is absent, never 0 bps; a 0% charge that is
 ///   switched on is sent as `bps: 0`.
+/// - `deliveryMinor` only when the delivery is on and readable (A180).
 /// - `adjustmentMinor` only when it is not zero. `totalMinor` is never sent: the server computes it.
 /// - Payers: single = the payer with the server's total (a copy); several = the typed amounts.
 ///
@@ -174,25 +204,62 @@ ExpenseCommand? buildItemizedCommand(
     b
       ..title = title
       ..expenseDate = form.date
+      ..category = form.category
+      ..paidFromPool = form.paidFromPool ? true : null
       ..splitType = 'ITEMIZED';
     b.items.addAll([
       for (final item in draft.items)
         ItemInput((i) {
           final assignees = item.assigneesAmong(memberIds);
+          // Quantity 1 stays the legacy shape (`amountMinor`), so older bills and their keys are unchanged (A175).
+          if (item.quantity == 1) {
+            i.amountMinor = item.amountMinor!;
+          } else {
+            i
+              ..unitAmountMinor = item.amountMinor!
+              ..quantity = item.quantity;
+          }
           i
             ..name = item.trimmedName
-            ..amountMinor = item.amountMinor!
             ..assigneeMemberIds.addAll([for (final id in memberIds) if (assignees.contains(id)) id]);
         }),
     ]);
-    final service = draft.serviceBps;
-    if (service != null) b.service = ServiceInput((s) => s..bps = service).toBuilder();
-    final tax = draft.taxBps;
-    if (tax != null) {
-      b.tax = TaxInput((t) => t
-        ..bps = tax
-        ..base_ = draft.taxBase.wire).toBuilder();
+    final discountBps = draft.discountBps;
+    final discountAmount = draft.discountMinor;
+    if (discountBps != null || discountAmount != null) {
+      b.discount = DiscountInput((d) {
+        if (discountBps != null) {
+          d.bps = discountBps;
+        } else {
+          d.amountMinor = discountAmount;
+        }
+      }).toBuilder();
     }
+    final serviceBps = draft.serviceBps;
+    final serviceAmount = draft.serviceAmountMinor;
+    if (serviceBps != null || serviceAmount != null) {
+      b.service = ServiceInput((s) {
+        if (serviceBps != null) {
+          s.bps = serviceBps;
+        } else {
+          s.amountMinor = serviceAmount;
+        }
+      }).toBuilder();
+    }
+    final taxBps = draft.taxBps;
+    final taxAmount = draft.taxAmountMinor;
+    if (taxBps != null || taxAmount != null) {
+      b.tax = TaxInput((t) {
+        if (taxBps != null) {
+          t.bps = taxBps;
+        } else {
+          t.amountMinor = taxAmount;
+        }
+        t.base_ = draft.taxBase.wire;
+      }).toBuilder();
+    }
+    final delivery = draft.deliveryMinor;
+    if (delivery != null) b.deliveryMinor = delivery; // A180: amount only, sent only when on and readable
     final adjustment = draft.adjustmentMinor ?? 0;
     if (adjustment != 0) b.adjustmentMinor = adjustment;
     if (payers.isNotEmpty) {

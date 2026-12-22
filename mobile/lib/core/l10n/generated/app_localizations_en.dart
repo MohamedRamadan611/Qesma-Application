@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Qesma';
+  String get appTitle => 'Qassemha';
 
   @override
   String get bootstrapReady =>
@@ -55,7 +55,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get balanceOwed => 'Owed';
+  String get balanceOwed => 'Gets back';
 
   @override
   String get balanceOwes => 'Owes';
@@ -174,7 +174,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorGroupNotEmptyMessage =>
-      'This group has expenses or settlements, so it can\'t be deleted.';
+      'This group still has unsettled balances. Settle everything first, then you can delete it.';
 
   @override
   String get errorOwnerMemberProtectedTitle => 'This is your own member';
@@ -209,7 +209,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'We can\'t reach Google right now. Please try again in a moment.';
 
   @override
-  String get brandWordmark => 'Qesma';
+  String get brandWordmark => 'Qassemha';
 
   @override
   String get brandTagline =>
@@ -311,6 +311,103 @@ class AppLocalizationsEn extends AppLocalizations {
       'Start a group and add your friends. We will do the maths.';
 
   @override
+  String get archiveTitle => 'Archive';
+
+  @override
+  String get archiveAction => 'Archive group';
+
+  @override
+  String get archiveConfirmTitle => 'Archive this group?';
+
+  @override
+  String archiveConfirmBody(Object days, Object name) {
+    return '\"$name\" will leave your groups list and be deleted for good, with all its expenses and payments, after $days days. You can restore it before then.';
+  }
+
+  @override
+  String get archiveDone => 'Group archived.';
+
+  @override
+  String get archiveBlockedTitle => 'Can\'t archive yet';
+
+  @override
+  String get archiveBlocked =>
+      'Settle all balances and empty the pool first, then you can archive this group.';
+
+  @override
+  String get archiveRetentionLabel => 'Delete archived groups after';
+
+  @override
+  String get archiveRetention7 => '7 days';
+
+  @override
+  String get archiveRetention15 => '15 days';
+
+  @override
+  String get archiveRetention30 => '1 month';
+
+  @override
+  String get archiveRetentionHint =>
+      'An archived group is hidden from your list. After this period it is deleted for good with all its expenses. Until then you can restore it.';
+
+  @override
+  String get archiveEmptyTitle => 'No archived groups';
+
+  @override
+  String get archiveEmptyBody =>
+      'Groups you archive after settling up show up here.';
+
+  @override
+  String archiveArchivedOn(Object date) {
+    return 'Archived on $date';
+  }
+
+  @override
+  String archiveDeletesOn(Object date) {
+    return 'Deleted for good on $date';
+  }
+
+  @override
+  String get archiveRestore => 'Restore';
+
+  @override
+  String get archiveDeleteNow => 'Delete now';
+
+  @override
+  String get archiveRestored => 'Group restored.';
+
+  @override
+  String get archiveDeleted => 'Group deleted.';
+
+  @override
+  String get summaryAllGroups => 'Total across your groups';
+
+  @override
+  String get summaryGroupTotal => 'Total group expenses';
+
+  @override
+  String summaryGroupsCount(Object n) {
+    return '$n groups';
+  }
+
+  @override
+  String get summaryYourPosition => 'Your position';
+
+  @override
+  String get summaryStatus => 'Settlement status';
+
+  @override
+  String get summaryAllSettled => 'All settled';
+
+  @override
+  String get summaryOpen => 'In progress';
+
+  @override
+  String summaryOpenGroups(Object n) {
+    return '$n groups open';
+  }
+
+  @override
   String get groupsNetTotal => 'Your net across all groups';
 
   @override
@@ -392,6 +489,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupCurrencyValue => 'Egyptian pound (EGP)';
 
   @override
+  String get groupPoolToggle => 'Add a pool treasurer';
+
+  @override
+  String get groupPoolToggleHint => 'One member holds the group\'s cash.';
+
+  @override
+  String get groupPoolWho => 'Who holds the cash?';
+
+  @override
+  String get groupPoolMe => 'Me';
+
+  @override
+  String get groupMoneyModeLabel => 'Track the group\'s money';
+
+  @override
+  String get groupMoneyModeNone => 'Nothing extra';
+
+  @override
+  String get groupMoneyModeNoneHint => 'Just record who paid and who owes.';
+
+  @override
+  String get groupBudgetToggle => 'Set a trip budget';
+
+  @override
+  String get groupBudgetToggleHint => 'Follow your spending against a limit.';
+
+  @override
+  String get groupMoneyModeLocked =>
+      'A group can have a pool or a budget, not both. The pool can\'t be added later.';
+
+  @override
+  String get groupBudgetSetFailed =>
+      'The group was created but the budget was not saved. Set it from the group settings.';
+
+  @override
+  String get groupPoolSetFailed =>
+      'The group was created but the treasurer was not set. Set it from the group settings.';
+
+  @override
   String get groupCurrencyNote =>
       'The currency can\'t be changed after the group is created';
 
@@ -401,6 +537,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get groupCreateOutcomeUnknown =>
       'We\'re not sure the group was created. We will check first before trying again, so it isn\'t duplicated.';
+
+  @override
+  String get groupMembersLabel => 'Group members (optional)';
+
+  @override
+  String get groupMembersNote =>
+      'You can skip this and add members later from the Members tab. You are added automatically.';
+
+  @override
+  String get groupMembersNameHint => 'Member name';
+
+  @override
+  String get groupMemberNameOptional => 'Member name in this group (optional)';
+
+  @override
+  String get groupMembersAddButton => 'Add';
+
+  @override
+  String get groupMembersDuplicate => 'This name is already added';
+
+  @override
+  String groupMembersRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String groupMembersPartialFail(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members could not be added',
+      one: '1 member could not be added',
+    );
+    return '$_temp0. Add them from the Members tab.';
+  }
 
   @override
   String get groupEditTitle => 'Edit group';
@@ -421,7 +592,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String groupDeleteConfirmBody(String name) {
-    return '\"$name\" will be deleted permanently. This can\'t be undone.';
+    return '\"$name\" and all its expenses and payments will be deleted permanently. This can\'t be undone.';
   }
 
   @override
@@ -653,6 +824,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseSplitItemized => 'Itemized bill';
 
   @override
+  String get expenseSplitShares => 'By shares';
+
+  @override
   String get expenseDetailsTitle => 'Expense details';
 
   @override
@@ -725,6 +899,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String expenseBreakdownCount(String count) {
     return '$count people';
+  }
+
+  @override
+  String expensePersonItemsList(String names) {
+    return 'Items: $names';
   }
 
   @override
@@ -1559,7 +1738,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteShareText(String group, String link, String code) {
-    return 'Join the group “$group” on Qesma:\n$link\nOr enter the code: $code';
+    return 'Join the group “$group” on Qassemha:\n$link\nOr enter the code: $code';
   }
 
   @override
@@ -2033,7 +2212,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get payInstapayLabel => 'InstaPay address';
+  String get payInstapayLabel => 'InstaPay address or link';
 
   @override
   String get payWalletLabel => 'Mobile wallet';
@@ -2293,7 +2472,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add your InstaPay address, your wallet number or both, and your friends will see them when they want to pay you. The app does not move money.';
 
   @override
-  String get handlesInstapayHint => 'Example: username@instapay';
+  String get handlesInstapayHint => 'username@instapay or https://ipn.eg/S/...';
 
   @override
   String get handlesWalletHint =>
@@ -2301,7 +2480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handlesInstapayInvalid =>
-      'Use the form name@bank: English letters and digits, no spaces (3 to 60 characters).';
+      'Use name@bank (English letters and digits, no spaces) or paste your InstaPay link that starts with https://ipn.eg/';
 
   @override
   String get handlesWalletInvalid =>
@@ -2370,4 +2549,1689 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindRetry => 'We could not send the reminder. Try again.';
+
+  @override
+  String get onboardingNameTitle => 'What\'s your name?';
+
+  @override
+  String get onboardingPaymentTitle => 'Payment details (optional)';
+
+  @override
+  String get onboardingPaymentHelper =>
+      'So friends know where to send you money. You can add or change them later.';
+
+  @override
+  String get onboardingNameHelper =>
+      'This name shows in your groups. You can change it later.';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get backupSectionTitle => 'Backup';
+
+  @override
+  String get backupExportTitle => 'Export backup';
+
+  @override
+  String get backupExportBody =>
+      'We\'ll prepare a file with all your groups and expenses, including names and amounts. Keep it somewhere safe and share it only with people you trust.';
+
+  @override
+  String get backupExportConfirm => 'Create file';
+
+  @override
+  String get backupShareText =>
+      'Qassemha backup. This file contains names and amounts: keep it somewhere safe and share it only with people you trust.';
+
+  @override
+  String get backupExportDone => 'Your backup is ready.';
+
+  @override
+  String get backupExportFailed =>
+      'We couldn\'t create the backup. Please try again.';
+
+  @override
+  String get backupRestoreTitle => 'Restore from backup';
+
+  @override
+  String backupLastExport(String date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String get backupNeverExported => 'No backup yet';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Restore this backup?';
+
+  @override
+  String backupRestoreConfirmBody(String groups, String expenses, String date) {
+    return 'This backup has $groups groups and $expenses expenses (created $date). All the data on this phone will be deleted and replaced with it. This can\'t be undone.';
+  }
+
+  @override
+  String get backupRestoreConfirm => 'Restore and replace';
+
+  @override
+  String get backupRestoreDone => 'Your data was restored.';
+
+  @override
+  String get backupErrorUnreadable =>
+      'This isn\'t a Qassemha backup, or the file is damaged. Your data is unchanged.';
+
+  @override
+  String get backupErrorTooLarge =>
+      'This file is too large to open. Your data is unchanged.';
+
+  @override
+  String get backupErrorNewer =>
+      'This backup was made by a newer version of Qassemha. Update the app and try again. Your data is unchanged.';
+
+  @override
+  String get backupErrorInvalid =>
+      'The file is incomplete or has invalid data. Your data is unchanged.';
+
+  @override
+  String get backupErrorInconsistent =>
+      'The amounts in this file don\'t add up, so nothing was restored. Your data is unchanged.';
+
+  @override
+  String get backupErrorFailed =>
+      'Something went wrong while restoring, and nothing was changed. Your data is unchanged.';
+
+  @override
+  String get backupBannerTitle => 'Back up your data';
+
+  @override
+  String get backupBannerBody =>
+      'This phone holds the only copy of your data. Save a copy now so you don\'t lose it.';
+
+  @override
+  String get backupBannerAction => 'Back up now';
+
+  @override
+  String get backupBannerDismiss => 'Dismiss';
+
+  @override
+  String get categoryFood => 'Food & Drinks';
+
+  @override
+  String get categoryTransport => 'Transport';
+
+  @override
+  String get categoryFuel => 'Fuel';
+
+  @override
+  String get categoryAccommodation => 'Accommodation';
+
+  @override
+  String get categoryGroceries => 'Groceries';
+
+  @override
+  String get categoryShopping => 'Shopping';
+
+  @override
+  String get categoryEntertainment => 'Entertainment';
+
+  @override
+  String get categoryBills => 'Bills & Utilities';
+
+  @override
+  String get categoryOther => 'Other';
+
+  @override
+  String get expenseFilterCategory => 'Category';
+
+  @override
+  String get expenseFilterCategoryTitle => 'Filter by category';
+
+  @override
+  String get expenseFilterCategoryHint => 'Show expenses from one category';
+
+  @override
+  String get expenseFilterAllCategories => 'All categories';
+
+  @override
+  String get expenseCategoryPickerTitle => 'Category';
+
+  @override
+  String get myShareTitle => 'My Share';
+
+  @override
+  String get myShareSubtitle => 'Monthly spend and consumption';
+
+  @override
+  String get myShareMonthlySpend => 'Monthly spend';
+
+  @override
+  String get myShareConsumed => 'Consumed';
+
+  @override
+  String get mySharePaidUpFront => 'Paid up front';
+
+  @override
+  String get myShareDifference => 'Difference';
+
+  @override
+  String get myShareYouPaidMore => 'You paid more than you consumed';
+
+  @override
+  String get myShareYouConsumedMore => 'You consumed more than you paid';
+
+  @override
+  String get myShareBalanced => 'Consumption equals payments';
+
+  @override
+  String get myShareHint => 'Tap a category to see the expenses behind it';
+
+  @override
+  String get myShareExplainer =>
+      'These are your own spending figures, not money you owe. Open Balances to see who owes whom.';
+
+  @override
+  String myShareCategorySemantics(
+    String category,
+    String percent,
+    String amount,
+  ) {
+    return '$category, $percent percent of your consumption, $amount';
+  }
+
+  @override
+  String get myShareEmptyTitle => 'No expenses yet';
+
+  @override
+  String get myShareEmptyBody =>
+      'When expenses are recorded in your groups, your monthly consumption will appear here.';
+
+  @override
+  String get myShareDrilldownTitle => 'Category Details';
+
+  @override
+  String myShareExpensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareNoExpensesInCategory => 'No expenses in this category';
+
+  @override
+  String get recapTitle => 'Trip Recap';
+
+  @override
+  String get recapShareImage => 'Share image';
+
+  @override
+  String get shareWhoOwes => 'Who owes what';
+
+  @override
+  String get recapShareText => 'Share as text';
+
+  @override
+  String get recapConfirmShareTitle => 'Share Trip Recap';
+
+  @override
+  String get recapConfirmShareBody =>
+      'Member names will appear in the shared summary. Do you want to continue?';
+
+  @override
+  String get recapConfirmShareAction => 'Share';
+
+  @override
+  String get recapTotalSpent => 'Total Spent';
+
+  @override
+  String recapExpensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapTopPayer => 'Top Payer';
+
+  @override
+  String get recapBiggestExpense => 'Biggest Expense';
+
+  @override
+  String get recapCategoriesTitle => 'Spending by Category';
+
+  @override
+  String get recapEmptyTitle => 'No expenses yet';
+
+  @override
+  String get recapEmptyBody =>
+      'When expenses are recorded in this group, the trip recap will appear here.';
+
+  @override
+  String get recapWatermark => 'قسّمها • Qassemha';
+
+  @override
+  String get recapViewButton => 'View Trip Recap';
+
+  @override
+  String recapTextSummaryHeader(String groupName) {
+    return 'Expense summary: $groupName';
+  }
+
+  @override
+  String recapTextSummaryTotal(String amount, String count) {
+    return 'Total spent: $amount ($count)';
+  }
+
+  @override
+  String get recapTextSummaryTransfersHeader => 'Suggested settlements:';
+
+  @override
+  String recapTextSummaryTransferLine(String from, String to, String amount) {
+    return '• $from pays $to: $amount';
+  }
+
+  @override
+  String get recapTextSummaryAllSettled => 'All expenses are settled!';
+
+  @override
+  String get recapTextSummaryFooter => 'Calculated by Qassemha';
+
+  @override
+  String get reminderSheetTitle => 'Send reminder';
+
+  @override
+  String get reminderSheetSubtitle => 'WhatsApp message ready to edit and send';
+
+  @override
+  String get reminderToneLabel => 'Tone';
+
+  @override
+  String get reminderToneSoftChip => 'Soft';
+
+  @override
+  String get reminderToneFirmChip => 'Firm';
+
+  @override
+  String get reminderToneFunnyChip => 'Funny';
+
+  @override
+  String get reminderIncludeInstapay => 'Include my InstaPay address';
+
+  @override
+  String get reminderMessageFieldLabel => 'Message';
+
+  @override
+  String get reminderLaunchFailed =>
+      'Couldn\'t open WhatsApp or the share sheet. Try again.';
+
+  @override
+  String get reminderOpenWhatsapp => 'Open WhatsApp';
+
+  @override
+  String get reminderChooseApp => 'Choose app (WhatsApp, Business...)';
+
+  @override
+  String reminderInstapayLine(String handle) {
+    return '\n\nMy InstaPay : $handle';
+  }
+
+  @override
+  String reminderWalletLine(String handle) {
+    return '\n\nMy mobile wallet : $handle';
+  }
+
+  @override
+  String get reminderPayMethodLabel => 'Which payment method should we add?';
+
+  @override
+  String get reminderMethodInstapay => 'InstaPay';
+
+  @override
+  String get reminderMethodWallet => 'Mobile wallet';
+
+  @override
+  String get reminderIncludePayment => 'Include my payment details';
+
+  @override
+  String reminderToneSoft(
+    String name,
+    String group,
+    String amount,
+    String handle,
+  ) {
+    return 'Hey $name, just a friendly reminder about our expenses in $group ($amount). Whenever you have a chance!$handle';
+  }
+
+  @override
+  String reminderToneFirm(
+    String name,
+    String group,
+    String amount,
+    String handle,
+  ) {
+    return 'Hi $name, we\'re settling up $group expenses. Your share is $amount. Please transfer it when you get a moment.$handle';
+  }
+
+  @override
+  String reminderToneFunny(
+    String name,
+    String group,
+    String amount,
+    String handle,
+  ) {
+    return 'Hey $name, my wallet asked me to remind you about $group! Your share is $amount. Save my wallet before it cries!$handle';
+  }
+
+  @override
+  String get poolSectionTitle => 'Pool';
+
+  @override
+  String get poolSectionHint => 'One member holds the group\'s cash.';
+
+  @override
+  String get poolTreasurerLabel => 'Treasurer';
+
+  @override
+  String get poolTreasurerNone => 'No treasurer yet';
+
+  @override
+  String get poolTreasurerChoose => 'Choose the treasurer';
+
+  @override
+  String get poolTreasurerLocked =>
+      'The treasurer can\'t change after the first deposit or pool expense.';
+
+  @override
+  String poolTreasurerIs(String name) {
+    return 'Treasurer: $name';
+  }
+
+  @override
+  String get poolRemaining => 'Left in the pool';
+
+  @override
+  String get poolDeposited => 'Deposited';
+
+  @override
+  String get poolSpent => 'Spent from the pool';
+
+  @override
+  String poolCovered(String amount) {
+    return 'The treasurer paid $amount from their own pocket';
+  }
+
+  @override
+  String get poolCoveredHint =>
+      'They get it back through the transfers in the Balances tab.';
+
+  @override
+  String get poolEmptyMeter => 'The pool is empty';
+
+  @override
+  String get poolOpenDetails => 'Pool details';
+
+  @override
+  String get poolAddDeposit => 'Add deposit';
+
+  @override
+  String get poolDepositsTitle => 'Deposits';
+
+  @override
+  String get poolDepositsEmpty => 'No deposits yet';
+
+  @override
+  String get poolDepositsEmptyBody =>
+      'Record the cash each member handed to the treasurer.';
+
+  @override
+  String get poolDepositSheetTitle => 'Deposit to the pool';
+
+  @override
+  String get poolEditDepositTitle => 'Edit deposit';
+
+  @override
+  String get poolRemoveDeposit => 'Remove deposit';
+
+  @override
+  String get poolRemoveDepositTitle => 'Remove this deposit?';
+
+  @override
+  String get poolRemoveDepositBody =>
+      'Use this if the amount was entered by mistake. The deposit stays in the list as cancelled and no longer counts in the pool.';
+
+  @override
+  String get poolDepositRemoved => 'Deposit removed.';
+
+  @override
+  String get poolRemoveDepositFailed =>
+      'Could not remove the deposit. Try again.';
+
+  @override
+  String get poolEditDeposit => 'Edit this deposit';
+
+  @override
+  String get poolDepositFrom => 'Who handed over the cash?';
+
+  @override
+  String poolDepositTo(String name) {
+    return 'To the treasurer: $name';
+  }
+
+  @override
+  String get poolDepositAmountLabel => 'Amount (EGP)';
+
+  @override
+  String get poolDepositSave => 'Record deposit';
+
+  @override
+  String get poolDepositSaved => 'Deposit recorded';
+
+  @override
+  String get poolDepositOnlyTreasurer =>
+      'The treasurer is the only member. Add members first so they can deposit.';
+
+  @override
+  String get expensePaidFromPool => 'Paid from the pool';
+
+  @override
+  String expensePaidFromPoolHint(String name) {
+    return '$name (the treasurer) paid with the pool\'s cash, so they are the only payer.';
+  }
+
+  @override
+  String get expensePoolTag => 'From the pool';
+
+  @override
+  String get balancesPoolNote =>
+      'Leftover pool cash, or what the treasurer paid from their own pocket, is settled in the transfers below.';
+
+  @override
+  String get calcTitle => 'Trip calculator';
+
+  @override
+  String get calcMenuAddExpense => 'Add an expense';
+
+  @override
+  String get calcMenuAddExpenseHint =>
+      'Type the amount and who it\'s split between';
+
+  @override
+  String get calcMenuCalculator => 'Fuel and ride calculator';
+
+  @override
+  String get calcMenuCalculatorHint =>
+      'Split fuel and tolls, or a shared ride with stops';
+
+  @override
+  String get calcMenuFlatShare => 'Flat-share bill';
+
+  @override
+  String get calcMenuFlatShareHint =>
+      'Rent, electricity or internet, split by shares or days present';
+
+  @override
+  String get expenseFilterButton => 'Filter';
+
+  @override
+  String get expenseFilterSheetTitle => 'Filter expenses';
+
+  @override
+  String get calcTabFuel => 'Fuel';
+
+  @override
+  String get calcTabRide => 'Shared ride';
+
+  @override
+  String get calcDistance => 'Distance (km)';
+
+  @override
+  String get calcDistanceError =>
+      'Enter up to 10,000 km, with at most one decimal';
+
+  @override
+  String get calcConsumption => 'Consumption (litres per 100 km)';
+
+  @override
+  String get calcConsumptionHint => 'Most cars use 6 to 10';
+
+  @override
+  String get calcConsumptionError => 'Enter 1 to 30, with at most one decimal';
+
+  @override
+  String get calcFuelType => 'Fuel type';
+
+  @override
+  String get calcFuel80 => 'Gasoline 80';
+
+  @override
+  String get calcFuel92 => 'Gasoline 92';
+
+  @override
+  String get calcFuel95 => 'Gasoline 95';
+
+  @override
+  String get calcFuelDiesel => 'Diesel';
+
+  @override
+  String get calcPriceNotSet => 'No price saved yet. Add today\'s pump price.';
+
+  @override
+  String calcPriceSaved(String price, String date) {
+    return '$price a litre · updated $date';
+  }
+
+  @override
+  String get calcPriceEdit => 'Edit price';
+
+  @override
+  String get calcPriceSet => 'Add price';
+
+  @override
+  String calcPriceSuggest(String price, String date) {
+    return 'Use $price (official price, $date)';
+  }
+
+  @override
+  String calcPriceDialogTitle(String fuel) {
+    return 'Price per litre: $fuel';
+  }
+
+  @override
+  String get calcPriceDialogHint =>
+      'Type the price you paid at the pump. Qassemha doesn\'t look prices up.';
+
+  @override
+  String get calcPriceError => 'Enter a price up to 1,000 EGP';
+
+  @override
+  String get calcTolls => 'Tolls';
+
+  @override
+  String calcTollLabel(String number) {
+    return 'Toll $number';
+  }
+
+  @override
+  String get calcTollAdd => 'Add a toll';
+
+  @override
+  String get calcTollRemove => 'Remove this toll';
+
+  @override
+  String get calcTollError => 'Enter an amount, or remove this toll';
+
+  @override
+  String get calcDriver => 'Driver (paid for the fuel)';
+
+  @override
+  String get calcDriverShares => 'The driver pays a share too';
+
+  @override
+  String get calcPassengers => 'Who\'s in the car';
+
+  @override
+  String get calcFare => 'Total fare';
+
+  @override
+  String get calcFarePayer => 'Who paid the fare';
+
+  @override
+  String get calcStops => 'Stops';
+
+  @override
+  String calcStopName(String number) {
+    return 'Stop $number';
+  }
+
+  @override
+  String calcLegDistance(String from, String to) {
+    return 'Stop $from to stop $to (km)';
+  }
+
+  @override
+  String get calcStopAdd => 'Add a stop';
+
+  @override
+  String get calcStopRemove => 'Remove the last stop';
+
+  @override
+  String get calcRiders => 'Who rode';
+
+  @override
+  String get calcGetsIn => 'Gets in at';
+
+  @override
+  String get calcGetsOut => 'Gets out at';
+
+  @override
+  String get calcResultTitle => 'Each person\'s share';
+
+  @override
+  String get calcFuelCost => 'Fuel';
+
+  @override
+  String get calcTollsCost => 'Tolls';
+
+  @override
+  String get calcTotal => 'Total';
+
+  @override
+  String calcLegFare(String from, String to) {
+    return 'Stop $from to stop $to';
+  }
+
+  @override
+  String get calcErrorNoSharers =>
+      'Choose at least one person to share the cost.';
+
+  @override
+  String calcErrorEmptyLeg(String from, String to) {
+    return 'Nobody is riding from stop $from to stop $to. Change where people get in or out.';
+  }
+
+  @override
+  String get calcErrorZero =>
+      'Enter the distance and the price, or a toll, to see the shares.';
+
+  @override
+  String get calcErrorTooLarge => 'This total is too large.';
+
+  @override
+  String get calcErrorRange => 'Check the numbers above.';
+
+  @override
+  String get calcCreateExpense => 'Create the expense';
+
+  @override
+  String get calcCreateHint => 'You\'ll check it before it\'s saved.';
+
+  @override
+  String calcDraftFuelTitle(String km) {
+    return 'Fuel, $km km';
+  }
+
+  @override
+  String get calcDraftTollsTitle => 'Tolls';
+
+  @override
+  String get calcDraftRideTitle => 'Shared ride';
+
+  @override
+  String get scanReceiptAction => 'Scan receipt';
+
+  @override
+  String get scanReceiptHint =>
+      'Fill the items from a photo. You check every number.';
+
+  @override
+  String get scanSourceTitle => 'Receipt photo';
+
+  @override
+  String get scanSourceCamera => 'Take a photo';
+
+  @override
+  String get scanSourceGallery => 'Choose from gallery';
+
+  @override
+  String get scanTypeManually => 'Type manually';
+
+  @override
+  String get scanReading => 'Reading the receipt…';
+
+  @override
+  String get scanReadingHint => 'This can take a few seconds.';
+
+  @override
+  String get scanErrorTitle => 'Couldn\'t read the receipt';
+
+  @override
+  String get scanErrorOffline =>
+      'No internet connection. Connect and try again, or type the items yourself.';
+
+  @override
+  String get scanErrorTimeout =>
+      'It took too long. Try again, or type the items yourself.';
+
+  @override
+  String get scanErrorQuota =>
+      'The free scanning is used up for now. Try again later, or type the items yourself.';
+
+  @override
+  String get scanErrorPermission =>
+      'Receipt scanning isn\'t available on this phone right now. Type the items yourself.';
+
+  @override
+  String get scanErrorPhoto =>
+      'We couldn\'t find any items in this photo. Take a clearer, straight photo, or type the items yourself.';
+
+  @override
+  String get scanErrorInvalid =>
+      'The answer wasn\'t readable. Try again, or type the items yourself.';
+
+  @override
+  String get scanErrorCap =>
+      'You\'ve reached today\'s limit of 20 scans. Type the items yourself, or scan again tomorrow.';
+
+  @override
+  String get scanErrorUnavailable =>
+      'Receipt scanning isn\'t available right now. Type the items yourself.';
+
+  @override
+  String get scanTryAgain => 'Try again';
+
+  @override
+  String get scanConsentTitle => 'Before you scan';
+
+  @override
+  String get scanConsentSent =>
+      'The photo of the receipt is sent to Google (Gemini) to read it. Nothing else is sent: no names and no group data.';
+
+  @override
+  String get scanConsentFree =>
+      'This uses Google\'s free service. Google may use what you send to improve its products, and people may review it. Don\'t photograph anything private.';
+
+  @override
+  String get scanConsentKept =>
+      'Qassemha doesn\'t keep the photo. It is deleted right after reading.';
+
+  @override
+  String get scanConsentAvoid =>
+      'You never have to scan. You can always type the items yourself.';
+
+  @override
+  String get scanConsentRevoke =>
+      'You can turn this off at any time from Profile.';
+
+  @override
+  String get scanConsentAccept => 'I agree, continue';
+
+  @override
+  String get scanConsentDecline => 'Type manually instead';
+
+  @override
+  String get scanProfileTitle => 'Receipt scanning';
+
+  @override
+  String get scanProfileOn => 'On. The photo is sent to Google to be read.';
+
+  @override
+  String get scanProfileOff => 'Off. You\'ll be asked before the next scan.';
+
+  @override
+  String get scanProfileHidden =>
+      'Unavailable for now. Type the items yourself.';
+
+  @override
+  String get scanReplaceTitle => 'Replace the items?';
+
+  @override
+  String get scanReplaceBody => 'The scan will replace the items you typed.';
+
+  @override
+  String get scanReplaceConfirm => 'Replace';
+
+  @override
+  String scanTotalMatches(String total) {
+    return 'The total matches the receipt ($total).';
+  }
+
+  @override
+  String scanTotalDiffers(String total) {
+    return 'The total doesn\'t match the receipt total ($total). Check the amounts.';
+  }
+
+  @override
+  String get scanFlaggedHint =>
+      'Some amounts couldn\'t be read. Check the marked items.';
+
+  @override
+  String get scanQuantityCheck =>
+      'Some quantities couldn\'t be read, so they were set to 1. Check the quantities.';
+
+  @override
+  String get scanUnitPriceCheck =>
+      'Some items show a quantity but no unit price. We entered the line total with quantity 1. Check them.';
+
+  @override
+  String get scanDiscountFound =>
+      'A discount was found on the receipt and filled in. Check it.';
+
+  @override
+  String get scanDiscountPercentKept =>
+      'The discount was printed as a percentage and an amount. We used the percentage. Check it.';
+
+  @override
+  String get scanDiscountDropped =>
+      'A discount was printed but it isn\'t smaller than the items total, so it was left out. Type it yourself if you need it.';
+
+  @override
+  String get scanTitleCategorySuggested =>
+      'We filled in the name or category from the receipt. Change them if they\'re wrong.';
+
+  @override
+  String get scanTruncated =>
+      'The receipt has more than 100 items. Only the first 100 were read.';
+
+  @override
+  String get expenseItzModeByItem => 'By item';
+
+  @override
+  String get expenseItzModeByPerson => 'By person';
+
+  @override
+  String get expenseItzModeLabel => 'How to assign items';
+
+  @override
+  String get expenseItzQuantityLabel => 'Quantity';
+
+  @override
+  String get expenseItzQuantityMinus => 'Decrease quantity';
+
+  @override
+  String get expenseItzQuantityPlus => 'Increase quantity';
+
+  @override
+  String expenseItzQuantitySpoken(String n) {
+    return 'Quantity $n';
+  }
+
+  @override
+  String get expenseItzQuantityInvalid => 'Quantity must be 1 to 999.';
+
+  @override
+  String get expenseItzUnitPriceLabel => 'Unit price';
+
+  @override
+  String get expenseItzRequired => 'required';
+
+  @override
+  String get expenseItzLineLabel => 'Item price';
+
+  @override
+  String get expenseItzAddItemCancel => 'Cancel';
+
+  @override
+  String expenseItzLineTimes(String qty, String price) {
+    return '$qty × $price';
+  }
+
+  @override
+  String get expenseItzItemMenu => 'Item options';
+
+  @override
+  String expenseItzItemMenuSpoken(String n) {
+    return 'Options of item $n';
+  }
+
+  @override
+  String get expenseItzDuplicate => 'Duplicate item';
+
+  @override
+  String get expenseItzSplitUnits => 'Split units between people';
+
+  @override
+  String get expenseItzDeleteItem => 'Delete item';
+
+  @override
+  String get expenseItzItemDeleted => 'Item deleted.';
+
+  @override
+  String get expenseItzUndo => 'Undo';
+
+  @override
+  String get expenseItzSplitTitle => 'Split the units';
+
+  @override
+  String expenseItzSplitHint(String name, String n) {
+    return 'Enter how many units of \"$name\" each person had ($n in total). It becomes one item per person.';
+  }
+
+  @override
+  String expenseItzSplitRemaining(String n) {
+    return '$n units left to give';
+  }
+
+  @override
+  String expenseItzSplitOver(String n) {
+    return '$n units too many';
+  }
+
+  @override
+  String get expenseItzSplitMatches => 'All units are given out';
+
+  @override
+  String get expenseItzSplitConfirm => 'Split';
+
+  @override
+  String expenseItzSplitPersonSpoken(String name, String n) {
+    return '$name: $n units';
+  }
+
+  @override
+  String get expenseItzSummaryAll => 'Everyone';
+
+  @override
+  String get expenseItzSummaryNone => 'Choose people';
+
+  @override
+  String expenseItzSummaryMore(String n) {
+    return '+$n';
+  }
+
+  @override
+  String expenseItzSummarySpoken(String names) {
+    return 'Shared by: $names. Tap to change.';
+  }
+
+  @override
+  String get expenseItzPickerTitleShort => 'Who shared this item?';
+
+  @override
+  String expenseItzPickerTitle(String item) {
+    return 'Who shared \"$item\"?';
+  }
+
+  @override
+  String get expenseItzPickerSearch => 'Search for a member';
+
+  @override
+  String get expenseItzPickerAll => 'All';
+
+  @override
+  String get expenseItzPickerNone => 'None';
+
+  @override
+  String expenseItzPickerCount(String n, String total) {
+    return '$n of $total';
+  }
+
+  @override
+  String expenseItzPickerDone(String n) {
+    return 'Done ($n)';
+  }
+
+  @override
+  String get expenseItzPickerNoResults => 'No one has that name.';
+
+  @override
+  String get expenseItzPersonPick => 'Choose a person';
+
+  @override
+  String expenseItzPersonHint(String name) {
+    return 'Tick the items $name shared.';
+  }
+
+  @override
+  String get expenseItzPersonAllItems => 'All items';
+
+  @override
+  String get expenseItzPersonNoItems => 'No items';
+
+  @override
+  String expenseItzPersonUnassigned(String item) {
+    return 'Nobody shares \"$item\"';
+  }
+
+  @override
+  String get expenseItzPersonNoItemsYet => 'Add items first.';
+
+  @override
+  String get expenseItzChargesTitle => 'Discount, delivery, service and tax';
+
+  @override
+  String get expenseItzDiscountLabel => 'Discount';
+
+  @override
+  String get expenseItzModePercent => '%';
+
+  @override
+  String get expenseItzModeAmount => 'EGP';
+
+  @override
+  String expenseItzModeSpoken(String title) {
+    return '$title: percentage or amount';
+  }
+
+  @override
+  String get expenseItzModePercentSpoken => 'Percentage';
+
+  @override
+  String get expenseItzModeAmountSpoken => 'Amount in pounds';
+
+  @override
+  String get expenseItzAmountLabel => 'Amount (EGP)';
+
+  @override
+  String get expenseItzAmountHint => 'For example 50';
+
+  @override
+  String get expenseItzDiscountPercentInvalid =>
+      'Enter a discount from 0.01 to 99.99%.';
+
+  @override
+  String get expenseItzChargeAmountInvalid =>
+      'Enter a valid amount above zero.';
+
+  @override
+  String get expenseItzDiscountNeedsAmount => 'Enter the discount amount.';
+
+  @override
+  String expenseItzAutoAdjusted(String x) {
+    return 'Adjusted by $x piasters automatically to match the receipt total';
+  }
+
+  @override
+  String expenseItzExpandPerson(String name) {
+    return 'Show the details of $name';
+  }
+
+  @override
+  String expenseItzCollapsePerson(String name) {
+    return 'Hide the details of $name';
+  }
+
+  @override
+  String expenseItzPartDiscount(String amount) {
+    return 'discount $amount';
+  }
+
+  @override
+  String expenseItzMissingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fields missing',
+      one: '1 field missing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expenseItzSave => 'Save bill';
+
+  @override
+  String get expenseItzRequiredFieldsNote => 'Fields marked * are required.';
+
+  @override
+  String get expenseItzDetailsDiscount => 'Discount';
+
+  @override
+  String expenseItzAssigneesMore(String names, String n) {
+    return '$names +$n';
+  }
+
+  @override
+  String get expenseItzAssigneesExpandSpoken => 'Show all names';
+
+  @override
+  String get expenseItzAssigneesCollapseSpoken => 'Show fewer';
+
+  @override
+  String get expenseItzDeliveryLabel => 'Delivery';
+
+  @override
+  String expenseItzDeliveryHint(String amount) {
+    return 'Split equally among members with items: $amount each';
+  }
+
+  @override
+  String expenseItzDeliveryHintRange(String min, String max) {
+    return 'Split equally among members with items: $min to $max each';
+  }
+
+  @override
+  String expensePartDelivery(String amount) {
+    return 'delivery $amount';
+  }
+
+  @override
+  String get expenseItzDiscountTooLarge =>
+      'The discount must be less than the items total.';
+
+  @override
+  String expenseItzSummaryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things to fix before saving',
+      one: '1 thing to fix before saving',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expenseItzSummaryHint => 'Tap a row to go to it';
+
+  @override
+  String get expenseItzIssueItemsEmpty => 'Add at least one item';
+
+  @override
+  String expenseItzIssueItemName(String n) {
+    return 'Name of item $n';
+  }
+
+  @override
+  String expenseItzIssueItemPrice(String item) {
+    return 'Price of: $item';
+  }
+
+  @override
+  String expenseItzIssueItemQuantity(String item) {
+    return 'Quantity of: $item';
+  }
+
+  @override
+  String expenseItzIssueItemMembers(String item) {
+    return 'Not assigned to any member: $item';
+  }
+
+  @override
+  String expenseItzUnassignedWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items are not assigned to any member yet',
+      one: '1 item is not assigned to any member yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expenseItzItemExpandSpoken(String item) {
+    return 'Open $item';
+  }
+
+  @override
+  String expenseItzItemCollapseSpoken(String item) {
+    return 'Close $item';
+  }
+
+  @override
+  String get expenseItzItemNeedsFixing => 'This item needs fixing';
+
+  @override
+  String get expenseItzWhoShared => 'Who shared?';
+
+  @override
+  String get expenseItzPickerModeEqual => 'Equal';
+
+  @override
+  String get expenseItzPickerModeQuantity => 'By quantity';
+
+  @override
+  String expenseItzPickerDistributed(String x, String n) {
+    return 'Assigned $x of $n';
+  }
+
+  @override
+  String expenseItzPickerQtyLine(String qty, String price) {
+    return 'Quantity $qty × $price';
+  }
+
+  @override
+  String get expenseItzPickerClearAll => 'Clear all';
+
+  @override
+  String expenseItzPickerSelectedNames(String names) {
+    return '$names';
+  }
+
+  @override
+  String get expenseItzPersonByPersonHint =>
+      'Add each person\'s items. For a shared item, use “Copy an existing item”.';
+
+  @override
+  String expenseItzAddItemFor(String name) {
+    return 'Add an item for $name';
+  }
+
+  @override
+  String get expenseItzCopyItem => 'Copy an existing item';
+
+  @override
+  String expenseItzCopyItemSpoken(String item, String name) {
+    return 'Add “$item” to $name';
+  }
+
+  @override
+  String expenseItzPersonRemoveItem(String item, String name) {
+    return 'Remove “$item” from $name';
+  }
+
+  @override
+  String expenseItzMembersWithoutItems(String n) {
+    return 'Members with no items ($n)';
+  }
+
+  @override
+  String get expenseItzPersonNoItemsLine => 'No items';
+
+  @override
+  String get expenseFormSplitSubtitleAll => 'Equally among everyone';
+
+  @override
+  String get expenseFormSplitSubtitleSelected => 'Equally among chosen people';
+
+  @override
+  String get expenseFormSplitSubtitleExact => 'A set amount each';
+
+  @override
+  String get expenseFormSplitSubtitleItemized => 'Each item has its people';
+
+  @override
+  String get expenseFormChange => 'Change';
+
+  @override
+  String get expenseFormSplitSubtitleShares =>
+      'Shares each, optionally by days present';
+
+  @override
+  String get sharesPeopleTitle => 'People';
+
+  @override
+  String get sharesEditPeople => 'Edit people';
+
+  @override
+  String get sharesPickerTitle => 'Who shares this?';
+
+  @override
+  String get sharesHint => 'More shares means a bigger part.';
+
+  @override
+  String get sharesNeedPeople => 'Pick at least one person.';
+
+  @override
+  String get sharesUnitsOne => '1 share';
+
+  @override
+  String get sharesUnitsTwo => '2 shares';
+
+  @override
+  String sharesUnitsFew(String count) {
+    return '$count shares';
+  }
+
+  @override
+  String sharesUnitsMany(String count) {
+    return '$count shares';
+  }
+
+  @override
+  String get sharesStepperLabel => 'Shares';
+
+  @override
+  String get sharesStepperMinus => 'Fewer shares';
+
+  @override
+  String get sharesStepperPlus => 'More shares';
+
+  @override
+  String get sharesPeriodTitle => 'Billing period';
+
+  @override
+  String get sharesPeriodSubtitle =>
+      'Use it when someone stayed for part of it only';
+
+  @override
+  String get sharesPeriodPick => 'Choose the period';
+
+  @override
+  String get sharesPeriodChange => 'Change the period';
+
+  @override
+  String sharesRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String sharesPeriodLine(String range) {
+    return 'Billing period: $range';
+  }
+
+  @override
+  String get sharesDaysPresent => 'Days present';
+
+  @override
+  String get sharesFullPeriod => 'Full period';
+
+  @override
+  String get sharesPresencePick => 'Set days present';
+
+  @override
+  String get sharesPresenceReset => 'Back to the full period';
+
+  @override
+  String sharesPresenceFor(String name) {
+    return 'Days present for $name';
+  }
+
+  @override
+  String sharesDaysPresentLine(String range) {
+    return 'Days present: $range';
+  }
+
+  @override
+  String get sharesErrUnits => 'Shares must be from 1 to 100.';
+
+  @override
+  String get sharesErrPresence =>
+      'Days present must fall inside the billing period.';
+
+  @override
+  String get sharesErrPeriod =>
+      'The billing period is not valid. Pick other first and last days.';
+
+  @override
+  String sharesRowSpoken(String name, String units, String amount) {
+    return '$name, $units, share $amount';
+  }
+
+  @override
+  String sharesRowSpokenNoAmount(String name, String units) {
+    return '$name, $units';
+  }
+
+  @override
+  String sharesHistoryRow(String name, String units, String range) {
+    return '$name · $units · $range';
+  }
+
+  @override
+  String sharesHistoryRowNoRange(String name, String units) {
+    return '$name · $units';
+  }
+
+  @override
+  String get membersActionDefaultShare => 'Default share';
+
+  @override
+  String get membersActionDefaultShareHint =>
+      'Used automatically when splitting by shares';
+
+  @override
+  String membersDefaultShareCurrent(String units) {
+    return 'Now: $units';
+  }
+
+  @override
+  String memberDefaultShareTitle(String name) {
+    return 'Default share of $name';
+  }
+
+  @override
+  String get memberDefaultShareBody =>
+      'It is filled in when you split by shares, and you can change it on each expense.';
+
+  @override
+  String get memberDefaultShareClear => 'Clear the default share';
+
+  @override
+  String get poolBalanceLabel => 'Pool balance';
+
+  @override
+  String get budgetSectionTitle => 'Budget';
+
+  @override
+  String get budgetSectionHint =>
+      'Set a trip budget and follow your spending. It\'s for tracking only and changes no one\'s balance.';
+
+  @override
+  String get budgetAmountLabel => 'Budget amount';
+
+  @override
+  String get budgetAmountError => 'Enter an amount above zero';
+
+  @override
+  String get budgetStartLabel => 'Trip start (optional)';
+
+  @override
+  String get budgetEndLabel => 'Trip end (optional)';
+
+  @override
+  String get budgetDateNotSet => 'Not set';
+
+  @override
+  String get budgetDateClear => 'Clear date';
+
+  @override
+  String get budgetTopUpLabel => 'Add to the budget';
+
+  @override
+  String get budgetTopUpAction => 'Add';
+
+  @override
+  String get budgetTopUpHint =>
+      'The amount is added to the budget above. Tap Save to keep it.';
+
+  @override
+  String get budgetTopUpError =>
+      'Enter an amount above zero that keeps the budget within the limit';
+
+  @override
+  String get budgetClear => 'Remove budget';
+
+  @override
+  String get budgetCardTitle => 'Budget left';
+
+  @override
+  String budgetSpentOf(String spent, String budget) {
+    return '$spent spent of $budget';
+  }
+
+  @override
+  String budgetProgress(String percent) {
+    return '$percent of the budget';
+  }
+
+  @override
+  String budgetOverBy(String amount) {
+    return 'Over budget by $amount';
+  }
+
+  @override
+  String get budgetOpenDetails => 'Budget details';
+
+  @override
+  String get budgetScreenTitle => 'Budget';
+
+  @override
+  String get budgetDailyAverage => 'Average spent per day';
+
+  @override
+  String budgetOverDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'over $count days',
+      one: 'over 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetPerDayLeft => 'You can spend per day';
+
+  @override
+  String budgetDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetCostPerHead => 'Budget per person (estimate)';
+
+  @override
+  String get budgetCostPerHeadHint =>
+      'An estimate only: each person\'s real share depends on how each expense is split.';
+
+  @override
+  String get budgetPerDayTitle => 'Spending per day';
+
+  @override
+  String get budgetNoExpenses => 'No expenses yet.';
+
+  @override
+  String get avatarPickerTitle => 'Choose an avatar';
+
+  @override
+  String get avatarButton => 'Avatar';
+
+  @override
+  String get avatarNone => 'No avatar (initial)';
+
+  @override
+  String avatarChangeFor(String name) {
+    return 'Change $name\'s avatar';
+  }
+
+  @override
+  String get avatarHintChips => 'Tap a name to choose an avatar';
+
+  @override
+  String get avatarYoursInProfile => 'Change yours in your profile';
+
+  @override
+  String get avatarFromTheirAccount => 'The avatar comes from their account';
+
+  @override
+  String get avatarPerson01 => 'Woman with wavy black hair and a coral beret';
+
+  @override
+  String get avatarPerson02 => 'Woman in a coral hijab';
+
+  @override
+  String get avatarPerson03 =>
+      'Man with curly auburn hair and a navy turtleneck';
+
+  @override
+  String get avatarPerson04 => 'Man with a straw hat and a blue shirt';
+
+  @override
+  String get avatarPerson05 => 'Man with curly black hair and a beard';
+
+  @override
+  String get avatarPerson06 => 'Woman with a short copper bob and glasses';
+
+  @override
+  String get avatarPerson07 => 'Woman in a teal hijab and glasses';
+
+  @override
+  String get avatarPerson08 => 'Woman with a pink turban and gold hoops';
+
+  @override
+  String get avatarPerson09 => 'Woman in a lilac hijab';
+
+  @override
+  String get avatarPerson10 => 'Woman in a navy hijab';
+
+  @override
+  String get avatarPerson11 => 'Woman in a dotted pink hijab';
+
+  @override
+  String get avatarPerson12 => 'Woman with curly hair and a green top';
+
+  @override
+  String get avatarPerson13 => 'Woman with a top bun and glasses';
+
+  @override
+  String get avatarPerson14 => 'Man with very short hair and a coral hoodie';
+
+  @override
+  String get avatarPerson15 => 'Man with side-parted hair and a blue shirt';
+
+  @override
+  String get avatarPerson16 => 'Man with a shaved head, a beard and glasses';
+
+  @override
+  String get avatarPerson17 => 'Man with a white cap and a beard';
+
+  @override
+  String get avatarPerson18 => 'Woman with long straight hair';
+
+  @override
+  String get avatarPerson19 => 'Man with curly brown hair and a sweater';
+
+  @override
+  String get avatarPerson20 => 'Man with headphones';
+
+  @override
+  String get settleRemindersTitle => 'Settle-up reminders';
+
+  @override
+  String get settleRemindersHint => 'When a group is still not settled';
+
+  @override
+  String get settleRemindersBlocked =>
+      'Reminders are off on this phone. Switch this on; if your phone doesn\'t ask, allow them in its settings.';
+
+  @override
+  String get settleRemindersGroupTitle => 'Remind me about this group';
+
+  @override
+  String get settleRemindersAsk => 'Want a reminder if this is still open?';
+
+  @override
+  String get settleRemindersAllow => 'Turn on reminders';
+
+  @override
+  String get settleRemindersLater => 'Not now';
+
+  @override
+  String settleReminderTrip(String name) {
+    return '$name isn\'t settled yet 🌴';
+  }
+
+  @override
+  String settleReminderOuting(String name) {
+    return '$name isn\'t settled yet 🍽️';
+  }
+
+  @override
+  String settleReminderHousing(String name) {
+    return '$name isn\'t settled yet 🏠';
+  }
+
+  @override
+  String settleReminderOther(String name) {
+    return '$name isn\'t settled yet 🧾';
+  }
+
+  @override
+  String get settleReminderTwo => '2 groups aren\'t settled yet';
+
+  @override
+  String settleReminderFew(String count) {
+    return '$count groups aren\'t settled yet';
+  }
+
+  @override
+  String settleReminderMany(String count) {
+    return '$count groups aren\'t settled yet';
+  }
+
+  @override
+  String get settleReminderBody => 'Open to see the balances';
+
+  @override
+  String get forceUpdateTitle => 'Update required';
+
+  @override
+  String get forceUpdateBody =>
+      'A new version of Qassemha is available. Please update to keep using the app.';
+
+  @override
+  String get forceUpdateAction => 'Update now';
 }

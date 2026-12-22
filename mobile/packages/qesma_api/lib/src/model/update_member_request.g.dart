@@ -8,6 +8,14 @@ part of 'update_member_request.dart';
 
 class _$UpdateMemberRequest extends UpdateMemberRequest {
   @override
+  final String? avatarKey;
+  @override
+  final bool? clearAvatarKey;
+  @override
+  final bool? clearDefaultShareUnits;
+  @override
+  final int? defaultShareUnits;
+  @override
   final String? displayName;
   @override
   final String? role;
@@ -18,7 +26,14 @@ class _$UpdateMemberRequest extends UpdateMemberRequest {
           [void Function(UpdateMemberRequestBuilder)? updates]) =>
       (UpdateMemberRequestBuilder()..update(updates))._build();
 
-  _$UpdateMemberRequest._({this.displayName, this.role, this.status})
+  _$UpdateMemberRequest._(
+      {this.avatarKey,
+      this.clearAvatarKey,
+      this.clearDefaultShareUnits,
+      this.defaultShareUnits,
+      this.displayName,
+      this.role,
+      this.status})
       : super._();
   @override
   UpdateMemberRequest rebuild(
@@ -33,6 +48,10 @@ class _$UpdateMemberRequest extends UpdateMemberRequest {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is UpdateMemberRequest &&
+        avatarKey == other.avatarKey &&
+        clearAvatarKey == other.clearAvatarKey &&
+        clearDefaultShareUnits == other.clearDefaultShareUnits &&
+        defaultShareUnits == other.defaultShareUnits &&
         displayName == other.displayName &&
         role == other.role &&
         status == other.status;
@@ -41,6 +60,10 @@ class _$UpdateMemberRequest extends UpdateMemberRequest {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, avatarKey.hashCode);
+    _$hash = $jc(_$hash, clearAvatarKey.hashCode);
+    _$hash = $jc(_$hash, clearDefaultShareUnits.hashCode);
+    _$hash = $jc(_$hash, defaultShareUnits.hashCode);
     _$hash = $jc(_$hash, displayName.hashCode);
     _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
@@ -51,6 +74,10 @@ class _$UpdateMemberRequest extends UpdateMemberRequest {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'UpdateMemberRequest')
+          ..add('avatarKey', avatarKey)
+          ..add('clearAvatarKey', clearAvatarKey)
+          ..add('clearDefaultShareUnits', clearDefaultShareUnits)
+          ..add('defaultShareUnits', defaultShareUnits)
           ..add('displayName', displayName)
           ..add('role', role)
           ..add('status', status))
@@ -61,6 +88,25 @@ class _$UpdateMemberRequest extends UpdateMemberRequest {
 class UpdateMemberRequestBuilder
     implements Builder<UpdateMemberRequest, UpdateMemberRequestBuilder> {
   _$UpdateMemberRequest? _$v;
+
+  String? _avatarKey;
+  String? get avatarKey => _$this._avatarKey;
+  set avatarKey(String? avatarKey) => _$this._avatarKey = avatarKey;
+
+  bool? _clearAvatarKey;
+  bool? get clearAvatarKey => _$this._clearAvatarKey;
+  set clearAvatarKey(bool? clearAvatarKey) =>
+      _$this._clearAvatarKey = clearAvatarKey;
+
+  bool? _clearDefaultShareUnits;
+  bool? get clearDefaultShareUnits => _$this._clearDefaultShareUnits;
+  set clearDefaultShareUnits(bool? clearDefaultShareUnits) =>
+      _$this._clearDefaultShareUnits = clearDefaultShareUnits;
+
+  int? _defaultShareUnits;
+  int? get defaultShareUnits => _$this._defaultShareUnits;
+  set defaultShareUnits(int? defaultShareUnits) =>
+      _$this._defaultShareUnits = defaultShareUnits;
 
   String? _displayName;
   String? get displayName => _$this._displayName;
@@ -81,6 +127,10 @@ class UpdateMemberRequestBuilder
   UpdateMemberRequestBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _avatarKey = $v.avatarKey;
+      _clearAvatarKey = $v.clearAvatarKey;
+      _clearDefaultShareUnits = $v.clearDefaultShareUnits;
+      _defaultShareUnits = $v.defaultShareUnits;
       _displayName = $v.displayName;
       _role = $v.role;
       _status = $v.status;
@@ -105,6 +155,10 @@ class UpdateMemberRequestBuilder
   _$UpdateMemberRequest _build() {
     final _$result = _$v ??
         _$UpdateMemberRequest._(
+          avatarKey: avatarKey,
+          clearAvatarKey: clearAvatarKey,
+          clearDefaultShareUnits: clearDefaultShareUnits,
+          defaultShareUnits: defaultShareUnits,
           displayName: displayName,
           role: role,
           status: status,

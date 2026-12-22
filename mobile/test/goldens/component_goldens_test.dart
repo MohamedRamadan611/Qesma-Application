@@ -58,7 +58,7 @@ void main() {
             ]) ...[
               AppCard(
                 child: Row(children: [
-                  MemberAvatar(memberId: id, name: name, size: 44),
+                  MemberAvatar(memberId: id, name: name, avatarKey: null, size: 44),
                   const SizedBox(width: 12),
                   Expanded(child: Text(name, style: Theme.of(context).textTheme.titleMedium)),
                   BalanceStatusChip(net),
