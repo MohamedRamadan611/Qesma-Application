@@ -8,12 +8,12 @@ Re-read Apple's App Review Guidelines on the day you submit: they change.
 - [x] `docs/ios-release.md`: age rating 18+, availability Egypt only, review notes mention the update check, privacy-page warning.
 - [x] Decision Log A211 in `docs/PROJECT_SPEC.md`.
 - [x] `test/guards/ios_release_guard_test.dart` passes on Windows checkouts (CRLF).
-- [ ] Commit and push, then run the **iOS build** workflow (GitHub → Actions → iOS build → Run workflow) to prove the project compiles.
+- [ ] Run the **iOS build** workflow to prove the project compiles: open a pull request from `release/flutter-standalone-iOS` to `main` (the Run workflow button appears only once `ios.yml` is on `main`).
 
 ## Step 2 — Public pages (owner, needed by Apple and by Google Play today)
-- [ ] Republish the Google Sites privacy page from `docs/legal/privacy.md` (the live page is still the 30 November version).
+- [x] Republish the Google Sites privacy page from `docs/legal/privacy.md` (live: 21 December 2026 version).
 - [ ] Google Play Console → App content → **Data safety**: add what Firebase's Play guidance lists for Remote Config and App Check (firebase.google.com/docs/android/play-data-disclosure), so the form matches the policy.
-- [ ] Create a **support page** (same Google Sites, contact Qassemha.App@gmail.com).
+- [ ] Create a **support page** on the same Google Sites from `docs/legal/support.md`.
 
 ## Step 3 — Apple Developer account (owner, can run in parallel with step 2)
 - [ ] Enroll in the Apple Developer Program ($99/year). Individual: your legal name shows as the seller. Organization: needs a D-U-N-S number.
