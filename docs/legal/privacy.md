@@ -57,14 +57,14 @@ Group and member names, expenses, amounts and payments, your name, and optional 
 - The request carries a Firebase App Check token showing it comes from the app; Google processes technical device data for this.
 - **The app uses Gemini's free tier, so Google may use the photo and the result to improve its products, and human reviewers may read them. Do not photograph anything private, such as a bank card or ID.**
 - Qassemha does not keep the photo. Your phone stores only your consent, its date and the scan count.
-- You can turn it off in Profile → Receipt scanning, and you can always type items yourself.
+- You can turn it off in Account → Receipt scanning, and you can always type items yourself.
 
 ## Update check
 - Each time you open the app, it asks Google's Firebase Remote Config whether an update is required. The request carries technical data only: a random installation ID created by Firebase, the app version, the operating system version, and the device's language, country and time zone.
 - Your name, groups and amounts are never sent. This data is not linked to you and is not used for ads or tracking.
 
 ## Settle-up reminders
-If a group is still not settled, the app may remind you on your phone. Reminders are prepared on the phone itself and no data leaves it. A reminder shows only the group's name or the number of groups, never amounts or member names, and may appear on your lock screen. Turn it off in Profile → Settle-up reminders, or for one group in Edit group.
+If a group is still not settled, the app may remind you on your phone. Reminders are prepared on the phone itself and no data leaves it. A reminder shows only the group's name or the number of groups, never amounts or member names, and may appear on your lock screen. Turn it off in Account → Settle-up reminders, or for one group in Edit group.
 
 ## Deleting your data
 Clearing the app's data or uninstalling removes what is on your phone. Delete saved or shared backups and Google's or iCloud's automatic backup yourself. We cannot delete what Google received; see Google's privacy policy.
