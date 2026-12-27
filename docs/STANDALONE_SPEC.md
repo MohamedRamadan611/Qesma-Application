@@ -16,6 +16,7 @@ The first public release is a **standalone Android app for one organizer**: no d
 | **Update 1** | Voice entry | SA14 |
 | **Fair-share & budget** (run before SA13) | SHARES split with proration by days present (section 19); trip budget (section 20) | BSA3, SA18–SA20 |
 | **Avatars & reminders** (run before SA13) | Member avatars (section 21); local "not settled" reminders (section 22) | BSA4, SA21–SA23 |
+| **Item split picker** | Split one item by slices next to equal and by quantity (section 23) | BSA5, SA24, SA25 |
 | **Server phase** (not written yet) | To-buy checklist (members claim items); multi-user features (invites, join, roles management, settlement confirm/dispute, remind, notifications, activity, push B18/FL17, FL15, FL16, B19/FL18); "upload my local data" import endpoint and the `RemoteRepository` switch; server endpoints for My share and recap | later |
 
 Out of the standalone release (not built): accounts and sign-in, any server call except the OCR request (section 13) and, in update 1, the speech service (section 14), analytics, crash reporting, ads, web, multi-currency conversion, percent splits, refunds, user-defined categories, offline queue (the app is offline by design), exports other than the backup (section 6).
@@ -221,6 +222,7 @@ SA4 adds a **per-mode allow-list**: in local mode the server-only features (`inv
 | Trip budget | 20 | A190, A191, A199 | BSA3, SA18 (schema), SA20 |
 | Member avatars | 21 | A201, A202 | BSA4, SA21, SA22 |
 | "Not settled" reminders | 22 | A203–A206 | SA23 |
+| Item split by slices | 23 | A212–A215 | BSA5, SA24, SA25 |
 | Release, privacy | all | — | SA13 |
 
 ## 18. Itemized bill v2: discount, quantity, charges as amounts (BSA2, SA15–SA17)
@@ -235,7 +237,7 @@ Owner decisions of 2026-11-20 (A171–A176). Section 7.4 of `PROJECT_SPEC.md` is
 - **Delivery** (A180, V22 / schema 9) is an optional `deliveryMinor`: an integer from 0 to the A43 cap (absent or 0 = none). It is an **amount only**, never a percentage. A negative value or one above the cap is `VALIDATION_ERROR`. It is allowed on ITEMIZED expenses only. Responses carry `deliveryMinor` on the charges, on the preview and on every share of an itemized expense (0 when there is none).
 
 ### 18.2 Algorithm (replaces 7.4 steps 2–5)
-1. **Item shares:** unchanged. Each line is split equally among its assignees with LRM. This gives `itemsMinor[m]` and `subtotal`.
+1. **Item shares:** unchanged. Each line is split equally among its assignees with LRM (a line with slices uses the slices as weights: section 23). This gives `itemsMinor[m]` and `subtotal`.
 2. **Discount:**
    - `discountTotal = round_half_up(subtotal × bps / 10000)` or the given amount.
    - It must satisfy `0 < discountTotal < subtotal`, otherwise `VALIDATION_ERROR`.
@@ -389,3 +391,34 @@ Decision Log A203–A206; dependencies and permissions ADR-013.
 7. **Tap:** one group opens its balances tab; several open the groups list; also when the app was closed. Over unsaved input, a sheet or a dialog, the tap only brings the app forward (A208).
 8. **Controls:** A205. Schema (drift 14): `expense_groups.reminders_muted`, `local_meta.reminders_enabled`, `local_meta.reminder_permission_asked`; the mute is in the backup (optional on import), device settings follow `archive_retention_days`.
 9. **Test cases (planner, tests first):** dates 2/4/6/8/10 and nothing after; trip end in the future; a new change restarts; two groups one day apart keep the 2-day gap; settled, archived and muted excluded; non-empty pool counts as open; global switch off schedules nothing.
+
+## 23. Item split by slices (BSA5, SA24, SA25)
+
+Owner decisions of 2026-12-27 (A212–A215). Design: `design/ITEM_SPLIT_PICKER.md`. Items without slices compute, store and hash exactly as before.
+
+### 23.1 Input
+- An item may carry `slicesPerUnit` (integer 2..16) together with `assigneeSlices[] { memberId, slices }`: both or neither.
+- `slices` is a whole number ≥ 1. Someone who ate nothing is not listed (and is not an assignee).
+- `assigneeMemberIds` stays required. On a sliced item it names exactly the members of `assigneeSlices`, each once.
+- **All slices are assigned:** Σ `slices` == `slicesPerUnit × quantity`. Fewer or more is `VALIDATION_ERROR`. A legacy `amountMinor` line counts as quantity 1.
+- Responses and revision snapshots carry both fields, null when the item is not sliced; `assigneeSlices` is in member `sort_order`.
+- The request hash includes the two fields only when present (A166 pattern); the order of `assigneeSlices` has no meaning.
+
+### 23.2 Algorithm
+Only step 1 of 18.2 changes: a sliced line is allocated by LRM with weights = `slices` instead of 1 each (ties to the lower `sort_order`). Discount, service, tax, delivery and adjustment are untouched.
+
+### 23.3 Storage
+- `expense_items.slices_per_unit` (NULL or 2..16) and `expense_item_assignees.slices` (NULL or ≥ 1). Java: next free Flyway version (V25 at the time of writing). App: drift schema 15.
+- The cross-table rules (slices set exactly on the assignees of a sliced item; the sum) stay in the validator and the engine, as in A196.
+- Backup: both fields are optional on import (absent = not sliced).
+
+### 23.4 Test vectors (shared, `fixtures/engine/`)
+Members A, B, C, D in `sort_order`.
+
+| # | Input | Expected |
+|---|---|---|
+| V29 | Pizza 1 × 255.00, 8 slices, 3/2/2/1 | Owed **95.63 / 63.75 / 63.75 / 31.87** (the leftover piaster goes to A on a .5 tie with D) |
+| V30 | Pizza 2 × 255.00, 8 slices per unit, 6/4/4/2 | Owed **191.25 / 127.50 / 127.50 / 63.75**, total **510.00** |
+| V31 | V29 plus Pepsi 2 × 25.00 shared equally by all four; service 12% | Items 108.13 / 76.25 / 76.25 / 44.37 = 305.00. Service 36.60 → 12.98 / 9.15 / 9.15 / 5.32. Owed **121.11 / 85.40 / 85.40 / 49.69**, total **341.60** |
+| V32 | V29 with counts 3/2/2 (7 of 8); 3/2/2/2 (9 of 8); 3/3/2/0 (a zero count) | `VALIDATION_ERROR` each |
+| V33 | `slicesPerUnit` 1; 17; size without counts; counts without a size; a member listed twice; counts for other members than `assigneeMemberIds` | `VALIDATION_ERROR` each |

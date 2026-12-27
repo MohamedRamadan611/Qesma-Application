@@ -89,19 +89,46 @@ final class TaxSpec {
   int get hashCode => Object.hash(bps, amountMinor, base);
 }
 
-/// One bill line: `quantity x unitAmountMinor`, split equally among its assignees (A172).
+/// How many slices of a sliced item one assignee had (A212).
+final class AssigneeSlices {
+  const AssigneeSlices(this.memberId, this.slices);
+
+  final String memberId;
+  final int slices;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AssigneeSlices && other.memberId == memberId && other.slices == slices;
+
+  @override
+  int get hashCode => Object.hash(memberId, slices);
+
+  @override
+  String toString() => '$memberId: $slices';
+}
+
+/// One bill line: `quantity x unitAmountMinor`, split among its assignees (A172): equally, or by slices when
+/// [slicesPerUnit] and [assigneeSlices] are set (A212, STANDALONE_SPEC 23); both null = equal.
 final class Item {
-  /// A legacy line given by its amount: quantity 1.
+  /// A legacy line given by its amount: quantity 1, split equally.
   const Item(this.name, int amountMinor, this.assigneeMemberIds)
       : quantity = 1,
-        unitAmountMinor = amountMinor;
+        unitAmountMinor = amountMinor,
+        slicesPerUnit = null,
+        assigneeSlices = null;
 
-  const Item.unit(this.name, this.quantity, this.unitAmountMinor, this.assigneeMemberIds);
+  const Item.unit(this.name, this.quantity, this.unitAmountMinor, this.assigneeMemberIds,
+      {this.slicesPerUnit, this.assigneeSlices});
 
   /// The request shape rule (A172, A177): either a legacy [amountMinor] (quantity 1, no [quantity]), or
-  /// [unitAmountMinor] with an optional [quantity] (default 1). Ranges are checked by [ItemizedCalculator.calculate].
+  /// [unitAmountMinor] with an optional [quantity] (default 1). Ranges are checked by [ItemizedCalculator.calculate],
+  /// the optional slices by [slicesByMember].
   factory Item.of(String name, List<String> assigneeMemberIds,
-      {int? amountMinor, int? unitAmountMinor, int? quantity}) {
+      {int? amountMinor,
+      int? unitAmountMinor,
+      int? quantity,
+      int? slicesPerUnit,
+      List<AssigneeSlices>? assigneeSlices}) {
     if (amountMinor != null && unitAmountMinor != null) {
       throw EngineException.invalid('An item has either amountMinor or unitAmountMinor, not both');
     }
@@ -109,22 +136,65 @@ final class Item {
       if (quantity != null) {
         throw EngineException.invalid('quantity goes with unitAmountMinor, not with amountMinor');
       }
-      return Item.unit(name, 1, amountMinor, assigneeMemberIds);
+      return Item.unit(name, 1, amountMinor, assigneeMemberIds,
+          slicesPerUnit: slicesPerUnit, assigneeSlices: assigneeSlices);
     }
     if (unitAmountMinor == null) {
       throw EngineException.invalid('An item needs amountMinor or unitAmountMinor');
     }
-    return Item.unit(name, quantity ?? 1, unitAmountMinor, assigneeMemberIds);
+    return Item.unit(name, quantity ?? 1, unitAmountMinor, assigneeMemberIds,
+        slicesPerUnit: slicesPerUnit, assigneeSlices: assigneeSlices);
   }
 
   /// Item quantity bounds (A172).
   static const int minQuantity = 1;
   static const int maxQuantity = 999;
 
+  /// Slices per unit bounds (A214).
+  static const int minSlicesPerUnit = 2;
+  static const int maxSlicesPerUnit = 16;
+
   final String name;
   final int quantity;
   final int unitAmountMinor;
   final List<String> assigneeMemberIds;
+  final int? slicesPerUnit;
+  final List<AssigneeSlices>? assigneeSlices;
+
+  /// The slice rules (STANDALONE_SPEC 23.1, A213, A214): size and counts together or not at all, size 2..16, every
+  /// count at least 1, exactly the assignees and each once, and all `slicesPerUnit x quantity` slices given.
+  /// Returns the slices by member id, or null when the item is not sliced. Port of the Java `Item.slicesByMember`.
+  Map<String, int>? slicesByMember() {
+    final size = slicesPerUnit;
+    final counts = assigneeSlices;
+    if (size == null && counts == null) return null;
+    if (size == null || counts == null) {
+      throw EngineException.invalid('slicesPerUnit and assigneeSlices must both be set or both be absent');
+    }
+    if (size < minSlicesPerUnit || size > maxSlicesPerUnit) {
+      throw EngineException.invalid('slicesPerUnit must be between $minSlicesPerUnit and $maxSlicesPerUnit');
+    }
+    final byMember = <String, int>{};
+    var given = 0;
+    for (final s in counts) {
+      if (s.slices < 1) {
+        throw EngineException.invalid('Every slices count must be at least 1');
+      }
+      if (byMember.containsKey(s.memberId)) {
+        throw EngineException.invalid('Duplicate member in assigneeSlices');
+      }
+      byMember[s.memberId] = s.slices;
+      given = Exact.add(given, s.slices);
+    }
+    final ids = assigneeMemberIds.toSet();
+    if (ids.length != byMember.length || !ids.every(byMember.containsKey)) {
+      throw EngineException.invalid('assigneeSlices must name exactly the members of assigneeMemberIds');
+    }
+    if (given != Exact.multiply(size, quantity)) {
+      throw EngineException.invalid('The slices must add up to slicesPerUnit x quantity');
+    }
+    return byMember;
+  }
 
   /// The line amount, computed exactly; overflow is a VALIDATION_ERROR (A13).
   int get amountMinor => Exact.multiply(quantity, unitAmountMinor);
@@ -135,13 +205,18 @@ final class Item {
       other.name == name &&
       other.quantity == quantity &&
       other.unitAmountMinor == unitAmountMinor &&
-      listEquals(other.assigneeMemberIds, assigneeMemberIds);
+      listEquals(other.assigneeMemberIds, assigneeMemberIds) &&
+      other.slicesPerUnit == slicesPerUnit &&
+      (other.assigneeSlices == null) == (assigneeSlices == null) &&
+      listEquals(other.assigneeSlices ?? const [], assigneeSlices ?? const []);
 
   @override
-  int get hashCode => Object.hash(name, quantity, unitAmountMinor, Object.hashAll(assigneeMemberIds));
+  int get hashCode => Object.hash(name, quantity, unitAmountMinor, Object.hashAll(assigneeMemberIds), slicesPerUnit,
+      Object.hashAll(assigneeSlices ?? const []));
 
   @override
-  String toString() => 'Item($name, $quantity x $unitAmountMinor, $assigneeMemberIds)';
+  String toString() => 'Item($name, $quantity x $unitAmountMinor, $assigneeMemberIds'
+      '${slicesPerUnit == null ? '' : ', slices of $slicesPerUnit: $assigneeSlices'})';
 }
 
 /// [members] is the group roster (provides sortOrder for every id that may appear); [adjustmentMinor] is a signed
@@ -288,12 +363,13 @@ abstract final class ItemizedCalculator {
       throw EngineException.invalid('deliveryMinor must be between 0 and ${Limits.maxAmountMinor}');
     }
 
-    // Step 1: item shares, equal LRM among each item's assignees.
+    // Step 1: item shares, LRM among each item's assignees: weight 1 each, or their slices (A212).
     final itemsMinor = List<int>.filled(n, 0);
     final hasItem = List<bool>.filled(n, false);
     var subtotal = 0;
     for (final item in input.items) {
       final line = _lineAmount(item);
+      final slices = item.slicesByMember();
       final ids = item.assigneeMemberIds;
       if (ids.isEmpty) {
         throw EngineException.invalid('Every item needs at least one assignee');
@@ -312,7 +388,8 @@ abstract final class ItemizedCalculator {
         hasItem[i] = true;
       }
       idx.sort();
-      final shares = Lrm.allocate(line, List<int>.filled(idx.length, 1), [for (final i in idx) sortOrders[i]]);
+      final shares = Lrm.allocate(line, [for (final i in idx) slices == null ? 1 : slices[roster[i].id]!],
+          [for (final i in idx) sortOrders[i]]);
       for (var k = 0; k < idx.length; k++) {
         itemsMinor[idx[k]] = Exact.add(itemsMinor[idx[k]], shares[k]);
       }

@@ -1,6 +1,7 @@
 import 'package:built_collection/built_collection.dart';
 import 'package:drift/drift.dart';
 import 'package:qesma_api/qesma_api.dart';
+import 'package:qesma_engine/qesma_engine.dart' show AssigneeSlices;
 
 import '../db/daos/expenses_dao.dart';
 import '../db/local_database.dart';
@@ -251,6 +252,14 @@ final class ExpenseService {
               'amountMinor': i.amountMinor,
               if (i.quantity != 1) 'quantity': i.quantity,
               'assigneeMemberIds': [...i.assigneeMemberIds]..sort(),
+              // BSA5 (A212): hashed only when present, so a pre-SA24 key keeps its hash; order is not meaning.
+              if (i.assigneeSlices != null) ...{
+                'slicesPerUnit': i.slicesPerUnit,
+                'assigneeSlices': [
+                  for (final s in [...i.assigneeSlices!]..sort((a, b) => a.memberId.compareTo(b.memberId)))
+                    {'memberId': s.memberId, 'slices': s.slices},
+                ],
+              },
             },
         ],
         'serviceBps': v.serviceBps,
@@ -338,9 +347,11 @@ final class ExpenseService {
           sortOrder: position++,
           quantity: input.quantity,
           unitAmountMinor: input.unitAmountMinor,
+          slicesPerUnit: input.slicesPerUnit,
         ));
+        final slices = {for (final s in input.assigneeSlices ?? const <AssigneeSlices>[]) s.memberId: s.slices};
         for (final memberId in input.assigneeMemberIds.toSet()) {
-          assignees.add(AssigneeRow(itemId: itemId, memberId: memberId));
+          assignees.add(AssigneeRow(itemId: itemId, memberId: memberId, slices: slices[memberId]));
         }
       }
     }

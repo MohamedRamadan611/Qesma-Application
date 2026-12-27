@@ -39,6 +39,18 @@ class ExpenseSnapshotUpgradeTest {
     }
 
     @Test
+    void aPreBsa5ItemReadsBackAsNotSlicedAndASlicedItemIsUntouched() throws Exception {
+        JsonNode upgraded = ExpenseService.upgradeSnapshot(MAPPER.readTree("""
+                {"items":[{"name":"Old","quantity":1,"unitAmountMinor":100,"amountMinor":100},
+                          {"name":"New","quantity":1,"unitAmountMinor":100,"amountMinor":100,"slicesPerUnit":8,
+                           "assigneeSlices":[{"memberId":"a","slices":8}]}],"shares":[],"charges":null}"""));
+        assertThat(upgraded.at("/items/0/slicesPerUnit").isNull()).isTrue();
+        assertThat(upgraded.at("/items/0/assigneeSlices").isNull()).isTrue();
+        assertThat(upgraded.at("/items/1/slicesPerUnit").asInt()).isEqualTo(8);
+        assertThat(upgraded.at("/items/1/assigneeSlices/0/slices").asInt()).isEqualTo(8);
+    }
+
+    @Test
     void aPreBsa3SnapshotReadsBackWithNullSharesFieldsAndASharesSnapshotIsUntouched() throws Exception {
         JsonNode old = ExpenseService.upgradeSnapshot(MAPPER.readTree("""
                 {"splitType":"EQUAL","shares":[{"memberId":"a","owedMinor":100}],"charges":null}"""));

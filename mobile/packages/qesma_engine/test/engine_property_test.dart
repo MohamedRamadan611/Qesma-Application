@@ -145,6 +145,58 @@ void main() {
     }
   });
 
+  test('BSA5: sliced items keep every sum exact next to the other charges (STANDALONE_SPEC 23.2)', () {
+    for (var seed = 0; seed < 3000; seed++) {
+      final rnd = Random(seed);
+      final members = roster(2 + rnd.nextInt(7));
+      final size = 2 + rnd.nextInt(15);
+      final quantity = 1 + rnd.nextInt(5);
+      final eaters = members.take(1 + rnd.nextInt(min(members.length, size * quantity))).toList();
+      final counts = List<int>.filled(eaters.length, 1); // everyone listed gets one, the rest are dealt at random
+      for (var left = size * quantity - counts.length; left > 0; left--) {
+        counts[rnd.nextInt(counts.length)]++;
+      }
+      final items = [
+        ..._randomItems(rnd, members),
+        Item.unit('sliced', quantity, 1 + rnd.nextInt(50000), [for (final m in eaters) m.id],
+            slicesPerUnit: size,
+            assigneeSlices: [for (var i = 0; i < counts.length; i++) AssigneeSlices(eaters[i].id, counts[i])]),
+      ];
+      final subtotal = sumOf(items.map((i) => i.amountMinor));
+      final delivery = rnd.nextInt(10000);
+      final adjustment = rnd.nextInt(100);
+      final r = ItemizedCalculator.calculate(ItemizedInput.charges(members, items,
+          discount: rnd.nextBool() || subtotal < 2 ? null : ChargeSpec.amount(1 + _between(rnd, 0, subtotal - 2)),
+          service: rnd.nextBool() ? null : ChargeSpec.percent(rnd.nextInt(3001)),
+          tax: rnd.nextBool() ? null : TaxSpec(rnd.nextInt(3001)),
+          adjustmentMinor: adjustment,
+          deliveryMinor: delivery));
+      expect(r.subtotalMinor, subtotal, reason: 'seed $seed');
+      expect(r.totalMinor, subtotal - r.discountMinor + r.serviceMinor + r.taxMinor + delivery + adjustment,
+          reason: 'seed $seed');
+      expect(sumOf(r.members.map((m) => m.owedMinor)), r.totalMinor, reason: 'seed $seed');
+    }
+  });
+
+  test('BSA5: the same slices for everyone equal the equal split', () {
+    for (var seed = 0; seed < 2000; seed++) {
+      final rnd = Random(seed);
+      final members = roster(1 + rnd.nextInt(8));
+      final ids = [for (final m in members) m.id];
+      final size = 2 + rnd.nextInt(15);
+      final each = 1 + rnd.nextInt(20); // units per person
+      final unit = 1 + rnd.nextInt(50000);
+      final quantity = members.length * each;
+      expect(
+          ItemizedCalculator.calculate(ItemizedInput.charges(members, [
+            Item.unit('x', quantity, unit, ids,
+                slicesPerUnit: size, assigneeSlices: [for (final id in ids) AssigneeSlices(id, size * each)]),
+          ])),
+          ItemizedCalculator.calculate(ItemizedInput.charges(members, [Item.unit('x', quantity, unit, ids)])),
+          reason: 'seed $seed');
+    }
+  });
+
   test('a quantity line equals the same bill with its line as a legacy amount', () {
     for (var seed = 0; seed < 2000; seed++) {
       final rnd = Random(seed);

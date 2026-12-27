@@ -183,6 +183,15 @@ class ApiContractCoverageIT extends AbstractApiIT {
                 "splitType", "ITEMIZED", "items", List.of(Map.of("name", "X", "amountMinor", 1L, "unitAmountMinor", 1L,
                         "assigneeMemberIds", List.of(a)))))))
                 .isEqualTo("VALIDATION_ERROR");
+        // BSA5: an item split by slices (request and response fields).
+        JsonNode pizza = body(hit(POST, g + "/expenses", me, Map.of("title", "Pizza", "expenseDate", "2026-10-18",
+                "splitType", "ITEMIZED", "payers", List.of(Map.of("memberId", a, "amountMinor", 8000L)),
+                "items", List.of(Map.of("name", "Pizza", "amountMinor", 8000L, "assigneeMemberIds", List.of(a, b),
+                        "slicesPerUnit", 8, "assigneeSlices", List.of(Map.of("memberId", a, "slices", 5),
+                                Map.of("memberId", b, "slices", 3))))), "Idempotency-Key", key()));
+        assertThat(pizza.at("/items/0/slicesPerUnit").asInt()).isEqualTo(8);
+        assertThat(pizza.at("/items/0/assigneeSlices/1/slices").asInt()).isEqualTo(3);
+        assertThat(pizza.at("/shares/0/owedMinor").asLong()).isEqualTo(5000);
         // BSA3: a SHARES expense with a period and a shorter presence (request and response fields).
         Map<String, Object> rent = Map.of("title", "Rent", "expenseDate", "2026-12-01", "splitType", "SHARES",
                 "totalMinor", 10000L, "payers", List.of(Map.of("memberId", a, "amountMinor", 10000L)),

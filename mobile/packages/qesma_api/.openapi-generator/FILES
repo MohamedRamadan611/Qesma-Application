@@ -5,6 +5,8 @@ analysis_options.yaml
 doc/ActivityControllerApi.md
 doc/ActivityItem.md
 doc/ActivityPage.md
+doc/AssigneeSlicesInput.md
+doc/AssigneeSlicesView.md
 doc/AuthControllerApi.md
 doc/AuthResponse.md
 doc/BalanceControllerApi.md
@@ -121,6 +123,8 @@ lib/src/auth/oauth.dart
 lib/src/date_serializer.dart
 lib/src/model/activity_item.dart
 lib/src/model/activity_page.dart
+lib/src/model/assignee_slices_input.dart
+lib/src/model/assignee_slices_view.dart
 lib/src/model/auth_response.dart
 lib/src/model/balance_view.dart
 lib/src/model/change_password_request.dart
@@ -201,6 +205,8 @@ pubspec.yaml
 test/activity_controller_api_test.dart
 test/activity_item_test.dart
 test/activity_page_test.dart
+test/assignee_slices_input_test.dart
+test/assignee_slices_view_test.dart
 test/auth_controller_api_test.dart
 test/auth_response_test.dart
 test/balance_controller_api_test.dart

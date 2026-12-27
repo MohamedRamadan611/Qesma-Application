@@ -12,9 +12,13 @@ class _$ItemInput extends ItemInput {
   @override
   final BuiltList<String> assigneeMemberIds;
   @override
+  final BuiltList<AssigneeSlicesInput>? assigneeSlices;
+  @override
   final String name;
   @override
   final int? quantity;
+  @override
+  final int? slicesPerUnit;
   @override
   final int? unitAmountMinor;
 
@@ -24,8 +28,10 @@ class _$ItemInput extends ItemInput {
   _$ItemInput._(
       {this.amountMinor,
       required this.assigneeMemberIds,
+      this.assigneeSlices,
       required this.name,
       this.quantity,
+      this.slicesPerUnit,
       this.unitAmountMinor})
       : super._();
   @override
@@ -41,8 +47,10 @@ class _$ItemInput extends ItemInput {
     return other is ItemInput &&
         amountMinor == other.amountMinor &&
         assigneeMemberIds == other.assigneeMemberIds &&
+        assigneeSlices == other.assigneeSlices &&
         name == other.name &&
         quantity == other.quantity &&
+        slicesPerUnit == other.slicesPerUnit &&
         unitAmountMinor == other.unitAmountMinor;
   }
 
@@ -51,8 +59,10 @@ class _$ItemInput extends ItemInput {
     var _$hash = 0;
     _$hash = $jc(_$hash, amountMinor.hashCode);
     _$hash = $jc(_$hash, assigneeMemberIds.hashCode);
+    _$hash = $jc(_$hash, assigneeSlices.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, quantity.hashCode);
+    _$hash = $jc(_$hash, slicesPerUnit.hashCode);
     _$hash = $jc(_$hash, unitAmountMinor.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -63,8 +73,10 @@ class _$ItemInput extends ItemInput {
     return (newBuiltValueToStringHelper(r'ItemInput')
           ..add('amountMinor', amountMinor)
           ..add('assigneeMemberIds', assigneeMemberIds)
+          ..add('assigneeSlices', assigneeSlices)
           ..add('name', name)
           ..add('quantity', quantity)
+          ..add('slicesPerUnit', slicesPerUnit)
           ..add('unitAmountMinor', unitAmountMinor))
         .toString();
   }
@@ -83,6 +95,12 @@ class ItemInputBuilder implements Builder<ItemInput, ItemInputBuilder> {
   set assigneeMemberIds(ListBuilder<String>? assigneeMemberIds) =>
       _$this._assigneeMemberIds = assigneeMemberIds;
 
+  ListBuilder<AssigneeSlicesInput>? _assigneeSlices;
+  ListBuilder<AssigneeSlicesInput> get assigneeSlices =>
+      _$this._assigneeSlices ??= ListBuilder<AssigneeSlicesInput>();
+  set assigneeSlices(ListBuilder<AssigneeSlicesInput>? assigneeSlices) =>
+      _$this._assigneeSlices = assigneeSlices;
+
   String? _name;
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
@@ -90,6 +108,11 @@ class ItemInputBuilder implements Builder<ItemInput, ItemInputBuilder> {
   int? _quantity;
   int? get quantity => _$this._quantity;
   set quantity(int? quantity) => _$this._quantity = quantity;
+
+  int? _slicesPerUnit;
+  int? get slicesPerUnit => _$this._slicesPerUnit;
+  set slicesPerUnit(int? slicesPerUnit) =>
+      _$this._slicesPerUnit = slicesPerUnit;
 
   int? _unitAmountMinor;
   int? get unitAmountMinor => _$this._unitAmountMinor;
@@ -105,8 +128,10 @@ class ItemInputBuilder implements Builder<ItemInput, ItemInputBuilder> {
     if ($v != null) {
       _amountMinor = $v.amountMinor;
       _assigneeMemberIds = $v.assigneeMemberIds.toBuilder();
+      _assigneeSlices = $v.assigneeSlices?.toBuilder();
       _name = $v.name;
       _quantity = $v.quantity;
+      _slicesPerUnit = $v.slicesPerUnit;
       _unitAmountMinor = $v.unitAmountMinor;
       _$v = null;
     }
@@ -133,9 +158,11 @@ class ItemInputBuilder implements Builder<ItemInput, ItemInputBuilder> {
           _$ItemInput._(
             amountMinor: amountMinor,
             assigneeMemberIds: assigneeMemberIds.build(),
+            assigneeSlices: _assigneeSlices?.build(),
             name: BuiltValueNullFieldError.checkNotNull(
                 name, r'ItemInput', 'name'),
             quantity: quantity,
+            slicesPerUnit: slicesPerUnit,
             unitAmountMinor: unitAmountMinor,
           );
     } catch (_) {
@@ -143,6 +170,8 @@ class ItemInputBuilder implements Builder<ItemInput, ItemInputBuilder> {
       try {
         _$failedField = 'assigneeMemberIds';
         assigneeMemberIds.build();
+        _$failedField = 'assigneeSlices';
+        _assigneeSlices?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
             r'ItemInput', _$failedField, e.toString());

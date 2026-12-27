@@ -287,7 +287,6 @@ final class ExpenseValidator {
                 throw ApiException.validation("Every item needs name, an amount and assigneeMemberIds");
             }
             String name = FieldRules.name(item.name(), MAX_ITEM_NAME, "item name");
-            ItemizedCalculator.Item line = itemLine(name, item);
             List<UUID> assignees = item.assigneeMemberIds();
             if (assignees.isEmpty()) {
                 throw ApiException.validation("Every item needs at least one assignee");
@@ -298,8 +297,18 @@ final class ExpenseValidator {
             if (assignees.stream().anyMatch(Objects::isNull)) {
                 throw ApiException.validation("assigneeMemberIds must not contain null");
             }
+            List<ExpenseCommand.AssigneeSlicesInput> slices = item.assigneeSlices();
+            if (slices != null) {
+                if (slices.size() > MAX_LIST) {
+                    throw ApiException.validation("At most " + MAX_LIST + " assigneeSlices per item are allowed");
+                }
+                if (slices.stream().anyMatch(s -> s == null || s.memberId() == null || s.slices() == null)) {
+                    throw ApiException.validation("Every assigneeSlices entry needs memberId and slices");
+                }
+            }
+            ItemizedCalculator.Item line = itemLine(name, item);
             clean.add(new ExpenseCommand.ItemInput(name, line.amountMinor(), line.unitAmountMinor(), line.quantity(),
-                    List.copyOf(assignees)));
+                    List.copyOf(assignees), line.slicesPerUnit(), slices == null ? null : List.copyOf(slices)));
         }
 
         ItemizedCalculator.ChargeSpec service = null;
@@ -432,7 +441,8 @@ final class ExpenseValidator {
     private static ItemizedCalculator.Item itemLine(String name, ExpenseCommand.ItemInput item) {
         try {
             ItemizedCalculator.Item line = ItemizedCalculator.Item.of(name, item.amountMinor(), item.unitAmountMinor(),
-                    item.quantity(), List.of());
+                    item.quantity(), item.assigneeMemberIds().stream().map(UUID::toString).toList(),
+                    item.slicesPerUnit(), item.engineSlices());
             if (line.quantity() < ItemizedCalculator.MIN_QUANTITY || line.quantity() > ItemizedCalculator.MAX_QUANTITY) {
                 throw ApiException.validation("Item quantity must be between " + ItemizedCalculator.MIN_QUANTITY
                         + " and " + ItemizedCalculator.MAX_QUANTITY);
@@ -442,6 +452,7 @@ final class ExpenseValidator {
             }
             capped(line.unitAmountMinor(), "item amount");
             capped(line.amountMinor(), "item line amount (quantity x unitAmountMinor)");
+            line.slicesByMember();                                                // the slice rules live in the engine
             return line;
         } catch (EngineException e) {
             throw EngineErrors.toApi(e);

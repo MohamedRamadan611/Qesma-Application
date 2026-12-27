@@ -85,9 +85,16 @@ public record ExpenseView(UUID id, UUID groupId, String title, String splitType,
         }
     }
 
-    /** One bill line; {@code amountMinor} = quantity x unitAmountMinor (BSA2). */
+    /**
+     * One bill line; {@code amountMinor} = quantity x unitAmountMinor (BSA2). {@code slicesPerUnit} and
+     * {@code assigneeSlices} (in member sort order) are null when the item is split equally (A212).
+     */
     public record ItemView(UUID id, String name, int quantity, long unitAmountMinor, long amountMinor,
-                           List<UUID> assigneeMemberIds) {
+                           List<UUID> assigneeMemberIds, Integer slicesPerUnit,
+                           List<AssigneeSlicesView> assigneeSlices) {
+    }
+
+    public record AssigneeSlicesView(UUID memberId, int slices) {
     }
 
     /**

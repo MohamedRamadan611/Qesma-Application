@@ -63,6 +63,18 @@ public class RequestHasher {
                     m.put("quantity", i.quantity());
                 }
                 m.put("assigneeMemberIds", i.assigneeMemberIds().stream().map(UUID::toString).sorted().toList());
+                // BSA5 (A212): hashed only when present, so a replay of a pre-BSA5 key keeps its hash; order is not meaning.
+                if (i.assigneeSlices() != null) {
+                    m.put("slicesPerUnit", i.slicesPerUnit());
+                    m.put("assigneeSlices", i.assigneeSlices().stream()
+                            .sorted(Comparator.comparing(s -> s.memberId().toString()))
+                            .map(s -> {
+                                Map<String, Object> e = new LinkedHashMap<>();
+                                e.put("memberId", s.memberId().toString());
+                                e.put("slices", s.slices());
+                                return e;
+                            }).toList());
+                }
                 return m;
             }).toList());
             canonical.put("serviceBps", v.serviceBps());

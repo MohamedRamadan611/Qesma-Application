@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/local_http.dart';
 
-/// The shared engine vectors V1-V20 (`/fixtures/engine`, the Java reference) reproduced end-to-end through the HTTP
+/// The shared engine vectors V1-V33 (`/fixtures/engine`, the Java reference) reproduced end-to-end through the HTTP
 /// contract: members are created (fixture sortOrder 1 = "you", the group creator), expenses and settlements are
 /// POSTed, then each expense's shares and charges and `GET balances` must equal the fixture.
 
@@ -17,7 +17,7 @@ void main() {
 
   test('all spec vectors are present', () {
     final ids = files.map(id).toSet();
-    for (var v = 1; v <= 28; v++) {
+    for (var v = 1; v <= 33; v++) {
       expect(ids, contains('V$v'));
     }
   });
@@ -67,6 +67,12 @@ void main() {
                   'unitAmountMinor': ?it['unitAmountMinor'],
                   'quantity': ?it['quantity'],
                   'assigneeMemberIds': mapIds(it['assigneeMemberIds']),
+                  'slicesPerUnit': ?it['slicesPerUnit'],
+                  if (it['assigneeSlices'] != null)
+                    'assigneeSlices': [
+                      for (final a in (it['assigneeSlices'] as List).cast<Map<String, dynamic>>())
+                        {'memberId': ids[a['memberId']], 'slices': a['slices']},
+                    ],
                 },
             ],
           if (x['serviceBps'] != null) 'service': {'bps': x['serviceBps']},
@@ -87,7 +93,7 @@ void main() {
         final r = await http.expense(gid, body);
         final want = expectedExpenses?[i];
         if (want?['error'] != null) {
-          // A rejected bill (V15, V16) or SHARES shape (V27, V28): the contract refuses it with the vector's code and nothing is stored.
+          // A rejected bill (V15, V16), SHARES shape (V27, V28) or slices (V32, V33): the contract refuses it with the vector's code and nothing is stored.
           expect(r.statusCode, 422, reason: '${r.data}');
           expect(r.data['code'], want!['error']);
           continue;

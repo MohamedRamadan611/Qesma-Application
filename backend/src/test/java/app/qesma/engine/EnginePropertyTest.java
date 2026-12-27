@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.qesma.engine.BalanceCalculator.ExpenseLedgerEntry;
 import app.qesma.engine.BalanceCalculator.SettlementEntry;
+import app.qesma.engine.ItemizedCalculator.AssigneeSlices;
 import app.qesma.engine.ItemizedCalculator.ChargeSpec;
 import app.qesma.engine.ItemizedCalculator.Item;
 import app.qesma.engine.ItemizedCalculator.ItemizedInput;
@@ -152,6 +153,45 @@ class EnginePropertyTest {
             assertThat(r.taxMinor()).isEqualTo(tax.rate().amountMinor());
         }
         assertThat(ItemizedCalculator.calculate(in)).isEqualTo(r);
+    }
+
+    /** BSA5 (STANDALONE_SPEC 23.2): sliced items next to every other charge keep every sum exact. */
+    @Property(tries = 3000)
+    void slicedItemsKeepEverySumExactNextToTheOtherCharges(@ForAll long seed) {
+        Random rnd = new Random(seed);
+        List<MemberRef> members = members(2 + rnd.nextInt(7));
+        List<Item> items = new ArrayList<>(randomItems(rnd, members));
+        items.add(randomSlicedItem(rnd, members));
+        long subtotal = items.stream().mapToLong(Item::amountMinor).sum();
+        long delivery = rnd.nextInt(10_000);
+        int adjustment = rnd.nextInt(100);
+        ItemizedInput in = new ItemizedInput(members, items,
+                rnd.nextBoolean() || subtotal < 2 ? null : ChargeSpec.amount(1 + (long) (rnd.nextDouble() * (subtotal - 1))),
+                rnd.nextBoolean() ? null : ChargeSpec.percent(rnd.nextInt(3001)),
+                rnd.nextBoolean() ? null : new TaxSpec(rnd.nextInt(3001), TaxBase.SUBTOTAL_PLUS_SERVICE),
+                adjustment, delivery);
+        ItemizedResult r = ItemizedCalculator.calculate(in);
+        assertThat(r.subtotalMinor()).isEqualTo(subtotal);
+        assertThat(r.totalMinor()).isEqualTo(subtotal - r.discountMinor() + r.serviceMinor() + r.taxMinor() + delivery
+                + adjustment);
+        assertThat(r.members().stream().mapToLong(MemberBreakdown::owedMinor).sum()).isEqualTo(r.totalMinor());
+        assertThat(ItemizedCalculator.calculate(in)).isEqualTo(r);
+    }
+
+    @Property(tries = 2000)
+    void theSameSlicesForEveryoneEqualTheEqualSplit(@ForAll long seed) {
+        Random rnd = new Random(seed);
+        List<MemberRef> members = members(1 + rnd.nextInt(8));
+        int size = 2 + rnd.nextInt(15);
+        int quantity = members.size() * (1 + rnd.nextInt(20));
+        List<String> ids = members.stream().map(MemberRef::id).toList();
+        List<AssigneeSlices> slices = ids.stream()
+                .map(id -> new AssigneeSlices(id, size * quantity / members.size())).toList();
+        long unit = 1 + rnd.nextInt(50_000);
+        assertThat(ItemizedCalculator.calculate(new ItemizedInput(members,
+                List.of(new Item("x", quantity, unit, ids, size, slices)), null, null, null, 0)))
+                .isEqualTo(ItemizedCalculator.calculate(new ItemizedInput(members,
+                        List.of(new Item("x", quantity, unit, ids)), null, null, null, 0)));
     }
 
     /** Bills without the BSA2 fields compute exactly as the pre-BSA2 algorithm (spec 7.4, reproduced below). */
@@ -307,6 +347,25 @@ class EnginePropertyTest {
             items.add(new Item("item" + i, 1 + rnd.nextInt(500_000), assignees));
         }
         return items;
+    }
+
+    /** Everyone listed gets one slice; the rest are dealt at random. */
+    private static Item randomSlicedItem(Random rnd, List<MemberRef> members) {
+        int size = 2 + rnd.nextInt(15);
+        int quantity = 1 + rnd.nextInt(5);
+        List<MemberRef> eaters = nonEmptySubset(rnd, members);
+        eaters = eaters.subList(0, Math.min(eaters.size(), size * quantity));
+        int[] counts = new int[eaters.size()];
+        java.util.Arrays.fill(counts, 1);
+        for (int left = size * quantity - counts.length; left > 0; left--) {
+            counts[rnd.nextInt(counts.length)]++;
+        }
+        List<AssigneeSlices> slices = new ArrayList<>();
+        for (int i = 0; i < counts.length; i++) {
+            slices.add(new AssigneeSlices(eaters.get(i).id(), counts[i]));
+        }
+        return new Item("sliced", quantity, 1 + rnd.nextInt(50_000), eaters.stream().map(MemberRef::id).toList(), size,
+                slices);
     }
 
     private static ExpenseLedgerEntry randomExpense(Random rnd, List<MemberRef> members) {

@@ -18,6 +18,11 @@ void main() {
       // TODO
     });
 
+    // BuiltList<AssigneeSlicesInput> assigneeSlices
+    test('to test the property `assigneeSlices`', () async {
+      // TODO
+    });
+
     // String name
     test('to test the property `name`', () async {
       // TODO
@@ -25,6 +30,11 @@ void main() {
 
     // int quantity
     test('to test the property `quantity`', () async {
+      // TODO
+    });
+
+    // int slicesPerUnit
+    test('to test the property `slicesPerUnit`', () async {
       // TODO
     });
 

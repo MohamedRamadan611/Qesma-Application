@@ -28,6 +28,7 @@ Type-specific expense fields:
   - `discount { bps }` or `discount { amountMinor }`: one discount on the whole bill;
   - `service { bps }` or `service { amountMinor }` (the legacy `serviceBps` is still read);
   - `tax { amountMinor, base }` next to the legacy `tax { bps, base }`;
+  - an item split by slices (BSA5, STANDALONE_SPEC 23, A212–A214) adds `slicesPerUnit` (2..16) and `assigneeSlices[] { memberId, slices }` (each ≥ 1), both or neither: the counts name exactly the `assigneeMemberIds` and add up to `slicesPerUnit × quantity`; the line is allocated by LRM with the slices as weights;
   - map the item and each charge through the engine's shape rules (`Item.of`, `ChargeSpec.of` in Java), so both forms at once, or neither, is a `VALIDATION_ERROR`.
 - `SHARES` (BSA3, STANDALONE_SPEC 19, A185–A187, A194): `totalMinor`, `shareParticipants[] { memberId, shareUnits, presentFrom?, presentTo? }` (units 1..100; presence dates `YYYY-MM-DD`, inclusive, only with a period, each bound defaulting to the period bound), optional `periodFrom` / `periodTo` (both or neither, inclusive, at most 366 days). Each participant's `sortOrder` comes from `members`. Weight = `shareUnits × days present` with a period, `shareUnits` without; owed = LRM over the weights (ties to the lower `sortOrder`). Map the expense straight to the engine (`SplitCalculator.shares` in Java), which rejects every rule itself, so a rejected expense is `expected.expenses[i] = { "error": "VALIDATION_ERROR" }`. The expected keys are the usual `owed` and `totalMinor` (no extra keys).
 
@@ -51,6 +52,8 @@ Vectors V17–V20 (A180, delivery; `docs/STANDALONE_SPEC.md` 18.6) add `delivery
 Vectors V9–V16 come from `docs/STANDALONE_SPEC.md` 18.6 (BSA2). Both runners run them: `FixtureTest` (Java) and, since SA15, `test/fixture_test.dart` (Dart engine) and `test/local/backend/engine_vectors_test.dart` (the local backend over HTTP). An item and each charge are mapped through the engine shape rules (`Item.of`, `ChargeSpec.of` in both languages).
 
 Vectors V21–V28 (BSA3, `docs/STANDALONE_SPEC.md` 19.2) are the SHARES split: V21 units 1 = EQUAL, V22 units 2 / 1 / 1, V23 rent prorated by days present, V24 a half-period presence, V25 a one-day presence, V26 scaled units with the tie to the lower `sortOrder`, V27 and V28 the rejected shapes (units, duplicates, empty, presence and period rules). `FixtureTest` (Java), the Dart `fixture_test.dart` and the local-backend `engine_vectors_test.dart` (SA18) all run them.
+
+Vectors V29–V33 (BSA5, `docs/STANDALONE_SPEC.md` 23.4) are the item split by slices: V29 3/2/2/1 of 8 with the tie to the lower `sortOrder`, V30 quantity 2, V31 next to an equal item with service, V32 the rejected sums, V33 the rejected shapes. `FixtureTest` (Java) and the Dart `fixture_test.dart` run them, and the local-backend `engine_vectors_test.dart` runs them over the local HTTP contract (SA24).
 
 ## Parity rule (ADR-011)
 - Both engines must pass every vector in `engine/`. A vector that one engine fails is a bug in that engine, never a reason to edit `expected`. Java is the reference.

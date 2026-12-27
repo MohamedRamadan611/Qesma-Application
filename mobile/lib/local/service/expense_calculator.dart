@@ -202,7 +202,8 @@ abstract final class ExpenseCalculator {
     final items = [
       for (final item in request.items!)
         Item.unit(item.name, item.quantity, item.unitAmountMinor,
-            [for (final id in item.assigneeMemberIds) roster.require(id)]),
+            [for (final id in item.assigneeMemberIds) roster.require(id)],
+            slicesPerUnit: item.slicesPerUnit, assigneeSlices: item.assigneeSlices),
     ];
     final tax = !request.hasTax
         ? null

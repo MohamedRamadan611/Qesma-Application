@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:qesma_api/src/model/assignee_slices_view.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -14,9 +15,11 @@ part 'item_view.g.dart';
 /// Properties:
 /// * [amountMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
 /// * [assigneeMemberIds] 
+/// * [assigneeSlices] 
 /// * [id] 
 /// * [name] 
 /// * [quantity] 
+/// * [slicesPerUnit] 
 /// * [unitAmountMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
 @BuiltValue()
 abstract class ItemView implements Built<ItemView, ItemViewBuilder> {
@@ -27,6 +30,9 @@ abstract class ItemView implements Built<ItemView, ItemViewBuilder> {
   @BuiltValueField(wireName: r'assigneeMemberIds')
   BuiltList<String> get assigneeMemberIds;
 
+  @BuiltValueField(wireName: r'assigneeSlices')
+  BuiltList<AssigneeSlicesView>? get assigneeSlices;
+
   @BuiltValueField(wireName: r'id')
   String get id;
 
@@ -35,6 +41,9 @@ abstract class ItemView implements Built<ItemView, ItemViewBuilder> {
 
   @BuiltValueField(wireName: r'quantity')
   int get quantity;
+
+  @BuiltValueField(wireName: r'slicesPerUnit')
+  int? get slicesPerUnit;
 
   /// Integer minor units (piasters: 1 EGP = 100). Never a decimal.
   @BuiltValueField(wireName: r'unitAmountMinor')
@@ -73,6 +82,13 @@ class _$ItemViewSerializer implements PrimitiveSerializer<ItemView> {
       object.assigneeMemberIds,
       specifiedType: const FullType(BuiltList, [FullType(String)]),
     );
+    if (object.assigneeSlices != null) {
+      yield r'assigneeSlices';
+      yield serializers.serialize(
+        object.assigneeSlices,
+        specifiedType: const FullType.nullable(BuiltList, [FullType(AssigneeSlicesView)]),
+      );
+    }
     yield r'id';
     yield serializers.serialize(
       object.id,
@@ -88,6 +104,13 @@ class _$ItemViewSerializer implements PrimitiveSerializer<ItemView> {
       object.quantity,
       specifiedType: const FullType(int),
     );
+    if (object.slicesPerUnit != null) {
+      yield r'slicesPerUnit';
+      yield serializers.serialize(
+        object.slicesPerUnit,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     yield r'unitAmountMinor';
     yield serializers.serialize(
       object.unitAmountMinor,
@@ -130,6 +153,14 @@ class _$ItemViewSerializer implements PrimitiveSerializer<ItemView> {
           ) as BuiltList<String>;
           result.assigneeMemberIds.replace(valueDes);
           break;
+        case r'assigneeSlices':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltList, [FullType(AssigneeSlicesView)]),
+          ) as BuiltList<AssigneeSlicesView>?;
+          if (valueDes == null) continue;
+          result.assigneeSlices.replace(valueDes);
+          break;
         case r'id':
           final valueDes = serializers.deserialize(
             value,
@@ -150,6 +181,14 @@ class _$ItemViewSerializer implements PrimitiveSerializer<ItemView> {
             specifiedType: const FullType(int),
           ) as int;
           result.quantity = valueDes;
+          break;
+        case r'slicesPerUnit':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.slicesPerUnit = valueDes;
           break;
         case r'unitAmountMinor':
           final valueDes = serializers.deserialize(

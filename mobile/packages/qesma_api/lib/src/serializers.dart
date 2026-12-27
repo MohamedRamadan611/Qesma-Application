@@ -16,6 +16,8 @@ import 'package:qesma_api/src/model/date.dart';
 
 import 'package:qesma_api/src/model/activity_item.dart';
 import 'package:qesma_api/src/model/activity_page.dart';
+import 'package:qesma_api/src/model/assignee_slices_input.dart';
+import 'package:qesma_api/src/model/assignee_slices_view.dart';
 import 'package:qesma_api/src/model/auth_response.dart';
 import 'package:qesma_api/src/model/balance_view.dart';
 import 'package:qesma_api/src/model/change_password_request.dart';
@@ -96,6 +98,8 @@ part 'serializers.g.dart';
 @SerializersFor([
   ActivityItem,
   ActivityPage,
+  AssigneeSlicesInput,
+  AssigneeSlicesView,
   AuthResponse,
   BalanceView,
   ChangePasswordRequest,

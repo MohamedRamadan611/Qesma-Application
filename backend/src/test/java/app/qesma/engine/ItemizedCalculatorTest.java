@@ -3,6 +3,7 @@ package app.qesma.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import app.qesma.engine.ItemizedCalculator.AssigneeSlices;
 import app.qesma.engine.ItemizedCalculator.ChargeSpec;
 import app.qesma.engine.ItemizedCalculator.Item;
 import app.qesma.engine.ItemizedCalculator.ItemizedInput;
@@ -249,6 +250,45 @@ class ItemizedCalculatorTest {
         assertThat(specs).isEqualTo(legacy);
         assertThat(legacy.discountMinor()).isZero();
         assertThat(legacy.members()).allSatisfy(m -> assertThat(m.discountMinor()).isZero());
+    }
+
+    // ---- BSA5: split by slices (STANDALONE_SPEC 23, A212-A214); V29-V33 run in FixtureTest ----------------------
+
+    /** One line of 100.00 per unit shared by A and B with the given slices. */
+    private static ItemizedInput sliced(int quantity, Integer size, int a, int b) {
+        return new ItemizedInput(AB, List.of(new Item("Pizza", quantity, 10000, List.of("A", "B"), size,
+                List.of(new AssigneeSlices("A", a), new AssigneeSlices("B", b)))), null, null, null, 0);
+    }
+
+    @Test
+    void sliceSizeAndSumBoundaries() {
+        assertThat(ItemizedCalculator.calculate(sliced(1, 2, 1, 1)).totalMinor()).isEqualTo(10000);
+        assertThat(ItemizedCalculator.calculate(sliced(1, 16, 15, 1)).members())
+                .extracting(MemberBreakdown::owedMinor).containsExactly(9375L, 625L);
+        assertValidation(sliced(1, 1, 1, 0));
+        assertValidation(sliced(1, 17, 16, 1));
+        assertValidation(sliced(1, 8, 4, 3));                              // one below
+        assertValidation(sliced(1, 8, 4, 5));                              // one above
+        assertValidation(sliced(1, 8, 9, -1));                             // the right sum with a negative count
+        assertValidation(sliced(2, 8, 4, 4));                              // the slices of one unit only
+        assertValidation(sliced(1, 8, Integer.MAX_VALUE, Integer.MAX_VALUE)); // the sum must not wrap
+        ItemizedResult r = ItemizedCalculator.calculate(sliced(999, 16, 15983, 1));
+        assertThat(r.members()).extracting(MemberBreakdown::owedMinor).containsExactly(9989375L, 625L);
+    }
+
+    @Test
+    void aLegacyAmountLineIsSlicedAsQuantityOne() {
+        List<AssigneeSlices> slices = List.of(new AssigneeSlices("B", 1), new AssigneeSlices("A", 3)); // any order
+        Item legacy = Item.of("Pizza", 10000L, null, null, List.of("A", "B"), 4, slices);
+        ItemizedResult r = ItemizedCalculator.calculate(new ItemizedInput(AB, List.of(legacy), null, null, null, 0));
+        assertThat(r.members()).extracting(MemberBreakdown::owedMinor).containsExactly(7500L, 2500L);
+    }
+
+    @Test
+    void anUnknownAssigneeOfASlicedItemIsMemberNotInGroup() {
+        assertThatThrownBy(() -> ItemizedCalculator.calculate(new ItemizedInput(AB, List.of(new Item("Pizza", 1, 100,
+                List.of("Z"), 8, List.of(new AssigneeSlices("Z", 8)))), null, null, null, 0)))
+                .isInstanceOf(EngineException.class).extracting("code").isEqualTo(EngineErrorCode.MEMBER_NOT_IN_GROUP);
     }
 
     private static void assertShape(org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {

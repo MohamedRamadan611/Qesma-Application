@@ -1,5 +1,6 @@
 package app.qesma.service;
 
+import app.qesma.engine.ItemizedCalculator;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -89,15 +90,34 @@ public record ExpenseCommand(String title, LocalDate expenseDate, String splitTy
 
     /**
      * One bill line: either legacy {@code amountMinor} (quantity 1) or {@code unitAmountMinor} with an optional
-     * {@code quantity} 1..999 (default 1), never both (A172).
+     * {@code quantity} 1..999 (default 1), never both (A172). {@code slicesPerUnit} (2..16) and {@code assigneeSlices}
+     * are both set (split by slices) or both absent (split equally); the counts name exactly the assignees and add up
+     * to {@code slicesPerUnit x quantity} (A212-A214).
      */
     public record ItemInput(String name, Long amountMinor, Long unitAmountMinor, Integer quantity,
-                            List<UUID> assigneeMemberIds) {
+                            List<UUID> assigneeMemberIds, Integer slicesPerUnit,
+                            List<AssigneeSlicesInput> assigneeSlices) {
+
+        /** Split equally. */
+        public ItemInput(String name, Long amountMinor, Long unitAmountMinor, Integer quantity,
+                         List<UUID> assigneeMemberIds) {
+            this(name, amountMinor, unitAmountMinor, quantity, assigneeMemberIds, null, null);
+        }
 
         /** Legacy line given by its amount. */
         public ItemInput(String name, Long amountMinor, List<UUID> assigneeMemberIds) {
             this(name, amountMinor, null, null, assigneeMemberIds);
         }
+
+        /** The engine form of {@code assigneeSlices}; entries were null-checked by the validator. */
+        List<ItemizedCalculator.AssigneeSlices> engineSlices() {
+            return assigneeSlices == null ? null : assigneeSlices.stream()
+                    .map(s -> new ItemizedCalculator.AssigneeSlices(s.memberId().toString(), s.slices())).toList();
+        }
+    }
+
+    /** How many slices of the item one assignee had: a whole number, at least 1 (A212, A214). */
+    public record AssigneeSlicesInput(UUID memberId, Integer slices) {
     }
 
     /** {@code bps} (0..10000) or {@code amountMinor} (>= 1), exactly one (A173). */

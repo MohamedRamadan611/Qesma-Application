@@ -225,7 +225,8 @@ final class ExpenseCalculator {
                 assignees.add(requireMember(roster, id));
             }
             items.add(ItemizedCalculator.Item.of(item.name(), null, item.unitAmountMinor() == null
-                    ? item.amountMinor() : item.unitAmountMinor(), item.quantity(), assignees));
+                    ? item.amountMinor() : item.unitAmountMinor(), item.quantity(), assignees, item.slicesPerUnit(),
+                    item.engineSlices()));
         }
         ItemizedCalculator.TaxSpec tax = !request.hasTax() ? null
                 : new ItemizedCalculator.TaxSpec(spec(request.taxBps(), request.taxAmountMinor()),

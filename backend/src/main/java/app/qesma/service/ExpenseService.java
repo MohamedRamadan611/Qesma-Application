@@ -364,14 +364,26 @@ public class ExpenseService {
             UUID itemId = UUID.randomUUID();
             // The validator normalized every item: quantity, unit price and the line amount are all set.
             items.save(new ExpenseItem(itemId, expenseId, input.name(), input.quantity(), input.unitAmountMinor(),
-                    input.amountMinor(), position++));
+                    input.amountMinor(), position++, input.slicesPerUnit()));
+            Map<UUID, Integer> slices = new HashMap<>();
+            if (input.assigneeSlices() != null) {
+                input.assigneeSlices().forEach(s -> slices.put(s.memberId(), s.slices()));
+            }
             for (UUID memberId : input.assigneeMemberIds()) {
-                assignees.save(new ExpenseItemAssignee(itemId, memberId));
+                assignees.save(new ExpenseItemAssignee(itemId, memberId, slices.get(memberId)));
             }
             views.add(new ExpenseView.ItemView(itemId, input.name(), input.quantity(), input.unitAmountMinor(),
-                    input.amountMinor(), byMemberOrder(input.assigneeMemberIds(), order)));
+                    input.amountMinor(), byMemberOrder(input.assigneeMemberIds(), order), input.slicesPerUnit(),
+                    slicesView(input.slicesPerUnit(), slices, order)));
         }
         return views;
+    }
+
+    /** The slices in member sort order, or null when the item is split equally (A212). */
+    private static List<ExpenseView.AssigneeSlicesView> slicesView(Integer slicesPerUnit, Map<UUID, Integer> slices,
+                                                                   Map<UUID, Integer> order) {
+        return slicesPerUnit == null ? null : byMemberOrder(slices.keySet(), order).stream()
+                .map(id -> new ExpenseView.AssigneeSlicesView(id, slices.get(id))).toList();
     }
 
     private static ExpenseView.Charges charges(ExpenseCalculator.Computation c) {
@@ -395,6 +407,13 @@ public class ExpenseService {
             if (item instanceof com.fasterxml.jackson.databind.node.ObjectNode o && !o.has("quantity")) {
                 o.put("quantity", 1);
                 o.set("unitAmountMinor", o.get("amountMinor"));
+            }
+        }
+        // A216 (BSA5): items written before V25 were never sliced.
+        for (com.fasterxml.jackson.databind.JsonNode item : root.path("items")) {
+            if (item instanceof com.fasterxml.jackson.databind.node.ObjectNode o && !o.has("slicesPerUnit")) {
+                o.putNull("slicesPerUnit");
+                o.putNull("assigneeSlices");
             }
         }
         for (com.fasterxml.jackson.databind.JsonNode share : root.path("shares")) {
@@ -526,11 +545,16 @@ public class ExpenseService {
         private List<ExpenseView.ItemView> itemViews(Expense e) {
             return itemsByExpense.getOrDefault(e.getId(), List.of()).stream()
                     .sorted(Comparator.comparingInt(ExpenseItem::getSortOrder))
-                    .map(i -> new ExpenseView.ItemView(i.getId(), i.getName(), i.getQuantity(), i.getUnitAmountMinor(),
-                            i.getAmountMinor(),
-                            byMemberOrder(assigneesByItem.getOrDefault(i.getId(), List.of()).stream()
-                                    .map(ExpenseItemAssignee::getMemberId).toList(), order)))
+                    .map(this::itemView)
                     .toList();
+        }
+
+        private ExpenseView.ItemView itemView(ExpenseItem i) {
+            Map<UUID, Integer> slices = new HashMap<>();                          // the value is null on an equal item
+            assigneesByItem.getOrDefault(i.getId(), List.of()).forEach(a -> slices.put(a.getMemberId(), a.getSlices()));
+            return new ExpenseView.ItemView(i.getId(), i.getName(), i.getQuantity(), i.getUnitAmountMinor(),
+                    i.getAmountMinor(), byMemberOrder(slices.keySet(), order), i.getSlicesPerUnit(),
+                    slicesView(i.getSlicesPerUnit(), slices, order));
         }
 
         private ExpenseView.Charges charges(Expense e) {

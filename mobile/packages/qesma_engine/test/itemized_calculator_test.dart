@@ -184,6 +184,42 @@ void main() {
     expectShape(() => Item.of('X', ['A'], amountMinor: 500, quantity: 2)); // quantity only goes with a unit price
   });
 
+  // BSA5: split by slices (STANDALONE_SPEC 23, A212-A214); V29-V33 run in fixture_test.dart.
+  ItemizedInput sliced(int quantity, int? size, int a, int b) => ItemizedInput.charges(ab, [
+        Item.unit('Pizza', quantity, 10000, const ['A', 'B'],
+            slicesPerUnit: size, assigneeSlices: [AssigneeSlices('A', a), AssigneeSlices('B', b)]),
+      ]);
+
+  test('slice size and sum boundaries', () {
+    List<int> owedOf(ItemizedInput input) =>
+        [for (final m in ItemizedCalculator.calculate(input).members) m.owedMinor];
+    expect(owedOf(sliced(1, 2, 1, 1)), [5000, 5000]);
+    expect(owedOf(sliced(1, 16, 15, 1)), [9375, 625]);
+    expect(owedOf(sliced(999, 16, 15983, 1)), [9989375, 625]);
+    expectValidation(sliced(1, 1, 1, 0));
+    expectValidation(sliced(1, 17, 16, 1));
+    expectValidation(sliced(1, 8, 4, 3)); // one below
+    expectValidation(sliced(1, 8, 4, 5)); // one above
+    expectValidation(sliced(1, 8, 9, -1)); // the right sum with a negative count
+    expectValidation(sliced(2, 8, 4, 4)); // the slices of one unit only
+    expectValidation(sliced(1, 8, longMax, longMax)); // the sum must not wrap
+  });
+
+  test('a legacy amount line is sliced as quantity 1, in any order', () {
+    final legacy = Item.of('Pizza', ['A', 'B'],
+        amountMinor: 10000, slicesPerUnit: 4, assigneeSlices: const [AssigneeSlices('B', 1), AssigneeSlices('A', 3)]);
+    final r = ItemizedCalculator.calculate(ItemizedInput.charges(ab, [legacy]));
+    expect([for (final m in r.members) m.owedMinor], [7500, 2500]);
+    expect(legacy, isNot(const Item('Pizza', 10000, ['A', 'B'])));
+  });
+
+  test('an unknown assignee of a sliced item is MEMBER_NOT_IN_GROUP', () {
+    const input = ItemizedInput.charges(ab, [
+      Item.unit('Pizza', 1, 100, ['Z'], slicesPerUnit: 8, assigneeSlices: [AssigneeSlices('Z', 8)]),
+    ]);
+    expect(() => ItemizedCalculator.calculate(input), throwsEngine(EngineErrorCode.memberNotInGroup));
+  });
+
   test('a charge is either a percent or an amount', () {
     expect(ChargeSpec.of(1200, null), const ChargeSpec.percent(1200));
     expect(ChargeSpec.of(null, 5000), const ChargeSpec.amount(5000));

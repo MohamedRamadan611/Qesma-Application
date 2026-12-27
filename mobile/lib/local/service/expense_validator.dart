@@ -5,9 +5,11 @@ import 'commands.dart';
 import 'field_rules.dart';
 
 /// An item after validation, normalized (BSA2): name stripped, quantity, unit price and the line amount
-/// (`quantity x unitAmountMinor`, computed by the engine) all set, assignees present.
+/// (`quantity x unitAmountMinor`, computed by the engine) all set, assignees present. [slicesPerUnit] and
+/// [assigneeSlices] are both set (and already obey the engine's slice rules) or both null (A212).
 final class ValidItem {
-  const ValidItem(this.name, this.amountMinor, this.assigneeMemberIds, {int? unitAmountMinor, this.quantity = 1})
+  const ValidItem(this.name, this.amountMinor, this.assigneeMemberIds,
+      {int? unitAmountMinor, this.quantity = 1, this.slicesPerUnit, this.assigneeSlices})
       : unitAmountMinor = unitAmountMinor ?? amountMinor;
   final String name;
   final int quantity;
@@ -16,6 +18,8 @@ final class ValidItem {
   /// The line amount.
   final int amountMinor;
   final List<String> assigneeMemberIds;
+  final int? slicesPerUnit;
+  final List<AssigneeSlices>? assigneeSlices;
 }
 
 /// A SHARES participant after validation (A195): presence normalized, both bounds set exactly when there is a period.
@@ -250,7 +254,6 @@ abstract final class ExpenseValidator {
         throw LocalApiException.validation('Every item needs name, an amount and assigneeMemberIds');
       }
       final name = FieldRules.name(item.name, maxItemName, 'item name');
-      final line = _itemLine(name, item);
       final assignees = item.assigneeMemberIds!;
       if (assignees.isEmpty) throw LocalApiException.validation('Every item needs at least one assignee');
       if (assignees.length > maxList) {
@@ -259,8 +262,21 @@ abstract final class ExpenseValidator {
       if (assignees.any((a) => a == null)) {
         throw LocalApiException.validation('assigneeMemberIds must not contain null');
       }
-      clean.add(ValidItem(name, line.amountMinor, assignees.cast<String>().toList(),
-          unitAmountMinor: line.unitAmountMinor, quantity: line.quantity));
+      final slices = item.assigneeSlices;
+      if (slices != null) {
+        if (slices.length > maxList) {
+          throw LocalApiException.validation('At most $maxList assigneeSlices per item are allowed');
+        }
+        if (slices.any((s) => s == null || s.memberId == null || s.slices == null)) {
+          throw LocalApiException.validation('Every assigneeSlices entry needs memberId and slices');
+        }
+      }
+      final line = _itemLine(name, item);
+      clean.add(ValidItem(name, line.amountMinor, line.assigneeMemberIds,
+          unitAmountMinor: line.unitAmountMinor,
+          quantity: line.quantity,
+          slicesPerUnit: line.slicesPerUnit,
+          assigneeSlices: line.assigneeSlices));
     }
     ChargeSpec? service;
     if (c.service != null) service = _charge(c.service!.bps, c.service!.amountMinor, 'service', 0, maxBps);
@@ -397,17 +413,22 @@ abstract final class ExpenseValidator {
 
   /// A172 shape and ranges (Java `ExpenseValidator.itemLine`): legacy amountMinor or unitAmountMinor with an optional
   /// quantity, never both; quantity 1..999; unit price > 0 and within the cap; the line (computed exactly by the
-  /// engine) within the cap.
+  /// engine) within the cap. Then the engine's slice rules (A213, A214). Null entries were refused before.
   static Item _itemLine(String name, ItemIn item) {
     try {
-      final line = Item.of(name, const [],
-          amountMinor: item.amountMinor, unitAmountMinor: item.unitAmountMinor, quantity: item.quantity);
+      final line = Item.of(name, item.assigneeMemberIds!.cast<String>().toList(),
+          amountMinor: item.amountMinor,
+          unitAmountMinor: item.unitAmountMinor,
+          quantity: item.quantity,
+          slicesPerUnit: item.slicesPerUnit,
+          assigneeSlices: item.assigneeSlices?.map((s) => AssigneeSlices(s!.memberId!, s.slices!)).toList());
       if (line.quantity < Item.minQuantity || line.quantity > Item.maxQuantity) {
         throw LocalApiException.validation('Item quantity must be between ${Item.minQuantity} and ${Item.maxQuantity}');
       }
       if (line.unitAmountMinor <= 0) throw LocalApiException.validation('Item amounts must be greater than zero');
       capped(line.unitAmountMinor, 'item amount');
       capped(line.amountMinor, 'item line amount (quantity x unitAmountMinor)');
+      line.slicesByMember(); // the slice rules live in the engine
       return line;
     } on EngineException catch (e) {
       throw LocalApiException.fromEngine(e);

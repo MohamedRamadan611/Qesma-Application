@@ -49,6 +49,14 @@ Rows 20–23 were added on 2026-11-22 and also run before `/sa13-release`. Verif
 
 Rows 24–27 were added on 2026-12-05 and run before `/sa13-release`. Verification: `/bsa4` then `/r-review`; `/sa21`–`/sa23` then `/flr-review`.
 
+| Order | Command | What | Needs | Money risk |
+|---|---|---|---|---|
+| 28 | `/bsa5-item-slices-contract` | Java: item split by slices; migration; OpenAPI; fixtures V29–V33; Dart engine parity; regenerate client (STANDALONE_SPEC 23, A212–A215) | SA23, Docker | **high** |
+| 29 | `/sa24-item-slices-local` | drift schema 15; local validator, calculator, preview, hash, revisions, backup | BSA5 | **high** |
+| 30 | `/sa25-item-split-picker` | Picker with equal / by quantity / by slices, pizza drawing, item card, by-person view, details (P15) | SA24 | medium |
+
+Rows 28–30 were added on 2026-12-27 and do not depend on `/sa13-release`; release them together, only after SA25. Verification: `/bsa5` then `/r-review` and `/v-verify bsa5`; `/sa24` then `/flr-review` and `/flv-verify sa24` (money); `/sa25` then `/flr-review`. Models: Opus for BSA5 and SA24; Sonnet for SA25.
+
 Rows 16–19 were added on 2026-11-20 and run before `/sa13-release`. Their command files are in `.claude/commands/`. Verification: `/bsa2` then `/r-review` and `/v-verify bsa2`; `/sa15` then `/flr-review` and `/flv-verify sa15` (money); `/sa16` and `/sa17` then `/flr-review`.
 
 SA9, SA11 and SA12 do not depend on each other's code; the order above only keeps one change in flight at a time. SA12 may move earlier if the Firebase setup is ready.
@@ -71,6 +79,7 @@ SA9, SA11 and SA12 do not depend on each other's code; the order above only keep
 | Voice entry (update 1) | SA14 | none (derive) |
 | Fair-share (SHARES split, proration by days present) | BSA3, SA18, SA19 | none (derive; split-method sheet of A181) |
 | Trip budget | BSA3, SA18, SA20 | none (derive) |
+| Item split by slices | BSA5, SA24, SA25 | P15-01..P15-03, `docs/design/ITEM_SPLIT_PICKER.md` |
 
 ## Server phase (not written yet)
 To-buy checklist (members claim items), B18/FL17 push, FL15 notifications/activity, FL16 conflict/delete-account UI, B19/FL18 hardening, and the "upload my local data" import endpoint plus `RemoteRepository` switch (remove the `LocalBackend` override). Server endpoints for My share and the recap are added then (they are local-only computations in the standalone app).

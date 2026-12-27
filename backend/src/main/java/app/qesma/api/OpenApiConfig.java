@@ -399,6 +399,7 @@ public class OpenApiConfig {
     private static final java.util.Set<String> RESPONSE_SCHEMAS = java.util.Set.of("AuthResponse", "TokenResponse",
             "UserDto", "GroupDto", "GroupSummaryDto", "MemberDto", "ExpenseView", "ExpensePreview", "BalanceView", "Net",
             "TransferView", "SettlementView", "ExpenseRevisionView", "Charges", "DiscountCharge", "ServiceCharge", "TaxCharge", "ItemView",
+            "AssigneeSlicesView",
             "PayerView", "ShareView", "PaymentHandlesView", "ActivityPage", "ActivityItem", "NotificationPage",
             "NotificationItem", "UnreadCount", "MarkReadResult", "EventPayload", "ReminderView", "NotificationPrefsView",
             "GroupNotificationPrefsView");
@@ -410,6 +411,8 @@ public class OpenApiConfig {
             Map.entry("ExpenseView", java.util.Set.of("items", "charges", "periodFrom", "periodTo")),
             Map.entry("ShareView", java.util.Set.of("itemsMinor", "discountMinor", "serviceMinor", "taxMinor", "adjustmentMinor",
                     "deliveryMinor", "shareUnits", "presentFrom", "presentTo")),
+            // BSA5 (A212): null when the item is split equally.
+            Map.entry("ItemView", java.util.Set.of("slicesPerUnit", "assigneeSlices")),
             Map.entry("MemberDto", java.util.Set.of("defaultShareUnits", "avatarKey")),
             Map.entry("Charges", java.util.Set.of("discount", "service", "tax")),
             // BSA2: bps is null when the charge was given as an amount.
@@ -454,6 +457,8 @@ public class OpenApiConfig {
             // BSA2: an item sends amountMinor or unitAmountMinor (+ quantity); a charge sends bps or amountMinor. Exactly
             // one of each pair is enforced by the validator (422), so neither is "required" in the schema.
             Map.entry("ItemInput", List.of("name", "assigneeMemberIds")),
+            // BSA5 (A212): the item's slicesPerUnit and assigneeSlices go together (422 otherwise), so both are optional.
+            Map.entry("AssigneeSlicesInput", List.of("memberId", "slices")),
             Map.entry("ServiceInput", List.of()),
             Map.entry("TaxInput", List.of()),
             Map.entry("DiscountInput", List.of()),
