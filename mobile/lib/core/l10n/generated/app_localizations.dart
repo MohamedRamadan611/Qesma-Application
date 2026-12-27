@@ -5925,12 +5925,6 @@ abstract class AppLocalizations {
   /// **'تكرار الصنف'**
   String get expenseItzDuplicate;
 
-  /// SA16: item menu (quantity above 1).
-  ///
-  /// In ar, this message translates to:
-  /// **'وزّع الوحدات على الأشخاص'**
-  String get expenseItzSplitUnits;
-
   /// SA16: item menu.
   ///
   /// In ar, this message translates to:
@@ -5955,28 +5949,16 @@ abstract class AppLocalizations {
   /// **'وزّع الوحدات'**
   String get expenseItzSplitTitle;
 
-  /// SA16: split sheet subtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب كام وحدة من «{name}» لكل شخص (الإجمالي {n}). هيتحوّل لصنف لكل شخص.'**
-  String expenseItzSplitHint(String name, String n);
-
   /// SA16: units not yet given to anyone.
   ///
   /// In ar, this message translates to:
   /// **'فاضل {n} وحدة'**
   String expenseItzSplitRemaining(String n);
 
-  /// SA16: more units than the item has.
-  ///
-  /// In ar, this message translates to:
-  /// **'زيادة {n} وحدة'**
-  String expenseItzSplitOver(String n);
-
   /// SA16: split matches the quantity.
   ///
   /// In ar, this message translates to:
-  /// **'كل الوحدات موزّعة'**
+  /// **'كل الكمية موزّعة. هيتحوّل لصنف لكل شخص.'**
   String get expenseItzSplitMatches;
 
   /// SA16: split sheet button.
@@ -6348,13 +6330,145 @@ abstract class AppLocalizations {
   /// Redesign: picker mode, each person gets a number of units.
   ///
   /// In ar, this message translates to:
-  /// **'حسب الكمية'**
+  /// **'بالكمية'**
   String get expenseItzPickerModeQuantity;
+
+  /// SA25: picker mode, each person gets a number of slices of one pizza.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالشرايح'**
+  String get expenseItzPickerModeSlices;
+
+  /// SA25: screen-reader label of the picker's mode switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة تقسيم الصنف'**
+  String get expenseItzPickerModeSpoken;
+
+  /// SA25: pizza size, 8 slices.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبيرة'**
+  String get expenseItzSliceSizeLarge;
+
+  /// SA25: pizza size, 6 slices.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسط'**
+  String get expenseItzSliceSizeMedium;
+
+  /// SA25: pizza size, 4 slices.
+  ///
+  /// In ar, this message translates to:
+  /// **'صغيرة'**
+  String get expenseItzSliceSizeSmall;
+
+  /// SA25: another number of slices.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد تاني'**
+  String get expenseItzSliceSizeOther;
+
+  /// SA25: second line of the other size before it is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار'**
+  String get expenseItzSliceSizeChoose;
+
+  /// SA25: label of the custom size stepper.
+  ///
+  /// In ar, this message translates to:
+  /// **'الواحدة كام شريحة؟'**
+  String get expenseItzSliceCustomLabel;
+
+  /// SA25: custom size stepper button.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّل عدد الشرايح'**
+  String get expenseItzSliceSizeLess;
+
+  /// SA25: custom size stepper button.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد عدد الشرايح'**
+  String get expenseItzSliceSizeMore;
+
+  /// SA25: a number of slices.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{شريحة واحدة} =2{شريحتين} few{{count} شرايح} many{{count} شريحة} other{{count} شريحة}}'**
+  String expenseItzSlicesCount(int count);
+
+  /// SA25: status, nothing given yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد كل واحد أكل كام شريحة.'**
+  String get expenseItzSlicesNone;
+
+  /// SA25: status, every slice given.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الشرايح اتوزّعت.'**
+  String get expenseItzSlicesAll;
+
+  /// SA25: status and item error; slices is expenseItzSlicesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {slices}. لازم توزّع الشرايح كلها.'**
+  String expenseItzSlicesLeft(String slices);
+
+  /// SA25: under the count "7 of 8".
+  ///
+  /// In ar, this message translates to:
+  /// **'شريحة اتوزّعت'**
+  String get expenseItzSlicesGivenCaption;
+
+  /// SA25: item card and row of a sliced item.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالشرايح · {n} من {total}'**
+  String expenseItzSlicesSummary(String n, String total);
+
+  /// SA25: spoken row "Mohamed: 3 slices", and the history line "Pizza: Mohamed 3, Abdullah 2".
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: {slices}'**
+  String expenseItzSlicesPersonSpoken(String name, String slices);
+
+  /// SA25: saved bill, a person and their slices.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · {slices}'**
+  String expenseItzPersonSlices(String name, String slices);
+
+  /// SA25: a sliced item in one person's list.
+  ///
+  /// In ar, this message translates to:
+  /// **'{item} ({slices})'**
+  String expenseItzPersonItemSlices(String item, String slices);
+
+  /// SA25: stepper button of a person.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّل شريحة لـ {name}'**
+  String expenseItzSliceLess(String name);
+
+  /// SA25: stepper button of a person.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد شريحة لـ {name}'**
+  String expenseItzSliceMore(String name);
+
+  /// SA25: problem row and flag, an item with slices nobody has.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه شرايح لسه مش متوزّعة: {item}'**
+  String expenseItzIssueItemSlices(String item);
 
   /// Redesign: units given so far in the picker.
   ///
   /// In ar, this message translates to:
-  /// **'وزّعت {x} من {n}'**
+  /// **'وزّعت {x} من {n}. لازم توزّع الكمية كلها.'**
   String expenseItzPickerDistributed(String x, String n);
 
   /// Redesign: quantity times the typed unit price, as typed.

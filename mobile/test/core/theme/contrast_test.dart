@@ -58,6 +58,8 @@ List<ContrastPair> textPairs(QesmaPalette p) => [
       ('snackbar text', p.onInverseSurface, p.inverseSurface),
       ('snackbar action', p.snackbarAction, p.inverseSurface),
       for (var i = 0; i < p.avatarTints.length; i++) ('avatar tint $i initial', p.avatarTints[i].$2, p.avatarTints[i].$1),
+      // SA25: the pizza drawing writes the tint's background on its foreground.
+      for (var i = 0; i < p.avatarTints.length; i++) ('initials on slice $i', p.avatarTints[i].$1, p.avatarTints[i].$2),
     ];
 
 /// Boundaries and focus indicators need 3:1 (WCAG 1.4.11).
@@ -68,6 +70,9 @@ List<ContrastPair> nonTextPairs(QesmaPalette p) => [
       ('focus ring on card', p.primary, p.card),
       ('error outline on card', p.error, p.card),
       ('selected check on card', p.primary, p.card),
+      // SA25: the slices and the avatar rings sit on the sheet, which has the card colour.
+      for (var i = 0; i < p.avatarTints.length; i++) ('slice $i on the sheet', p.avatarTints[i].$2, p.card),
+      ('outline of a slice nobody has', p.outline, p.card),
     ];
 
 void main() {

@@ -283,7 +283,7 @@ This applies when a scanned receipt gave a printed total, the user has not edite
 **Redesign (A181, design "Add Expense – Redesigned Screen", UI only except delivery):**
 - **Form shell:** the date and the category share one row (the category is a button that opens its nine chips in a sheet); the payer is one row with a "تغيير" button; the split method is one row (title, chosen method, one-line explanation, chevron) that opens a sheet with the four methods. At text scale above 1.3 the rows stack.
 - **By item (accordion):** one item card is open at a time and the others are one-line rows (name, "× quantity · who", the typed price, a chevron, an error icon when something is missing). A new item opens; the first item is open when the form opens. The open card has the name and ⋮ menu (Duplicate, Delete with undo), the unit price and the quantity stepper side by side, one "مين شارك؟" button (always the summary chip that opens the member picker, whatever the group size) and the typed line (`quantity × price` as typed, never multiplied by the client).
-- **Member picker:** an item with quantity above 1 and more than one member has a "بالتساوي | حسب الكمية" toggle. By quantity each person gets a number of units: "وزّعت x من n" (a count, with icon and words), a stepper per person, "مسح الكل", and Done is enabled only when the units add up to the quantity. Done splits the item into one item per person as in A172 (the separate unit-split sheet is gone). Equal mode is the usual checklist.
+- **Member picker** (SA25 adds "بالشرايح" at quantity 1, and "+" stops at the quantity; section 23, `design/ITEM_SPLIT_PICKER.md`): an item with quantity above 1 and more than one member has a "بالتساوي | بالكمية" toggle. By quantity each person gets a number of units: "وزّعت x من n" (a count, with icon and words), a stepper per person, "مسح الكل", and Done is enabled only when the units add up to the quantity. Done splits the item into one item per person as in A172 (the separate unit-split sheet is gone). Equal mode is the usual checklist.
 - **By person:** one card per member who has items (avatar, name, item count, the preview's total), one card open at a time. The open card lists their items (each removable from that person), "نسخ صنف موجود" chips for the items they are not on, and an inline "إضافة صنف لـ X" form (name, price, quantity). Members with no items are folded under "أعضاء من غير أصناف (n)". An item nobody has is flagged with icon and words.
 - **Charges card:** discount, delivery (amount only: no `% | ج.م` toggle), service and tax, in that order after the discount; delivery shows the preview's per-person part ("بتتقسم بالتساوي على اللي معاهم أصناف: X لكل واحد", or "من X لـ Y" when parts differ by a piaster). A preview refused with `VALIDATION_ERROR` while every field is readable and a discount is on shows "الخصم لازم يكون أقل من إجمالي الأصناف." on the discount row, **without numbers** (the client does not add up the items).
 - **Validation:** after Save on an incomplete bill a summary card at the top lists every problem in screen order (title, payer, each item's name, price, quantity and members, each charge); a tap goes to it and opens that item. The count line next to Save stays, and the page still scrolls to the first problem. Errors always have an icon and words.
@@ -394,13 +394,14 @@ Decision Log A203–A206; dependencies and permissions ADR-013.
 
 ## 23. Item split by slices (BSA5, SA24, SA25)
 
-Owner decisions of 2026-12-27 (A212–A215). Design: `design/ITEM_SPLIT_PICKER.md`. Items without slices compute, store and hash exactly as before.
+Owner decisions of 2026-12-27 (A212–A215, A219). Design: `design/ITEM_SPLIT_PICKER.md`. Items without slices compute, store and hash exactly as before.
 
 ### 23.1 Input
 - An item may carry `slicesPerUnit` (integer 2..16) together with `assigneeSlices[] { memberId, slices }`: both or neither.
 - `slices` is a whole number ≥ 1. Someone who ate nothing is not listed (and is not an assignee).
 - `assigneeMemberIds` stays required. On a sliced item it names exactly the members of `assigneeSlices`, each once.
 - **All slices are assigned:** Σ `slices` == `slicesPerUnit × quantity`. Fewer or more is `VALIDATION_ERROR`. A legacy `amountMinor` line counts as quantity 1.
+- **The app slices one pizza only (A219):** it offers slices at quantity 1 and never sends them above it. The rule above stays the contract's.
 - Responses and revision snapshots carry both fields, null when the item is not sliced; `assigneeSlices` is in member `sort_order`.
 - The request hash includes the two fields only when present (A166 pattern); the order of `assigneeSlices` has no meaning.
 

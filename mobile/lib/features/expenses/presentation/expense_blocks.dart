@@ -241,7 +241,12 @@ class _ItemRowState extends State<_ItemRow> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final item = widget.item;
-    final names = [for (final id in item.assigneeMemberIds) widget.nameOf(id)];
+    // A sliced item says how many slices each person had, as saved; never an amount per person (A215).
+    String nameLine(String id) => switch (savedSlicesOf(item, id)) {
+      final slices? => l10n.expenseItzPersonSlices(fsIsolate(widget.nameOf(id)), l10n.expenseItzSlicesCount(slices)),
+      null => widget.nameOf(id),
+    };
+    final names = [for (final id in item.assigneeMemberIds) nameLine(id)];
     final folds = names.length > _shownNames;
     final shown = folds && !_expanded ? names.take(_shownNames).toList() : names;
     final extra = names.length - _shownNames;
@@ -257,6 +262,11 @@ class _ItemRowState extends State<_ItemRow> {
               children: [
                 Text(item.name, style: theme.textTheme.titleMedium),
                 if (qtyLine != null) Text(qtyLine, style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textSecondary)),
+                if (item.slicesPerUnit case final size?)
+                  Text(
+                    '${l10n.expenseItzPickerModeSlices} · ${l10n.expenseItzSlicesCount(size)}',
+                    style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textSecondary),
+                  ),
                 const SizedBox(height: QesmaSpacing.xs),
                 Semantics(
                   label: l10n.expenseAssignedTo(names.join(l10n.expenseListSeparator)),
@@ -415,7 +425,7 @@ class ShareRows extends StatelessWidget {
   String? _itemsLine(AppLocalizations l10n, String memberId) {
     final mine = [
       for (final item in items ?? const <ItemView>[])
-        if (item.assigneeMemberIds.contains(memberId)) item.quantity > 1 ? '${item.name} ×${item.quantity}' : item.name,
+        if (item.assigneeMemberIds.contains(memberId)) personItemText(l10n, item, memberId),
     ];
     if (mine.isEmpty) return null;
     return l10n.expensePersonItemsList(mine.join(l10n.expenseListSeparator));

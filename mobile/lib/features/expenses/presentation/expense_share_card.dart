@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:qesma_api/qesma_api.dart';
+import 'expense_ui.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/money/money.dart';
@@ -58,7 +59,7 @@ class ExpenseShareCard extends StatelessWidget {
     ];
     final names = [
       for (final item in items)
-        if (item.assigneeMemberIds.contains(share.memberId)) item.quantity > 1 ? '${item.name} ×${item.quantity}' : item.name,
+        if (item.assigneeMemberIds.contains(share.memberId)) personItemText(l10n, item, share.memberId),
     ];
     // Main line: the parts of the share; the item names follow as a description.
     return [

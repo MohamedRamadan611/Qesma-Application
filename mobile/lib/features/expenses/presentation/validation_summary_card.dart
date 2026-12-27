@@ -24,6 +24,7 @@ class ValidationSummaryCard extends StatelessWidget {
       IssueKind.itemPrice => l10n.expenseItzIssueItemPrice(heading),
       IssueKind.itemQuantity => l10n.expenseItzIssueItemQuantity(heading),
       IssueKind.itemMembers => l10n.expenseItzIssueItemMembers(heading),
+      IssueKind.itemSlices => l10n.expenseItzIssueItemSlices(heading),
       IssueKind.discount => l10n.expenseItzDiscountLabel,
       IssueKind.service => l10n.expenseServiceLabel,
       IssueKind.tax => l10n.expenseTaxLabel,

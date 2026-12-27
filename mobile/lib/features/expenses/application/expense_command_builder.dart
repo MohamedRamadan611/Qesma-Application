@@ -169,6 +169,7 @@ ExpenseCommand buildPayersCheck({
 /// request.
 ///
 /// - `items`: name (trimmed), amount, assignees (current members, in member order).
+///   `slicesPerUnit` and `assigneeSlices` only when it is split by slices (A212).
 ///   Quantity 1 sends `amountMinor`; above 1 it sends `unitAmountMinor` and `quantity` (SA16, A172).
 /// - `discount {bps|amountMinor}` only when the discount switch is on; service and tax likewise take either form (A171, A173).
 /// - `service {bps}` ONLY when the service switch is on; `tax {bps, base}` ONLY when the tax switch is
@@ -222,6 +223,17 @@ ExpenseCommand? buildItemizedCommand(
           i
             ..name = item.trimmedName
             ..assigneeMemberIds.addAll([for (final id in memberIds) if (assignees.contains(id)) id]);
+          // Absent on an item that is not sliced, so its request is exactly what it was before slices (A212).
+          if (item.sliced) {
+            i
+              ..slicesPerUnit = item.slicesPerUnit
+              ..assigneeSlices.addAll([
+                for (final e in item.slicesAmong(memberIds).entries)
+                  AssigneeSlicesInput((s) => s
+                    ..memberId = e.key
+                    ..slices = e.value),
+              ]);
+          }
         }),
     ]);
     final discountBps = draft.discountBps;

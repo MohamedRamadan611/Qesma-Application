@@ -4,6 +4,7 @@ import 'package:qesma_api/qesma_api.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
+import '../application/expense_form_state.dart';
 import '../application/expense_view_model.dart';
 
 /// Member id -> display name, from the group's member list. An id that is not in the list
@@ -137,3 +138,33 @@ String shareHistoryLine(AppLocalizations l10n, ShareView share, String name) {
       ? l10n.sharesHistoryRowNoRange(fsIsolate(name), units)
       : l10n.sharesHistoryRow(fsIsolate(name), units, dateRangeText(l10n, from, to));
 }
+
+// ---- items split by slices (A212): counts as chosen or saved, never an amount per person (A215) ----
+
+/// "By slices · 8 of 8" of an item in the editor.
+String slicesSummary(AppLocalizations l10n, ItemDraft item, List<String> memberIds) {
+  final size = item.slicesPerUnit ?? 0;
+  return l10n.expenseItzSlicesSummary('${size - item.slicesLeft(memberIds)}', '$size');
+}
+
+/// "Mohamed 3, Abdullah 2", in member order.
+String slicesNames(AppLocalizations l10n, ItemDraft item, List<MemberDto> members) => [
+      for (final m in members)
+        if (item.slices[m.id] case final n?) fsIsolate('${m.displayName} $n'),
+    ].join(l10n.expenseListSeparator);
+
+/// How many slices of a saved item this person had, or null when it is not sliced or not theirs.
+int? savedSlicesOf(ItemView item, String memberId) => item.assigneeSlices?.where((s) => s.memberId == memberId).firstOrNull?.slices;
+
+/// A saved item in one person's list: "Pizza (3 slices)", "Pepsi ×2" or "Pasta".
+String personItemText(AppLocalizations l10n, ItemView item, String memberId) {
+  final slices = savedSlicesOf(item, memberId);
+  if (slices != null) return l10n.expenseItzPersonItemSlices(item.name, l10n.expenseItzSlicesCount(slices));
+  return item.quantity > 1 ? '${item.name} ×${item.quantity}' : item.name;
+}
+
+/// "Pizza: Mohamed 3, Abdullah 2" for the history.
+String slicesHistoryLine(AppLocalizations l10n, ItemView item, String Function(String) nameOf) => l10n.expenseItzSlicesPersonSpoken(
+      fsIsolate(item.name),
+      [for (final s in item.assigneeSlices ?? const <AssigneeSlicesView>[]) fsIsolate('${nameOf(s.memberId)} ${s.slices}')].join(l10n.expenseListSeparator),
+    );

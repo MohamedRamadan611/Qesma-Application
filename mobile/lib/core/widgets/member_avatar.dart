@@ -23,6 +23,27 @@ String avatarInitial(String name) {
   return '?';
 }
 
+/// Two letters for a slice of the drawing: the first of the first two words ("Mohamed Ramadan" is MR), or the first two
+/// of one word ("Abdullah" is Ab).
+String avatarInitials(String name) => avatarInitialsOptions(name).first;
+
+/// Every pair of letters that can stand for [name], best first, to tell apart two names that start alike. Arabic letters
+/// that are not neighbours in the name are kept apart so they do not join into a word.
+List<String> avatarInitialsOptions(String name) {
+  final words = [
+    for (final word in name.trim().split(RegExp(r'\s+')))
+      [for (final m in RegExp(r'\p{L}|\p{N}', unicode: true).allMatches(word)) m[0]!],
+  ].where((letters) => letters.isNotEmpty).toList();
+  if (words.isEmpty) return const ['?'];
+  final first = words.first.first.toUpperCase();
+  final rest = words.first.skip(1).toList();
+  return [
+    for (final word in words.skip(1)) '$first\u200c${word.first.toUpperCase()}',
+    for (var i = 0; i < rest.length; i++) i == 0 ? '$first${rest[i]}' : '$first\u200c${rest[i]}',
+    first,
+  ];
+}
+
 /// Round avatar: the bundled illustration of [avatarKey], else the member's initial on a tinted circle. No photos.
 class MemberAvatar extends StatelessWidget {
   const MemberAvatar({super.key, required this.memberId, required this.name, required this.avatarKey, this.size = 40, this.semanticLabel});

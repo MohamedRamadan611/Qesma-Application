@@ -335,6 +335,16 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             ),
             const SizedBox(height: QesmaSpacing.md),
           ],
+          if (isItemized && !form.showAllErrors)
+            for (final (index, item) in form.itemized.items.indexed)
+              if (item.assigneesAmong(memberIds).isNotEmpty && !item.peopleValid(memberIds)) ...[
+                StatusBanner(
+                  icon: Icons.warning_amber_rounded,
+                  text: l10n.expenseItzIssueItemSlices(item.trimmedName.isEmpty ? l10n.expenseItemizedItemHeading('${index + 1}') : item.trimmedName),
+                  tone: BannerTone.warning,
+                ),
+                const SizedBox(height: QesmaSpacing.md),
+              ],
           KeyedSubtree(
             key: _sectionKeys[ErrorSection.title],
             child: AppCard(

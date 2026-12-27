@@ -369,7 +369,9 @@ final _itemizedArithmetic = RegExp(
 
 bool _isItemizedUi(String path) =>
     path.startsWith('lib/features/expenses/presentation/itemized_') ||
-    path == 'lib/features/expenses/presentation/member_picker_sheet.dart' ||
+    path.startsWith('lib/features/expenses/presentation/member_picker_') ||
+    path == 'lib/features/expenses/presentation/item_split_picker.dart' ||
+    path == 'lib/features/expenses/presentation/pizza_drawing.dart' ||
     path == 'lib/features/expenses/presentation/assignee_summary_chip.dart' ||
     path == 'lib/features/expenses/presentation/unit_split_sheet.dart' ||
     path == 'lib/features/expenses/presentation/expense_blocks.dart';
@@ -397,7 +399,7 @@ void _sa16ItemizedGuard() {
 
   test('only the request builder constructs the discount, service, tax and item inputs', () {
     final hits = _scan(
-      RegExp(r'\b(DiscountInput|ServiceInput|TaxInput|ItemInput)\('),
+      RegExp(r'\b(DiscountInput|ServiceInput|TaxInput|ItemInput|AssigneeSlicesInput)\('),
       skip: (p) => p == 'lib/features/expenses/application/expense_command_builder.dart' || p.startsWith('lib/local/'),
     );
     expect(hits, isEmpty, reason: 'Build the request with buildItemizedCommand.\n${hits.join('\n')}');

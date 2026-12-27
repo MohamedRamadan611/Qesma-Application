@@ -16,7 +16,7 @@ enum ErrorSection { title, payers, items, charges }
 enum PayerMode { single, multiple }
 
 /// What a validation-summary row points at (the redesigned form lists every problem, each one tappable).
-enum IssueKind { title, payers, itemsEmpty, itemName, itemPrice, itemQuantity, itemMembers, discount, service, tax, delivery, adjustment }
+enum IssueKind { title, payers, itemsEmpty, itemName, itemPrice, itemQuantity, itemMembers, itemSlices, discount, service, tax, delivery, adjustment }
 
 /// One thing still missing or unreadable on a restaurant bill, in screen order. [itemId] and [itemIndex] (1-based) are
 /// set for the item kinds.
@@ -72,44 +72,73 @@ const int kMaxShareUnits = 100;
 const int kMinQuantity = 1;
 const int kMaxQuantity = 999;
 
+/// Slices an item may be cut into (A214), and the size a new split starts with.
+const int kMinSlicesPerUnit = 2;
+const int kMaxSlicesPerUnit = 16;
+const int kDefaultSlicesPerUnit = 8;
+
 /// One line of a restaurant bill as the user typed it. [amountText] is the UNIT price; with a [quantity] above 1 the
 /// server multiplies (the client never does).
+///
+/// Shared equally by [assigneeIds], or split by slices (A212): [slicesPerUnit] and a count per person in [slices]. The
+/// assignees of a sliced item ARE the people with slices, so the two cannot disagree. Slices are for one pizza: an item
+/// with a quantity above 1 is never sliced (A219).
 class ItemDraft {
   const ItemDraft({
     required this.id,
     this.name = '',
     this.amountText = '',
     this.quantity = 1,
-    this.assigneeIds = const {},
+    Set<String> assigneeIds = const {},
+    this.slicesPerUnit,
+    this.slices = const {},
     this.touched = false,
-  });
+  }) : _equalIds = assigneeIds;
 
   /// Local key for the list (never sent).
   final String id;
   final String name;
   final String amountText;
   final int quantity;
-  final Set<String> assigneeIds;
+  final Set<String> _equalIds;
+
+  /// How many slices the item is cut into, or null when it is shared equally.
+  final int? slicesPerUnit;
+
+  /// Member id to slices (each at least 1); empty on an item that is not sliced.
+  final Map<String, int> slices;
+
+  bool get sliced => slicesPerUnit != null;
+  Set<String> get assigneeIds => sliced ? slices.keys.toSet() : _equalIds;
 
   /// The user has typed or chosen something in this item (errors are shown only for touched items).
   final bool touched;
 
+  /// Giving [assigneeIds] shares the item equally between them, so it ends a split by slices.
   ItemDraft copyWith({String? name, String? amountText, int? quantity, Set<String>? assigneeIds, bool? touched}) => ItemDraft(
         id: id,
         name: name ?? this.name,
         amountText: amountText ?? this.amountText,
         quantity: quantity ?? this.quantity,
-        assigneeIds: assigneeIds ?? this.assigneeIds,
+        assigneeIds: assigneeIds ?? _equalIds,
+        slicesPerUnit: assigneeIds == null ? slicesPerUnit : null,
+        slices: assigneeIds == null ? slices : const {},
         touched: touched ?? this.touched,
       );
 
-  /// The same item under a new local id (duplicate and split).
+  /// The same item split by slices.
+  ItemDraft withSlices(int slicesPerUnit, Map<String, int> slices) =>
+      ItemDraft(id: id, name: name, amountText: amountText, quantity: quantity, slicesPerUnit: slicesPerUnit, slices: slices, touched: touched);
+
+  /// The same item under a new local id: a duplicate keeps the slices, one given [assigneeIds] (a part of a split) does not.
   ItemDraft withId(String newId, {Set<String>? assigneeIds, int? quantity}) => ItemDraft(
         id: newId,
         name: name,
         amountText: amountText,
         quantity: quantity ?? this.quantity,
-        assigneeIds: assigneeIds ?? this.assigneeIds,
+        assigneeIds: assigneeIds ?? _equalIds,
+        slicesPerUnit: assigneeIds == null ? slicesPerUnit : null,
+        slices: assigneeIds == null ? slices : const {},
         touched: touched,
       );
 
@@ -128,17 +157,29 @@ class ItemDraft {
   /// Assignees who are current members (a removed member's chip is ignored).
   Set<String> assigneesAmong(List<String> memberIds) => {for (final id in memberIds) if (assigneeIds.contains(id)) id};
 
-  bool validFor(List<String> memberIds) => nameValid && amountMinor != null && quantityValid && assigneesAmong(memberIds).isNotEmpty;
+  /// Slices of current members, in member order (a removed member's slices are ignored, so they are left to give again).
+  Map<String, int> slicesAmong(List<String> memberIds) => {for (final id in memberIds) id: ?slices[id]};
+
+  /// Slices nobody (among the current members) has; 0 on an item that is not sliced.
+  int slicesLeft(List<String> memberIds) => slicesAmong(memberIds).values.fold<int>(slicesPerUnit ?? 0, (left, n) => left - n);
+
+  /// Somebody shares it and, when sliced, every slice is given (A213).
+  bool peopleValid(List<String> memberIds) => assigneesAmong(memberIds).isNotEmpty && slicesLeft(memberIds) == 0;
+
+  bool validFor(List<String> memberIds) => nameValid && amountMinor != null && quantityValid && peopleValid(memberIds);
 
   /// How many of name, price, quantity and assignees are missing or unreadable (for the validation summary).
   int missingCount(List<String> memberIds) =>
-      (nameValid ? 0 : 1) + (amountMinor != null ? 0 : 1) + (quantityValid ? 0 : 1) + (assigneesAmong(memberIds).isNotEmpty ? 0 : 1);
+      (nameValid ? 0 : 1) + (amountMinor != null ? 0 : 1) + (quantityValid ? 0 : 1) + (peopleValid(memberIds) ? 0 : 1);
 
   bool sameAs(ItemDraft other) =>
       id == other.id &&
       name == other.name &&
       amountText == other.amountText &&
       quantity == other.quantity &&
+      slicesPerUnit == other.slicesPerUnit &&
+      slices.length == other.slices.length &&
+      slices.entries.every((e) => other.slices[e.key] == e.value) &&
       assigneeIds.length == other.assigneeIds.length &&
       assigneeIds.containsAll(other.assigneeIds);
 }
@@ -635,7 +676,11 @@ class ExpenseFormState {
       if (!item.nameValid) issues.add(issue(IssueKind.itemName));
       if (item.amountMinor == null) issues.add(issue(IssueKind.itemPrice));
       if (!item.quantityValid) issues.add(issue(IssueKind.itemQuantity));
-      if (item.assigneesAmong(memberIds).isEmpty) issues.add(issue(IssueKind.itemMembers));
+      if (item.assigneesAmong(memberIds).isEmpty) {
+        issues.add(issue(IssueKind.itemMembers));
+      } else if (!item.peopleValid(memberIds)) {
+        issues.add(issue(IssueKind.itemSlices));
+      }
     }
     final d = itemized;
     if (!d.discountValid) issues.add(const FormIssue(IssueKind.discount, ErrorSection.charges));
