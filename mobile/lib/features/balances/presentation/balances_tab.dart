@@ -5,10 +5,12 @@ import 'package:qesma_api/qesma_api.dart';
 
 import '../../../core/errors/api_failure.dart';
 import '../../../core/errors/error_copy.dart';
+import '../../../core/features_for_mode.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/theme/qesma_text.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../expenses/presentation/status_banner.dart';
 import '../../expenses/presentation/expense_blocks.dart';
 import '../../expenses/presentation/expense_ui.dart';
 import '../../groups/presentation/group_ui.dart';
@@ -22,6 +24,7 @@ import '../application/incoming_settlements.dart';
 import '../application/remind_controller.dart';
 import '../application/remind_rules.dart';
 import '../application/settlement_rules.dart';
+import 'reminder_sheet.dart';
 import 'receiver_card.dart';
 import '../application/record_payment_state.dart';
 import '../application/settlements_controller.dart';
@@ -29,6 +32,7 @@ import 'member_net_row.dart';
 import 'record_payment_sheet.dart';
 import 'settlement_history.dart';
 import 'transfer_card.dart';
+import 'transfers_share_card.dart';
 import '../../../core/theme/palette.dart';
 
 /// The Balances tab of the group home (P9-01): the group's total, how many transfers settle it up,
@@ -46,15 +50,7 @@ class BalancesTab extends ConsumerStatefulWidget {
 }
 
 class _BalancesTabState extends ConsumerState<BalancesTab> {
-  final _scroll = ScrollController();
-
   String get _gid => widget.group.id;
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
 
   Future<void> _refresh() async {
     final failure = await ref.read(balancesControllerProvider(_gid).notifier).refresh();
@@ -92,6 +88,10 @@ class _BalancesTabState extends ConsumerState<BalancesTab> {
     }
   }
 
+  /// Local mode (SA9): the WhatsApp reminder is offered only to the receiver ("you" are owed); no server rules apply.
+  RemindState _toneRemindState(bool youAreReceiver) =>
+      RemindState(youAreReceiver ? RemindKind.enabled : RemindKind.hidden);
+
   Future<void> _remind(String fromId, String toId) async {
     final l10n = AppLocalizations.of(context);
     final result = await ref.read(remindControllerProvider(_gid).notifier).remind(fromId, toId);
@@ -122,6 +122,7 @@ class _BalancesTabState extends ConsumerState<BalancesTab> {
     final permissions = ref.watch(groupPermissionsProvider(_gid));
     final canRecordForOthers = permissions.canManageMembers;
     final remindState = ref.watch(remindControllerProvider(_gid));
+    final features = ref.watch(modeFeaturesProvider);
     final now = ref.watch(clockProvider)();
 
     return RefreshIndicator(
@@ -129,15 +130,23 @@ class _BalancesTabState extends ConsumerState<BalancesTab> {
       child: Semantics(
         customSemanticsActions: {CustomSemanticsAction(label: l10n.balancesRefresh): _refresh},
         child: ListView(
-          controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, QesmaSpacing.sm, QesmaSpacing.margin, QesmaSpacing.xl),
           children: [
             _StatusCard(totalSpentMinor: group.totalSpentMinor, transferCount: transfers.length),
             const SizedBox(height: QesmaSpacing.md),
+            // SA10: refunds of the pool and top-ups of the treasurer are ordinary suggested transfers (A136).
+            if (ref.watch(modeFeaturesProvider).pool && group.treasurerMemberId != null) ...[
+              StatusBanner(icon: Icons.savings_outlined, text: l10n.balancesPoolNote, tone: BannerTone.neutral),
+              const SizedBox(height: QesmaSpacing.md),
+            ],
             IncomingPaymentsSection(group: group),
             if (transfers.isEmpty)
-              _AllSettled()
+              _AllSettled(
+                onViewRecap: ref.watch(modeFeaturesProvider).recap
+                    ? () => context.push(Routes.recap(group.id))
+                    : null,
+              )
             else
               SectionCard(
                 title: l10n.balancesSuggestedTitle,
@@ -150,9 +159,14 @@ class _BalancesTabState extends ConsumerState<BalancesTab> {
                       _transferCard(
                         transfers[i],
                         nameOf,
+                        memberAvatarResolver(group),
                         group.yourMemberId,
                         canRecordForOthers,
-                        remind: remindStateFor(
+                        remind: features.reminderTones
+                            ? _toneRemindState(transfers[i].toMemberId == group.yourMemberId)
+                            : (!features.serverRemind
+                                ? const RemindState(RemindKind.hidden)
+                                : remindStateFor(
                           isCreditor: transfers[i].toMemberId == group.yourMemberId,
                           isDebtor: transfers[i].fromMemberId == group.yourMemberId,
                           canRemindAny: permissions.canRemindAny,
@@ -161,10 +175,28 @@ class _BalancesTabState extends ConsumerState<BalancesTab> {
                           canRemindAt: transfers[i].canRemindAt,
                           lockedUntil: remindState.lockedUntil[remindPairKey(transfers[i].fromMemberId, transfers[i].toMemberId)],
                           now: now,
-                        ),
+                        )),
                         remindBusy: remindState.busy,
+                        onRemind: features.reminderTones
+                            ? () => ReminderSheet.show(
+                                  context,
+                                  debtorName: nameOf(transfers[i].fromMemberId),
+                                  amountMinor: transfers[i].amountMinor,
+                                  groupName: group.name,
+                                )
+                            : null,
                       ),
                     ],
+                    const SizedBox(height: QesmaSpacing.md),
+                    AppButton(
+                      label: l10n.recapShareImage,
+                      icon: Icons.photo_outlined,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: () => showShareImageDialog(
+                        context,
+                        card: TransfersShareCard(groupName: group.name, transfers: transfers, nameOf: nameOf),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -183,6 +215,7 @@ class _BalancesTabState extends ConsumerState<BalancesTab> {
                     MemberNetRow(
                       memberId: net.memberId,
                       name: nameOf(net.memberId),
+                      avatarKey: members[net.memberId]?.avatarKey,
                       netMinor: net.netMinor,
                       isYou: members[net.memberId]?.isYou ?? false,
                     ),
@@ -210,21 +243,24 @@ extension on _BalancesTabState {
   Widget _transferCard(
     TransferView t,
     String Function(String) nameOf,
+    String? Function(String) avatarOf,
     String you,
     bool canRecordForOthers, {
     required RemindState remind,
     required bool remindBusy,
+    VoidCallback? onRemind,
   }) {
     final role = t.fromMemberId == you ? TransferRole.payer : (t.toMemberId == you ? TransferRole.receiver : TransferRole.other);
     final seed = PaymentSeed(fromId: t.fromMemberId, toId: t.toMemberId, amountMinor: t.amountMinor);
     return TransferCard(
       transfer: t,
       nameOf: nameOf,
+      avatarOf: avatarOf,
       role: role,
       onRecord: role == TransferRole.other && !canRecordForOthers ? null : () => _record(seed),
       remind: remind,
       remindBusy: remindBusy,
-      onRemind: () => _remind(t.fromMemberId, t.toMemberId),
+      onRemind: onRemind ?? () => _remind(t.fromMemberId, t.toMemberId),
     );
   }
 }
@@ -274,6 +310,10 @@ class _StatusCard extends StatelessWidget {
 }
 
 class _AllSettled extends StatelessWidget {
+  const _AllSettled({this.onViewRecap});
+
+  final VoidCallback? onViewRecap;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -283,19 +323,33 @@ class _AllSettled extends StatelessWidget {
         decoration: BoxDecoration(color: context.colors.successContainer, borderRadius: BorderRadius.circular(QesmaRadii.card)),
         child: Padding(
           padding: const EdgeInsets.all(QesmaSpacing.md),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ExcludeSemantics(child: Icon(Icons.check_circle, color: context.colors.success)),
-              const SizedBox(width: QesmaSpacing.sm + 4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.balancesAllSettledTitle, style: theme.textTheme.titleSmall?.copyWith(color: context.colors.success)),
-                    Text(l10n.balancesAllSettledBody, style: theme.textTheme.bodyMedium?.copyWith(color: context.colors.success)),
-                  ],
-                ),
+              Row(
+                children: [
+                  ExcludeSemantics(child: Icon(Icons.check_circle, color: context.colors.success)),
+                  const SizedBox(width: QesmaSpacing.sm + 4),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.balancesAllSettledTitle, style: theme.textTheme.titleSmall?.copyWith(color: context.colors.success)),
+                        Text(l10n.balancesAllSettledBody, style: theme.textTheme.bodyMedium?.copyWith(color: context.colors.success)),
+                      ],
+                    ),
+                  ),
+                ],
               ),
+              if (onViewRecap != null) ...[
+                const SizedBox(height: QesmaSpacing.sm + 4),
+                AppButton(
+                  label: l10n.recapViewButton,
+                  icon: Icons.photo,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: onViewRecap,
+                ),
+              ],
             ],
           ),
         ),

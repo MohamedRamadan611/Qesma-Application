@@ -195,7 +195,7 @@ class GroupApiSliceTest {
     @Test
     void patchPassesTheParsedVersionAndReturnsTheNewEtag() throws Exception {
         ExpenseGroup updated = group(4);
-        when(groups.update(me, gid, 3, "New", null)).thenReturn(updated);
+        when(groups.update(me, gid, 3, "New", null, null, GroupService.BudgetPatch.NONE)).thenReturn(updated);
         Member kept = member(UUID.randomUUID(), "Ali", 1);
         when(groups.get(me, gid)).thenReturn(new GroupService.GroupDetail(updated, List.of(kept), 500L, null, null, null, "OWNER", false));
 
@@ -211,7 +211,7 @@ class GroupApiSliceTest {
 
     @Test
     void staleVersionIs409VersionConflict() throws Exception {
-        when(groups.update(any(), any(), any(Integer.class), any(), any()))
+        when(groups.update(any(), any(), any(Integer.class), any(), any(), any(), any()))
                 .thenThrow(ApiException.conflict(ErrorCode.VERSION_CONFLICT, "stale"));
         ExpenseGroup latest = group(5);
         Member kept = member(UUID.randomUUID(), "Ali", 1);   // built first: it is itself a mock
@@ -279,7 +279,7 @@ class GroupApiSliceTest {
     void addMemberReturns201WithTheAssignedSortOrder() throws Exception {
         UUID mid = UUID.randomUUID();
         Member created = member(mid, "Ali", 3);
-        when(members.add(me, gid, "Ali")).thenReturn(created);
+        when(members.add(me, gid, "Ali", null)).thenReturn(created);
 
         MvcResult r = mvc.perform(authed(post("/api/v1/groups/" + gid + "/members"))
                 .content("{\"displayName\":\"Ali\",\"sortOrder\":99,\"userId\":\"" + UUID.randomUUID() + "\"}"))
@@ -293,7 +293,7 @@ class GroupApiSliceTest {
     @Test
     void duplicateNameAndMemberInUseAre409WithTheirCodes() throws Exception {
         UUID mid = UUID.randomUUID();
-        when(members.add(any(), any(), any()))
+        when(members.add(any(), any(), any(), any()))
                 .thenThrow(ApiException.conflict(ErrorCode.DUPLICATE_MEMBER_NAME, "dup"));
         MvcResult dup = mvc.perform(authed(post("/api/v1/groups/" + gid + "/members"))
                 .content("{\"displayName\":\"Ali\"}")).andReturn();

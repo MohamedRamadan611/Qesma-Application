@@ -188,8 +188,8 @@ void main() {
       await pumpApp(
         tester,
         const Column(children: [
-          MemberAvatar(memberId: 'a', name: 'محمد'),
-          MemberAvatar(memberId: 'b', name: 'عاصم', semanticLabel: 'عاصم'),
+          MemberAvatar(memberId: 'a', name: 'محمد', avatarKey: null),
+          MemberAvatar(memberId: 'b', name: 'عاصم', avatarKey: null, semanticLabel: 'عاصم'),
         ]),
       );
       expect(find.bySemanticsLabel('عاصم'), findsOneWidget);

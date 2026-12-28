@@ -11,11 +11,27 @@ part 'update_member_request.g.dart';
 /// UpdateMemberRequest
 ///
 /// Properties:
+/// * [avatarKey] 
+/// * [clearAvatarKey] 
+/// * [clearDefaultShareUnits] 
+/// * [defaultShareUnits] 
 /// * [displayName] 
 /// * [role] 
 /// * [status] 
 @BuiltValue()
 abstract class UpdateMemberRequest implements Built<UpdateMemberRequest, UpdateMemberRequestBuilder> {
+  @BuiltValueField(wireName: r'avatarKey')
+  String? get avatarKey;
+
+  @BuiltValueField(wireName: r'clearAvatarKey')
+  bool? get clearAvatarKey;
+
+  @BuiltValueField(wireName: r'clearDefaultShareUnits')
+  bool? get clearDefaultShareUnits;
+
+  @BuiltValueField(wireName: r'defaultShareUnits')
+  int? get defaultShareUnits;
+
   @BuiltValueField(wireName: r'displayName')
   String? get displayName;
 
@@ -48,6 +64,34 @@ class _$UpdateMemberRequestSerializer implements PrimitiveSerializer<UpdateMembe
     UpdateMemberRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.avatarKey != null) {
+      yield r'avatarKey';
+      yield serializers.serialize(
+        object.avatarKey,
+        specifiedType: const FullType(String),
+      );
+    }
+    if (object.clearAvatarKey != null) {
+      yield r'clearAvatarKey';
+      yield serializers.serialize(
+        object.clearAvatarKey,
+        specifiedType: const FullType(bool),
+      );
+    }
+    if (object.clearDefaultShareUnits != null) {
+      yield r'clearDefaultShareUnits';
+      yield serializers.serialize(
+        object.clearDefaultShareUnits,
+        specifiedType: const FullType(bool),
+      );
+    }
+    if (object.defaultShareUnits != null) {
+      yield r'defaultShareUnits';
+      yield serializers.serialize(
+        object.defaultShareUnits,
+        specifiedType: const FullType(int),
+      );
+    }
     if (object.displayName != null) {
       yield r'displayName';
       yield serializers.serialize(
@@ -92,6 +136,34 @@ class _$UpdateMemberRequestSerializer implements PrimitiveSerializer<UpdateMembe
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'avatarKey':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.avatarKey = valueDes;
+          break;
+        case r'clearAvatarKey':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.clearAvatarKey = valueDes;
+          break;
+        case r'clearDefaultShareUnits':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.clearDefaultShareUnits = valueDes;
+          break;
+        case r'defaultShareUnits':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.defaultShareUnits = valueDes;
+          break;
         case r'displayName':
           final valueDes = serializers.deserialize(
             value,

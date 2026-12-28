@@ -7,8 +7,18 @@ void main() {
   // TODO add properties to the builder and call build()
 
   group(MemberDto, () {
+    // String avatarKey
+    test('to test the property `avatarKey`', () async {
+      // TODO
+    });
+
     // DateTime createdAt
     test('to test the property `createdAt`', () async {
+      // TODO
+    });
+
+    // int defaultShareUnits
+    test('to test the property `defaultShareUnits`', () async {
       // TODO
     });
 

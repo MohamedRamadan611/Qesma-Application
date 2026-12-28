@@ -1,0 +1,7 @@
+// Free Apple ID ("Personal Team") on your own iPhone: copy this file to Local.xcconfig (git-ignored) and fill in your team.
+// Find the team id in Xcode → Settings → Accounts → your Apple ID → the team "<name> (Personal Team)".
+DEVELOPMENT_TEAM = YOURTEAMID
+// A personal team cannot use app.qassemha.app without blocking it for the paid account later, so use a test id.
+QESMA_BUNDLE_ID = app.qassemha.app.dev
+// A personal team cannot sign the App Attest capability: no entitlements. Receipt scanning stays hidden in this build.
+QESMA_ENTITLEMENTS =

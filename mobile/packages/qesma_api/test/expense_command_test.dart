@@ -13,6 +13,22 @@ void main() {
       // TODO
     });
 
+    // String category
+    test('to test the property `category`', () async {
+      // TODO
+    });
+
+    // Integer minor units (piasters: 1 EGP = 100). Never a decimal.
+    // int deliveryMinor
+    test('to test the property `deliveryMinor`', () async {
+      // TODO
+    });
+
+    // DiscountInput discount
+    test('to test the property `discount`', () async {
+      // TODO
+    });
+
     // Date expenseDate
     test('to test the property `expenseDate`', () async {
       // TODO
@@ -20,6 +36,11 @@ void main() {
 
     // BuiltList<ItemInput> items
     test('to test the property `items`', () async {
+      // TODO
+    });
+
+    // bool paidFromPool
+    test('to test the property `paidFromPool`', () async {
       // TODO
     });
 
@@ -33,8 +54,23 @@ void main() {
       // TODO
     });
 
+    // Date periodFrom
+    test('to test the property `periodFrom`', () async {
+      // TODO
+    });
+
+    // Date periodTo
+    test('to test the property `periodTo`', () async {
+      // TODO
+    });
+
     // ServiceInput service
     test('to test the property `service`', () async {
+      // TODO
+    });
+
+    // BuiltList<ShareParticipantInput> shareParticipants
+    test('to test the property `shareParticipants`', () async {
       // TODO
     });
 

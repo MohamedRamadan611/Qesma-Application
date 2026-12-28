@@ -8,6 +8,8 @@ part of 'expense_view.dart';
 
 class _$ExpenseView extends ExpenseView {
   @override
+  final String category;
+  @override
   final Charges? charges;
   @override
   final DateTime createdAt;
@@ -20,7 +22,13 @@ class _$ExpenseView extends ExpenseView {
   @override
   final BuiltList<ItemView>? items;
   @override
+  final bool paidFromPool;
+  @override
   final BuiltList<PayerView> payers;
+  @override
+  final Date? periodFrom;
+  @override
+  final Date? periodTo;
   @override
   final BuiltList<ShareView> shares;
   @override
@@ -36,13 +44,17 @@ class _$ExpenseView extends ExpenseView {
       (ExpenseViewBuilder()..update(updates))._build();
 
   _$ExpenseView._(
-      {this.charges,
+      {required this.category,
+      this.charges,
       required this.createdAt,
       required this.expenseDate,
       required this.groupId,
       required this.id,
       this.items,
+      required this.paidFromPool,
       required this.payers,
+      this.periodFrom,
+      this.periodTo,
       required this.shares,
       required this.splitType,
       required this.title,
@@ -60,13 +72,17 @@ class _$ExpenseView extends ExpenseView {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is ExpenseView &&
+        category == other.category &&
         charges == other.charges &&
         createdAt == other.createdAt &&
         expenseDate == other.expenseDate &&
         groupId == other.groupId &&
         id == other.id &&
         items == other.items &&
+        paidFromPool == other.paidFromPool &&
         payers == other.payers &&
+        periodFrom == other.periodFrom &&
+        periodTo == other.periodTo &&
         shares == other.shares &&
         splitType == other.splitType &&
         title == other.title &&
@@ -77,13 +93,17 @@ class _$ExpenseView extends ExpenseView {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, category.hashCode);
     _$hash = $jc(_$hash, charges.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, expenseDate.hashCode);
     _$hash = $jc(_$hash, groupId.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, items.hashCode);
+    _$hash = $jc(_$hash, paidFromPool.hashCode);
     _$hash = $jc(_$hash, payers.hashCode);
+    _$hash = $jc(_$hash, periodFrom.hashCode);
+    _$hash = $jc(_$hash, periodTo.hashCode);
     _$hash = $jc(_$hash, shares.hashCode);
     _$hash = $jc(_$hash, splitType.hashCode);
     _$hash = $jc(_$hash, title.hashCode);
@@ -96,13 +116,17 @@ class _$ExpenseView extends ExpenseView {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'ExpenseView')
+          ..add('category', category)
           ..add('charges', charges)
           ..add('createdAt', createdAt)
           ..add('expenseDate', expenseDate)
           ..add('groupId', groupId)
           ..add('id', id)
           ..add('items', items)
+          ..add('paidFromPool', paidFromPool)
           ..add('payers', payers)
+          ..add('periodFrom', periodFrom)
+          ..add('periodTo', periodTo)
           ..add('shares', shares)
           ..add('splitType', splitType)
           ..add('title', title)
@@ -114,6 +138,10 @@ class _$ExpenseView extends ExpenseView {
 
 class ExpenseViewBuilder implements Builder<ExpenseView, ExpenseViewBuilder> {
   _$ExpenseView? _$v;
+
+  String? _category;
+  String? get category => _$this._category;
+  set category(String? category) => _$this._category = category;
 
   ChargesBuilder? _charges;
   ChargesBuilder get charges => _$this._charges ??= ChargesBuilder();
@@ -139,10 +167,22 @@ class ExpenseViewBuilder implements Builder<ExpenseView, ExpenseViewBuilder> {
   ListBuilder<ItemView> get items => _$this._items ??= ListBuilder<ItemView>();
   set items(ListBuilder<ItemView>? items) => _$this._items = items;
 
+  bool? _paidFromPool;
+  bool? get paidFromPool => _$this._paidFromPool;
+  set paidFromPool(bool? paidFromPool) => _$this._paidFromPool = paidFromPool;
+
   ListBuilder<PayerView>? _payers;
   ListBuilder<PayerView> get payers =>
       _$this._payers ??= ListBuilder<PayerView>();
   set payers(ListBuilder<PayerView>? payers) => _$this._payers = payers;
+
+  Date? _periodFrom;
+  Date? get periodFrom => _$this._periodFrom;
+  set periodFrom(Date? periodFrom) => _$this._periodFrom = periodFrom;
+
+  Date? _periodTo;
+  Date? get periodTo => _$this._periodTo;
+  set periodTo(Date? periodTo) => _$this._periodTo = periodTo;
 
   ListBuilder<ShareView>? _shares;
   ListBuilder<ShareView> get shares =>
@@ -172,13 +212,17 @@ class ExpenseViewBuilder implements Builder<ExpenseView, ExpenseViewBuilder> {
   ExpenseViewBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _category = $v.category;
       _charges = $v.charges?.toBuilder();
       _createdAt = $v.createdAt;
       _expenseDate = $v.expenseDate;
       _groupId = $v.groupId;
       _id = $v.id;
       _items = $v.items?.toBuilder();
+      _paidFromPool = $v.paidFromPool;
       _payers = $v.payers.toBuilder();
+      _periodFrom = $v.periodFrom;
+      _periodTo = $v.periodTo;
       _shares = $v.shares.toBuilder();
       _splitType = $v.splitType;
       _title = $v.title;
@@ -207,6 +251,8 @@ class ExpenseViewBuilder implements Builder<ExpenseView, ExpenseViewBuilder> {
     try {
       _$result = _$v ??
           _$ExpenseView._(
+            category: BuiltValueNullFieldError.checkNotNull(
+                category, r'ExpenseView', 'category'),
             charges: _charges?.build(),
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'ExpenseView', 'createdAt'),
@@ -216,7 +262,11 @@ class ExpenseViewBuilder implements Builder<ExpenseView, ExpenseViewBuilder> {
                 groupId, r'ExpenseView', 'groupId'),
             id: BuiltValueNullFieldError.checkNotNull(id, r'ExpenseView', 'id'),
             items: _items?.build(),
+            paidFromPool: BuiltValueNullFieldError.checkNotNull(
+                paidFromPool, r'ExpenseView', 'paidFromPool'),
             payers: payers.build(),
+            periodFrom: periodFrom,
+            periodTo: periodTo,
             shares: shares.build(),
             splitType: BuiltValueNullFieldError.checkNotNull(
                 splitType, r'ExpenseView', 'splitType'),
@@ -235,8 +285,10 @@ class ExpenseViewBuilder implements Builder<ExpenseView, ExpenseViewBuilder> {
 
         _$failedField = 'items';
         _items?.build();
+
         _$failedField = 'payers';
         payers.build();
+
         _$failedField = 'shares';
         shares.build();
       } catch (e) {

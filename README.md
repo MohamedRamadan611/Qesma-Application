@@ -1,6 +1,6 @@
-# Qesma (قسمة)
+# Qassemha (قسّمها)
 
-Group expense splitting for trips, shared housing and outings. **Arabic first** (RTL), English second, default currency EGP, Android first (Flutter). Qesma only **records** who paid what and who owes whom; it never holds, moves or processes money. All interaction happens inside the app.
+Group expense splitting for trips, shared housing and outings. **Arabic first** (RTL), English second, default currency EGP, Android first, iPhone next (Flutter; iOS guide: `docs/ios-release.md`). Qassemha only **records** who paid what and who owes whom; it never holds, moves or processes money. All interaction happens inside the app.
 
 ## Status
 
@@ -9,7 +9,8 @@ Group expense splitting for trips, shared housing and outings. **Arabic first** 
 | **Backend** (Java 21, Spring Boot, PostgreSQL) | **Phase 1 implemented** (milestones B0 to B8): 24 endpoints, 8 migrations, 214 unit + 157 integration tests passing on real PostgreSQL. |
 | Backend gate G8 | Functionally verified (see `docs/gates/gate-b8.md`); **not yet tagged**: `scripts/smoke.sh`, first CI run, staging deploy over HTTPS and the human checks (real receipts, real device) are still open. |
 | Backend addendum **B9** | Specified, not built: owner is member #1 ("you"), `yourNetMinor`, OpenAPI status fixes (`.claude/commands/b9-owner-member-contract.md`). |
-| **Mobile** (Flutter) | Not started. Screens are designed (`docs/design/screens/`); the prompt set FL0 to FL9 is written (`.claude/mobile/README.md`). |
+| **Mobile, standalone release** (Flutter, local-first) | **Built and submitted to Google Play** (package `app.qassemha.app`, version `1.0.0+4`, free, Egypt first). Everything runs on the phone (SQLite, no account); the Java backend is frozen. 2,513 tests pass (14 skipped), `flutter analyze` is clean. Status: in Google review. |
+| Mobile, server mode | Built (FL0 to FL9) but not the shipped product; the same app switches mode with `--dart-define=QESMA_MODE`. |
 
 ## What the backend does (Phase 1, "Organizer Mode")
 - **Sign in with Google**; the backend issues its own 15-minute access token and a rotating 30-day refresh token (reuse of an old one ends the session).
@@ -32,7 +33,7 @@ Group expense splitting for trips, shared housing and outings. **Arabic first** 
 | Path | Contents |
 |:--|:--|
 | `backend/` | Spring Boot service. Packages: `engine` (pure money rules), `api`, `service`, `persistence`, `domain`, `security`, `dev` (local seed). Flyway migrations V1 to V8. |
-| `mobile/` | Flutter app (placeholder until FL0). |
+| `mobile/` | Flutter app (standalone local mode and server mode). Release steps: `docs/mobile-release.md`. |
 | `fixtures/` | Shared test vectors (engine input/expected values). |
 | `docs/` | Spec, phases, validation gates, ADRs, design assets, OpenAPI, perf notes, gate reports. |
 | `docs/openapi.json` | The API contract the mobile client is generated from. Produced by the backend itself; the build fails if it is stale. |
@@ -40,6 +41,14 @@ Group expense splitting for trips, shared housing and outings. **Arabic first** 
 | `.claude/commands/` | Milestone prompts: `b0` to `b9` (backend), `fl0` to `fl9` (Flutter), plus review (`r-review`, `flr-review`), verification (`v-verify`, `flv-verify`) and utility prompts. |
 | `.claude/mobile/` | Shared reference for the Flutter prompts (screen map, API map, scope rules). |
 | `AGENTS.md`, `CLAUDE.md`, `backend/AGENTS.md`, `mobile/AGENTS.md` | Rules for AI agents working in the repo. |
+
+## Standalone Android release (what ships to Google Play)
+- **Local mode** (`--dart-define=QESMA_MODE=local`): no sign-in, data in SQLite on the phone, backup as a JSON file the user exports and restores.
+- **Receipt scan** (optional, with consent): the photo goes to Gemini through Firebase AI Logic, protected by Firebase App Check (Play Integrity). The scan entry points are never hidden after errors (Decision A209).
+- **Versioning and force update**: the version lives in `mobile/pubspec.yaml` (`1.0.0+4`, the number after `+` is the build number). Firebase Remote Config holds `min_build_number` and `update_url` (`remoteconfig.template.json`); an installed build below the minimum sees a blocking update screen. Publish changes with `firebase deploy --only remoteconfig`. The check fails open (no network means no block) and caches for up to one hour. Builds older than 1.0.0+2 cannot be force-updated.
+- **Signing**: upload key in `android/key.properties` (git-ignored, never commit it); Play App Signing is on. The Play signing SHA-1 and SHA-256 are registered on the Firebase Android app.
+- **Build the Play bundle**: from `mobile/`, `flutter build appbundle --release --dart-define=QESMA_MODE=local --dart-define=APP_VERSION=1.0.0+4` (keep the `APP_VERSION` in step with the pubspec). Check the APK with `mobile/tool/check_release_artifact.sh`.
+- **App Check debug token** (`--dart-define=QESMA_APPCHECK_DEBUG_TOKEN=...`): for sideloaded test builds only; never commit the token, and delete it from Firebase once the app is live.
 
 ## Run the backend locally
 Needs JDK 21 and Docker.
@@ -69,6 +78,7 @@ One small VPS with Docker Compose (`docker-compose.prod.yml`): PostgreSQL, the b
 `docs/PHASE1_VALIDATION_GATES.md` defines the gates. Reports so far: `docs/gates/review-cp1.md`, `review-cp2.md`, `acceptance-b8.md`, `gate-b8.md`. Performance evidence: `docs/perf-notes.md` (balances for 15 members, 500 expenses and 200 settlements in about 26 ms).
 
 ## Start working
+0. Standalone release: after Google approves the app, delete the App Check debug token (`firebase appcheck:debugtokens:delete`), then decide on App Check enforcement.
 1. Read `AGENTS.md` and `docs/PROJECT_SPEC.md` (authoritative for Phase 1) and `docs/PROJECT_PHASES.md` (whole project).
 2. Backend close-out, in a fresh session each: `/b9-owner-member-contract`, `/x-smoke`, then commit and tag, run CI, deploy a staging host and do the human checks in `docs/gates/gate-b8.md`.
 3. Mobile: run the Flutter prompts in the order of `.claude/mobile/README.md` (FL0 to FL9), one per fresh session, each followed by review and verification prompts.

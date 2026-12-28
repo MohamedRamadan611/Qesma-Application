@@ -146,7 +146,7 @@ class _ComponentCatalogueState extends ConsumerState<ComponentCatalogue> {
           AppCard(
             onTap: () {},
             child: Row(children: [
-              const MemberAvatar(memberId: 'm1', name: 'محمد مصطفى', size: 44),
+              const MemberAvatar(memberId: 'm1', name: 'محمد مصطفى', avatarKey: 'person_02', size: 44),
               const SizedBox(width: QesmaSpacing.md),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -161,7 +161,7 @@ class _ComponentCatalogueState extends ConsumerState<ComponentCatalogue> {
         section(
           'Avatars (tints)',
           Wrap(spacing: 8, children: [
-            for (var i = 0; i < 6; i++) MemberAvatar(memberId: 'tint-$i-${i * 7}', name: ['م', 'ع', 'ك', 'ز', 'س', 'ي'][i]),
+            for (var i = 0; i < 6; i++) MemberAvatar(memberId: 'tint-$i-${i * 7}', name: ['م', 'ع', 'ك', 'ز', 'س', 'ي'][i], avatarKey: null),
           ]),
         ),
         section(

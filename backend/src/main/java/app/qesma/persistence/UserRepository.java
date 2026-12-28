@@ -36,7 +36,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(nativeQuery = true, value = """
             UPDATE users SET display_name = 'Deleted user', auth_subject = :tombstone, email = NULL,
-                   email_verified_at = NULL, deleted_at = :now
+                   email_verified_at = NULL, avatar_key = NULL, deleted_at = :now
             WHERE id = :id AND deleted_at IS NULL
             """)
     int anonymise(@Param("id") UUID id, @Param("tombstone") String tombstone, @Param("now") java.time.Instant now);

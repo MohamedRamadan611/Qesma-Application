@@ -1,0 +1,4 @@
+#include "Generated.xcconfig"
+#include "Qesma.xcconfig"
+// Optional, git-ignored: signing with a free Apple ID (see Local.xcconfig.example and docs/ios-release.md).
+#include? "Local.xcconfig"

@@ -7,6 +7,26 @@ void main() {
   // TODO add properties to the builder and call build()
 
   group(UpdateMemberRequest, () {
+    // String avatarKey
+    test('to test the property `avatarKey`', () async {
+      // TODO
+    });
+
+    // bool clearAvatarKey
+    test('to test the property `clearAvatarKey`', () async {
+      // TODO
+    });
+
+    // bool clearDefaultShareUnits
+    test('to test the property `clearDefaultShareUnits`', () async {
+      // TODO
+    });
+
+    // int defaultShareUnits
+    test('to test the property `defaultShareUnits`', () async {
+      // TODO
+    });
+
     // String displayName
     test('to test the property `displayName`', () async {
       // TODO

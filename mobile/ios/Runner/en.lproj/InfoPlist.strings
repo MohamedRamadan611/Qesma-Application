@@ -1,0 +1,5 @@
+/* A210: iOS shows these on an English phone (app name under the icon and the permission prompts). */
+"CFBundleDisplayName" = "Qassemha";
+"CFBundleName" = "Qassemha";
+"NSCameraUsageDescription" = "Qassemha uses the camera only when you scan a receipt, to read its items and prices.";
+"NSPhotoLibraryUsageDescription" = "Qassemha opens your photos only when you pick a receipt to scan, to read its items and prices.";

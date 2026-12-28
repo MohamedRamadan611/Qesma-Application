@@ -94,6 +94,6 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
      */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(nativeQuery = true, value = "UPDATE members SET user_id = NULL, role = 'MEMBER', status = 'ACTIVE', "
-            + "left_at = NULL WHERE user_id = :userId")
+            + "left_at = NULL, avatar_key = NULL WHERE user_id = :userId")
     int unlinkAllOf(@Param("userId") UUID userId);
 }

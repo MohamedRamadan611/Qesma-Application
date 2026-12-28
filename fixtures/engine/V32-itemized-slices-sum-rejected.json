@@ -1,0 +1,33 @@
+{
+  "name": "V32 itemized by slices, 7 of 8, 9 of 8 or a zero count is rejected",
+  "input": {
+    "members": [ { "id": "A", "sortOrder": 1 }, { "id": "B", "sortOrder": 2 }, { "id": "C", "sortOrder": 3 }, { "id": "D", "sortOrder": 4 } ],
+    "expenses": [
+      { "type": "ITEMIZED",
+        "payers": [ { "memberId": "A", "amountMinor": 25500 } ],
+        "items": [
+          { "name": "Pizza", "quantity": 1, "unitAmountMinor": 25500, "assigneeMemberIds": [ "A", "B", "C" ], "slicesPerUnit": 8,
+            "assigneeSlices": [ { "memberId": "A", "slices": 3 }, { "memberId": "B", "slices": 2 }, { "memberId": "C", "slices": 2 } ] }
+        ],
+        "adjustmentMinor": 0 },
+      { "type": "ITEMIZED",
+        "payers": [ { "memberId": "A", "amountMinor": 25500 } ],
+        "items": [
+          { "name": "Pizza", "quantity": 1, "unitAmountMinor": 25500, "assigneeMemberIds": [ "A", "B", "C", "D" ], "slicesPerUnit": 8,
+            "assigneeSlices": [ { "memberId": "A", "slices": 3 }, { "memberId": "B", "slices": 2 }, { "memberId": "C", "slices": 2 }, { "memberId": "D", "slices": 2 } ] }
+        ],
+        "adjustmentMinor": 0 },
+      { "type": "ITEMIZED",
+        "payers": [ { "memberId": "A", "amountMinor": 25500 } ],
+        "items": [
+          { "name": "Pizza", "quantity": 1, "unitAmountMinor": 25500, "assigneeMemberIds": [ "A", "B", "C", "D" ], "slicesPerUnit": 8,
+            "assigneeSlices": [ { "memberId": "A", "slices": 3 }, { "memberId": "B", "slices": 3 }, { "memberId": "C", "slices": 2 }, { "memberId": "D", "slices": 0 } ] }
+        ],
+        "adjustmentMinor": 0 }
+    ],
+    "settlements": []
+  },
+  "expected": {
+    "expenses": [ { "error": "VALIDATION_ERROR" }, { "error": "VALIDATION_ERROR" }, { "error": "VALIDATION_ERROR" } ]
+  }
+}

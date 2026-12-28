@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:qesma_api/src/model/date.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -12,16 +13,29 @@ part 'share_view.g.dart';
 ///
 /// Properties:
 /// * [adjustmentMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
+/// * [deliveryMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
+/// * [discountMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
 /// * [itemsMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
 /// * [memberId] 
 /// * [owedMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
+/// * [presentFrom] 
+/// * [presentTo] 
 /// * [serviceMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
+/// * [shareUnits] 
 /// * [taxMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
 @BuiltValue()
 abstract class ShareView implements Built<ShareView, ShareViewBuilder> {
   /// Integer minor units (piasters: 1 EGP = 100). Never a decimal.
   @BuiltValueField(wireName: r'adjustmentMinor')
   int? get adjustmentMinor;
+
+  /// Integer minor units (piasters: 1 EGP = 100). Never a decimal.
+  @BuiltValueField(wireName: r'deliveryMinor')
+  int? get deliveryMinor;
+
+  /// Integer minor units (piasters: 1 EGP = 100). Never a decimal.
+  @BuiltValueField(wireName: r'discountMinor')
+  int? get discountMinor;
 
   /// Integer minor units (piasters: 1 EGP = 100). Never a decimal.
   @BuiltValueField(wireName: r'itemsMinor')
@@ -34,9 +48,18 @@ abstract class ShareView implements Built<ShareView, ShareViewBuilder> {
   @BuiltValueField(wireName: r'owedMinor')
   int get owedMinor;
 
+  @BuiltValueField(wireName: r'presentFrom')
+  Date? get presentFrom;
+
+  @BuiltValueField(wireName: r'presentTo')
+  Date? get presentTo;
+
   /// Integer minor units (piasters: 1 EGP = 100). Never a decimal.
   @BuiltValueField(wireName: r'serviceMinor')
   int? get serviceMinor;
+
+  @BuiltValueField(wireName: r'shareUnits')
+  int? get shareUnits;
 
   /// Integer minor units (piasters: 1 EGP = 100). Never a decimal.
   @BuiltValueField(wireName: r'taxMinor')
@@ -72,6 +95,20 @@ class _$ShareViewSerializer implements PrimitiveSerializer<ShareView> {
         specifiedType: const FullType.nullable(int),
       );
     }
+    if (object.deliveryMinor != null) {
+      yield r'deliveryMinor';
+      yield serializers.serialize(
+        object.deliveryMinor,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.discountMinor != null) {
+      yield r'discountMinor';
+      yield serializers.serialize(
+        object.discountMinor,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     if (object.itemsMinor != null) {
       yield r'itemsMinor';
       yield serializers.serialize(
@@ -89,10 +126,31 @@ class _$ShareViewSerializer implements PrimitiveSerializer<ShareView> {
       object.owedMinor,
       specifiedType: const FullType(int),
     );
+    if (object.presentFrom != null) {
+      yield r'presentFrom';
+      yield serializers.serialize(
+        object.presentFrom,
+        specifiedType: const FullType.nullable(Date),
+      );
+    }
+    if (object.presentTo != null) {
+      yield r'presentTo';
+      yield serializers.serialize(
+        object.presentTo,
+        specifiedType: const FullType.nullable(Date),
+      );
+    }
     if (object.serviceMinor != null) {
       yield r'serviceMinor';
       yield serializers.serialize(
         object.serviceMinor,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.shareUnits != null) {
+      yield r'shareUnits';
+      yield serializers.serialize(
+        object.shareUnits,
         specifiedType: const FullType.nullable(int),
       );
     }
@@ -134,6 +192,22 @@ class _$ShareViewSerializer implements PrimitiveSerializer<ShareView> {
           if (valueDes == null) continue;
           result.adjustmentMinor = valueDes;
           break;
+        case r'deliveryMinor':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.deliveryMinor = valueDes;
+          break;
+        case r'discountMinor':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.discountMinor = valueDes;
+          break;
         case r'itemsMinor':
           final valueDes = serializers.deserialize(
             value,
@@ -156,6 +230,22 @@ class _$ShareViewSerializer implements PrimitiveSerializer<ShareView> {
           ) as int;
           result.owedMinor = valueDes;
           break;
+        case r'presentFrom':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(Date),
+          ) as Date?;
+          if (valueDes == null) continue;
+          result.presentFrom = valueDes;
+          break;
+        case r'presentTo':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(Date),
+          ) as Date?;
+          if (valueDes == null) continue;
+          result.presentTo = valueDes;
+          break;
         case r'serviceMinor':
           final valueDes = serializers.deserialize(
             value,
@@ -163,6 +253,14 @@ class _$ShareViewSerializer implements PrimitiveSerializer<ShareView> {
           ) as int?;
           if (valueDes == null) continue;
           result.serviceMinor = valueDes;
+          break;
+        case r'shareUnits':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.shareUnits = valueDes;
           break;
         case r'taxMinor':
           final valueDes = serializers.deserialize(

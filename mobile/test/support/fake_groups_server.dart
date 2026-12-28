@@ -63,6 +63,12 @@ class FakeMember {
   bool get hasAccount => linked;
   bool hasTransactions;
   final int sortOrder;
+
+  /// SA19 (BSA3): the units a shares split starts this member with (null = none set).
+  int? defaultShareUnits;
+
+  /// SA22 (BSA4): the chosen avatar. For the signed-in member the server answers with [FakeGroupsServer.meAvatar].
+  String? avatarKey;
 }
 
 class FakeJoinRequest {
@@ -104,6 +110,9 @@ class FakeGroupsServer extends FakeBackend {
 
   /// Bodies of the `PATCH .../members/{mid}` calls, in order.
   final List<Map<String, dynamic>> memberPatches = [];
+
+  /// Bodies of the `POST .../members` calls, in order.
+  final List<Map<String, dynamic>> memberPosts = [];
   int groupReads = 0;
   CreateFault nextCreateFault = CreateFault.none;
   bool offline = false;
@@ -147,6 +156,8 @@ class FakeGroupsServer extends FakeBackend {
         'hasAccount': m.hasAccount,
         'sortOrder': m.sortOrder,
         'createdAt': '2026-10-01T09:00:00Z',
+        if (m.defaultShareUnits != null) 'defaultShareUnits': m.defaultShareUnits,
+        if ((m.isYou ? meAvatar : m.avatarKey) != null) 'avatarKey': m.isYou ? meAvatar : m.avatarKey,
       };
 
   Map<String, dynamic> _group(FakeGroup g) => {
@@ -187,8 +198,8 @@ class FakeGroupsServer extends FakeBackend {
         },
       );
 
-  ResponseBody problemResponse(int status, String code) => ResponseBody.fromString(
-        jsonEncode({'type': 'https://qesma.app/problems/x', 'title': 'x', 'status': status, 'code': code, 'requestId': 'req-$status'}),
+  ResponseBody problemResponse(int status, String code, {String title = 'x'}) => ResponseBody.fromString(
+        jsonEncode({'type': 'https://qesma.app/problems/x', 'title': title, 'status': status, 'code': code, 'requestId': 'req-$status'}),
         status,
         headers: {
           Headers.contentTypeHeader: ['application/problem+json'],
@@ -206,6 +217,7 @@ class FakeGroupsServer extends FakeBackend {
 
   /// The signed-in user as `/me` answers (a `PATCH` changes it).
   String meName = 'Test User';
+  String? meAvatar;
 
   /// Every `PATCH /me` body, in arrival order.
   final List<Map<String, dynamic>> meUpdates = [];
@@ -229,8 +241,10 @@ class FakeGroupsServer extends FakeBackend {
       final name = '${body['displayName']}'.trim();
       if (name.isEmpty || name.runes.length > 60) return problemResponse(422, 'VALIDATION_ERROR');
       meName = name;
+      if (body['avatarKey'] != null) meAvatar = body['avatarKey'] as String;
+      if (body['clearAvatarKey'] == true) meAvatar = null;
     }
-    return jsonOk(200, {'id': 'u1', 'displayName': meName, 'email': 'test@example.com', 'hasPassword': false, 'notificationsEnabled': true, 'emailVerified': true});
+    return jsonOk(200, {'id': 'u1', 'displayName': meName, 'email': 'test@example.com', 'hasPassword': false, 'notificationsEnabled': true, 'emailVerified': true, if (meAvatar != null) 'avatarKey': meAvatar});
   }
 
   @override
@@ -326,9 +340,11 @@ class FakeGroupsServer extends FakeBackend {
     // /groups/{gid}/members[/{mid}]
     if (parts.length >= 2 && parts[1] == 'members') {
       if (parts.length == 2 && method == 'POST') {
-        final name = (await _json(options, requestStream))['displayName'] as String;
+        final body = await _json(options, requestStream);
+        memberPosts.add(body);
+        final name = body['displayName'] as String;
         if (group.members.any((m) => m.name == name)) return problemResponse(409, 'DUPLICATE_MEMBER_NAME');
-        final member = FakeMember(id: '${group.id}-m${group.members.length + 1}', name: name, sortOrder: group.members.length + 1);
+        final member = FakeMember(id: '${group.id}-m${group.members.length + 1}', name: name, sortOrder: group.members.length + 1)..avatarKey = body['avatarKey'] as String?;
         group.members.add(member);
         return jsonOk(201, _member(member));
       }
@@ -341,6 +357,10 @@ class FakeGroupsServer extends FakeBackend {
         if (fault != null) return problemResponse(fault.$1, fault.$2);
         if (body['role'] != null) member.role = body['role'] as String;
         if (body['status'] != null) member.status = body['status'] as String;
+        if (body['defaultShareUnits'] != null) member.defaultShareUnits = body['defaultShareUnits'] as int;
+        if (body['clearDefaultShareUnits'] == true) member.defaultShareUnits = null;
+        if (body['avatarKey'] != null) member.avatarKey = body['avatarKey'] as String;
+        if (body['clearAvatarKey'] == true) member.avatarKey = null;
         if (body['displayName'] == null) return jsonOk(200, _member(member));
         final name = body['displayName'] as String;
         if (group.members.any((m) => m.name == name && m.id != member.id)) return problemResponse(409, 'DUPLICATE_MEMBER_NAME');

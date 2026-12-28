@@ -18,6 +18,11 @@ void main() {
       // TODO
     });
 
+    // BuiltList<AssigneeSlicesView> assigneeSlices
+    test('to test the property `assigneeSlices`', () async {
+      // TODO
+    });
+
     // String id
     test('to test the property `id`', () async {
       // TODO
@@ -25,6 +30,22 @@ void main() {
 
     // String name
     test('to test the property `name`', () async {
+      // TODO
+    });
+
+    // int quantity
+    test('to test the property `quantity`', () async {
+      // TODO
+    });
+
+    // int slicesPerUnit
+    test('to test the property `slicesPerUnit`', () async {
+      // TODO
+    });
+
+    // Integer minor units (piasters: 1 EGP = 100). Never a decimal.
+    // int unitAmountMinor
+    test('to test the property `unitAmountMinor`', () async {
       // TODO
     });
 

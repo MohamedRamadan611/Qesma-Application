@@ -11,6 +11,7 @@ part 'user_dto.g.dart';
 /// UserDto
 ///
 /// Properties:
+/// * [avatarKey] 
 /// * [displayName] 
 /// * [email] 
 /// * [emailVerified] 
@@ -20,6 +21,9 @@ part 'user_dto.g.dart';
 /// * [username] 
 @BuiltValue()
 abstract class UserDto implements Built<UserDto, UserDtoBuilder> {
+  @BuiltValueField(wireName: r'avatarKey')
+  String? get avatarKey;
+
   @BuiltValueField(wireName: r'displayName')
   String get displayName;
 
@@ -64,6 +68,13 @@ class _$UserDtoSerializer implements PrimitiveSerializer<UserDto> {
     UserDto object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.avatarKey != null) {
+      yield r'avatarKey';
+      yield serializers.serialize(
+        object.avatarKey,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'displayName';
     yield serializers.serialize(
       object.displayName,
@@ -126,6 +137,14 @@ class _$UserDtoSerializer implements PrimitiveSerializer<UserDto> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'avatarKey':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.avatarKey = valueDes;
+          break;
         case r'displayName':
           final valueDes = serializers.deserialize(
             value,

@@ -11,6 +11,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ActivityItem.serializer)
       ..add(ActivityItemTypeEnum.serializer)
       ..add(ActivityPage.serializer)
+      ..add(AssigneeSlicesInput.serializer)
+      ..add(AssigneeSlicesView.serializer)
       ..add(AuthResponse.serializer)
       ..add(BalanceView.serializer)
       ..add(ChangePasswordRequest.serializer)
@@ -18,6 +20,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(CreateGroupRequest.serializer)
       ..add(CreateMemberRequest.serializer)
       ..add(DeleteAccountRequest.serializer)
+      ..add(DiscountCharge.serializer)
+      ..add(DiscountInput.serializer)
       ..add(EventPayload.serializer)
       ..add(EventPayloadPreviousRoleEnum.serializer)
       ..add(EventPayloadRoleEnum.serializer)
@@ -68,6 +72,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(SettlementCommand.serializer)
       ..add(SettlementView.serializer)
       ..add(ShareInput.serializer)
+      ..add(ShareParticipantInput.serializer)
       ..add(ShareView.serializer)
       ..add(TaxCharge.serializer)
       ..add(TaxInput.serializer)
@@ -106,6 +111,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(PayerInput)]),
           () => ListBuilder<PayerInput>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(ShareParticipantInput)]),
+          () => ListBuilder<ShareParticipantInput>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ShareInput)]),
           () => ListBuilder<ShareInput>())
@@ -155,8 +164,15 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
       ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(AssigneeSlicesInput)]),
+          () => ListBuilder<AssigneeSlicesInput>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(AssigneeSlicesView)]),
+          () => ListBuilder<AssigneeSlicesView>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Unclaimed)]),
           () => ListBuilder<Unclaimed>()))

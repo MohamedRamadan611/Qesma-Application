@@ -32,26 +32,12 @@ class ExpensesTab extends ConsumerStatefulWidget {
 }
 
 class _ExpensesTabState extends ConsumerState<ExpensesTab> {
-  final _scroll = ScrollController();
-
   String get _gid => widget.group.id;
 
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (!_scroll.hasClients) return;
-    // Within about three cards of the end.
-    if (_scroll.position.extentAfter < 500) _loadMore();
+  // Within about three cards of the end. A notification, not an own controller: the list shares the page scroll.
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth == 0 && n.metrics.extentAfter < 500) _loadMore();
+    return false;
   }
 
   /// Scrolling loads the next page; after a failure the "try again" row (not a scroll event) retries.
@@ -75,7 +61,15 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     if (choice == null || !mounted) return;
     await ref
         .read(expensesListControllerProvider(_gid).notifier)
-        .applyFilters(ExpenseFilters(from: current.from, to: current.to, memberId: choice.isEmpty ? null : choice));
+        .applyFilters(current.copyWith(memberId: choice.isEmpty ? null : choice, clearMember: choice.isEmpty));
+  }
+
+  Future<void> _pickCategory(ExpenseFilters current) async {
+    final choice = await showCategoryFilterSheet(context, selectedCategory: current.category);
+    if (choice == null || !mounted) return;
+    await ref
+        .read(expensesListControllerProvider(_gid).notifier)
+        .applyFilters(current.copyWith(category: choice.isEmpty ? null : choice, clearCategory: choice.isEmpty));
   }
 
   @override
@@ -112,8 +106,10 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
             nameOf: nameOf,
             onDate: () => _pickDates(state.filters),
             onMember: () => _pickMember(state.filters),
-            onClearDate: () => controller.applyFilters(ExpenseFilters(memberId: state.filters.memberId)),
-            onClearMember: () => controller.applyFilters(ExpenseFilters(from: state.filters.from, to: state.filters.to)),
+            onCategory: () => _pickCategory(state.filters),
+            onClearDate: () => controller.applyFilters(state.filters.copyWith(clearDates: true)),
+            onClearMember: () => controller.applyFilters(state.filters.copyWith(clearMember: true)),
+            onClearCategory: () => controller.applyFilters(state.filters.copyWith(clearCategory: true)),
           ),
         ),
         Expanded(child: body),
@@ -156,8 +152,9 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
       // Pull to refresh is a gesture; screen-reader users get the same thing as a named action.
       child: Semantics(
         customSemanticsActions: {CustomSemanticsAction(label: l10n.expensesRefresh): _refresh},
-        child: ListView.builder(
-        controller: _scroll,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsetsDirectional.fromSTEB(QesmaSpacing.margin, QesmaSpacing.sm, QesmaSpacing.margin, 96),
         itemCount: rows.length + (state.loadingMore || state.loadMoreFailed ? 1 : 0),
@@ -214,6 +211,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
             ),
           );
         },
+        ),
         ),
       ),
     );

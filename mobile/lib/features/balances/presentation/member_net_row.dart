@@ -7,10 +7,11 @@ import '../../../core/widgets/widgets.dart';
 /// One member's balance as the server computed it: avatar, name, "(you)" and the pill with the
 /// word (owes / is owed / settled), the sign and the amount. Colour only reinforces the words.
 class MemberNetRow extends StatelessWidget {
-  const MemberNetRow({super.key, required this.memberId, required this.name, required this.netMinor, required this.isYou});
+  const MemberNetRow({super.key, required this.memberId, required this.name, required this.avatarKey, required this.netMinor, required this.isYou});
 
   final String memberId;
   final String name;
+  final String? avatarKey;
   final int netMinor;
   final bool isYou;
 
@@ -30,7 +31,7 @@ class MemberNetRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: QesmaSpacing.xs),
             child: Row(
               children: [
-                MemberAvatar(memberId: memberId, name: name, size: 40),
+                MemberAvatar(memberId: memberId, name: name, avatarKey: avatarKey, size: 40),
                 const SizedBox(width: QesmaSpacing.sm + 4),
                 Expanded(
                   // The pill sits at the end when it fits and drops under the name when it does not (large text).

@@ -8,6 +8,8 @@ part of 'user_dto.dart';
 
 class _$UserDto extends UserDto {
   @override
+  final String? avatarKey;
+  @override
   final String displayName;
   @override
   final String? email;
@@ -26,7 +28,8 @@ class _$UserDto extends UserDto {
       (UserDtoBuilder()..update(updates))._build();
 
   _$UserDto._(
-      {required this.displayName,
+      {this.avatarKey,
+      required this.displayName,
       this.email,
       required this.emailVerified,
       required this.hasPassword,
@@ -45,6 +48,7 @@ class _$UserDto extends UserDto {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is UserDto &&
+        avatarKey == other.avatarKey &&
         displayName == other.displayName &&
         email == other.email &&
         emailVerified == other.emailVerified &&
@@ -57,6 +61,7 @@ class _$UserDto extends UserDto {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, avatarKey.hashCode);
     _$hash = $jc(_$hash, displayName.hashCode);
     _$hash = $jc(_$hash, email.hashCode);
     _$hash = $jc(_$hash, emailVerified.hashCode);
@@ -71,6 +76,7 @@ class _$UserDto extends UserDto {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'UserDto')
+          ..add('avatarKey', avatarKey)
           ..add('displayName', displayName)
           ..add('email', email)
           ..add('emailVerified', emailVerified)
@@ -84,6 +90,10 @@ class _$UserDto extends UserDto {
 
 class UserDtoBuilder implements Builder<UserDto, UserDtoBuilder> {
   _$UserDto? _$v;
+
+  String? _avatarKey;
+  String? get avatarKey => _$this._avatarKey;
+  set avatarKey(String? avatarKey) => _$this._avatarKey = avatarKey;
 
   String? _displayName;
   String? get displayName => _$this._displayName;
@@ -122,6 +132,7 @@ class UserDtoBuilder implements Builder<UserDto, UserDtoBuilder> {
   UserDtoBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _avatarKey = $v.avatarKey;
       _displayName = $v.displayName;
       _email = $v.email;
       _emailVerified = $v.emailVerified;
@@ -150,6 +161,7 @@ class UserDtoBuilder implements Builder<UserDto, UserDtoBuilder> {
   _$UserDto _build() {
     final _$result = _$v ??
         _$UserDto._(
+          avatarKey: avatarKey,
           displayName: BuiltValueNullFieldError.checkNotNull(
               displayName, r'UserDto', 'displayName'),
           email: email,

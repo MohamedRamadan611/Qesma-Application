@@ -39,21 +39,27 @@ public class MemberController {
             content = @io.swagger.v3.oas.annotations.media.Content(mediaType = "application/json",
                     schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = MemberDto.class)))
     public ResponseEntity<MemberDto> add(@PathVariable UUID gid, @RequestBody CreateMemberRequest request) {
-        Member member = members.add(currentUser.id(), gid, request.displayName());
+        Member member = members.add(currentUser.id(), gid, request.displayName(), request.avatarKey());
         return ResponseEntity.created(URI.create("/api/v1/groups/" + gid + "/members/" + member.getId()))
                 .body(MemberDto.from(member, currentUser.id()));
     }
 
     @PatchMapping("/{mid}")
     @io.swagger.v3.oas.annotations.Operation(summary = "Rename a member, change its role, or remove/reactivate it",
-            description = "Send at least one of displayName, role, status. displayName: Owner/Admin. role (ADMIN or "
+            description = "Send at least one of displayName, role, status, defaultShareUnits, clearDefaultShareUnits, "
+                    + "avatarKey, clearAvatarKey. "
+                    + "displayName and defaultShareUnits (1..100, a SHARES prefill only; clearDefaultShareUnits=true "
+                    + "clears it): Owner/Admin. avatarKey / clearAvatarKey: Owner/Admin, only for a member without "
+                    + "an account (422 otherwise: the profile owns it). role (ADMIN or "
                     + "MEMBER): Owner only. status (LEFT removes a linked member, ACTIVE reactivates): Owner, and Admin "
                     + "for members (not admins). The owner's member is protected (409 OWNER_MEMBER_PROTECTED). A member "
                     + "without an account has no role or status.")
     public MemberDto update(@PathVariable UUID gid, @PathVariable UUID mid,
                             @RequestBody UpdateMemberRequest request) {
         return MemberDto.from(members.update(currentUser.id(), gid, mid, new MemberService.MemberPatch(
-                request.displayName(), request.role(), request.status())), currentUser.id());
+                request.displayName(), request.role(), request.status(), request.defaultShareUnits(),
+                Boolean.TRUE.equals(request.clearDefaultShareUnits()), request.avatarKey(),
+                Boolean.TRUE.equals(request.clearAvatarKey()))), currentUser.id());
     }
 
     /** Detaches the person's account from a member; the member and its history stay (Owner/Admin). */
