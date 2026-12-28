@@ -29,6 +29,8 @@ export 'package:qesma_api/src/api/settlement_controller_api.dart';
 
 export 'package:qesma_api/src/model/activity_item.dart';
 export 'package:qesma_api/src/model/activity_page.dart';
+export 'package:qesma_api/src/model/assignee_slices_input.dart';
+export 'package:qesma_api/src/model/assignee_slices_view.dart';
 export 'package:qesma_api/src/model/auth_response.dart';
 export 'package:qesma_api/src/model/balance_view.dart';
 export 'package:qesma_api/src/model/change_password_request.dart';

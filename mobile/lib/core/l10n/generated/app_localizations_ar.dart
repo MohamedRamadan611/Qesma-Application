@@ -3445,9 +3445,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get expenseItzDuplicate => 'تكرار الصنف';
 
   @override
-  String get expenseItzSplitUnits => 'وزّع الوحدات على الأشخاص';
-
-  @override
   String get expenseItzDeleteItem => 'حذف الصنف';
 
   @override
@@ -3460,22 +3457,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get expenseItzSplitTitle => 'وزّع الوحدات';
 
   @override
-  String expenseItzSplitHint(String name, String n) {
-    return 'اكتب كام وحدة من «$name» لكل شخص (الإجمالي $n). هيتحوّل لصنف لكل شخص.';
-  }
-
-  @override
   String expenseItzSplitRemaining(String n) {
     return 'فاضل $n وحدة';
   }
 
   @override
-  String expenseItzSplitOver(String n) {
-    return 'زيادة $n وحدة';
-  }
-
-  @override
-  String get expenseItzSplitMatches => 'كل الوحدات موزّعة';
+  String get expenseItzSplitMatches =>
+      'كل الكمية موزّعة. هيتحوّل لصنف لكل شخص.';
 
   @override
   String get expenseItzSplitConfirm => 'تقسيم';
@@ -3738,11 +3726,104 @@ class AppLocalizationsAr extends AppLocalizations {
   String get expenseItzPickerModeEqual => 'بالتساوي';
 
   @override
-  String get expenseItzPickerModeQuantity => 'حسب الكمية';
+  String get expenseItzPickerModeQuantity => 'بالكمية';
+
+  @override
+  String get expenseItzPickerModeSlices => 'بالشرايح';
+
+  @override
+  String get expenseItzPickerModeSpoken => 'طريقة تقسيم الصنف';
+
+  @override
+  String get expenseItzSliceSizeLarge => 'كبيرة';
+
+  @override
+  String get expenseItzSliceSizeMedium => 'وسط';
+
+  @override
+  String get expenseItzSliceSizeSmall => 'صغيرة';
+
+  @override
+  String get expenseItzSliceSizeOther => 'عدد تاني';
+
+  @override
+  String get expenseItzSliceSizeChoose => 'اختار';
+
+  @override
+  String get expenseItzSliceCustomLabel => 'الواحدة كام شريحة؟';
+
+  @override
+  String get expenseItzSliceSizeLess => 'قلّل عدد الشرايح';
+
+  @override
+  String get expenseItzSliceSizeMore => 'زوّد عدد الشرايح';
+
+  @override
+  String expenseItzSlicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شريحة',
+      many: '$count شريحة',
+      few: '$count شرايح',
+      two: 'شريحتين',
+      one: 'شريحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expenseItzSlicesNone => 'حدّد كل واحد أكل كام شريحة.';
+
+  @override
+  String get expenseItzSlicesAll => 'كل الشرايح اتوزّعت.';
+
+  @override
+  String expenseItzSlicesLeft(String slices) {
+    return 'فاضل $slices. لازم توزّع الشرايح كلها.';
+  }
+
+  @override
+  String get expenseItzSlicesGivenCaption => 'شريحة اتوزّعت';
+
+  @override
+  String expenseItzSlicesSummary(String n, String total) {
+    return 'بالشرايح · $n من $total';
+  }
+
+  @override
+  String expenseItzSlicesPersonSpoken(String name, String slices) {
+    return '$name: $slices';
+  }
+
+  @override
+  String expenseItzPersonSlices(String name, String slices) {
+    return '$name · $slices';
+  }
+
+  @override
+  String expenseItzPersonItemSlices(String item, String slices) {
+    return '$item ($slices)';
+  }
+
+  @override
+  String expenseItzSliceLess(String name) {
+    return 'قلّل شريحة لـ $name';
+  }
+
+  @override
+  String expenseItzSliceMore(String name) {
+    return 'زوّد شريحة لـ $name';
+  }
+
+  @override
+  String expenseItzIssueItemSlices(String item) {
+    return 'فيه شرايح لسه مش متوزّعة: $item';
+  }
 
   @override
   String expenseItzPickerDistributed(String x, String n) {
-    return 'وزّعت $x من $n';
+    return 'وزّعت $x من $n. لازم توزّع الكمية كلها.';
   }
 
   @override

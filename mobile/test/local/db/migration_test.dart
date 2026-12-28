@@ -18,6 +18,7 @@ void main() {
   _sharesBudgetMigrationTests(() => verifier);
   _avatarMigrationTests(() => verifier);
   _reminderMigrationTests(() => verifier);
+  _itemSlicesMigrationTests(() => verifier);
 
   test('the exported v1 snapshot matches the schema in code', () async {
     final connection = await verifier.startAt(1);
@@ -196,7 +197,7 @@ void main() {
       expect(before, [(m1, -1277), (m2, 1277)]);
 
       final db = LocalDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 8);
+      await verifier.migrateAndValidate(db, db.schemaVersion); // SA24: the DAOs read the v15 slices columns
       final after = [
         for (final r in await db.customSelect(netsSql).get()) (r.read<String>('id'), r.read<int>('net')),
       ];
@@ -269,7 +270,7 @@ void _deliveryMigrationTests(SchemaVerifier Function() verifier) {
       final schema = await verifier().schemaAt(8);
       seedV8(schema.rawDatabase);
       final db = LocalDatabase(schema.newConnection());
-      await verifier().migrateAndValidate(db, 9);
+      await verifier().migrateAndValidate(db, db.schemaVersion); // SA24: the DAOs read the v15 slices columns
 
       final graph = (await db.expensesDao.loadGraph(it))!;
       expect(graph.expense.deliveryMinor, 0);
@@ -515,6 +516,83 @@ void _reminderMigrationTests(SchemaVerifier Function() verifier) {
     expect(() => raw.execute('UPDATE expense_groups SET reminders_muted = 2'), throwsA(anything));
     expect(() => raw.execute('UPDATE local_meta SET reminders_enabled = 2'), throwsA(anything));
     expect(() => raw.execute('UPDATE local_meta SET reminder_permission_asked = 2'), throwsA(anything));
+    await db.close();
+  });
+}
+
+/// v14 -> v15: an item split by slices (SA24, Java V25). Two nullable columns with range CHECKs; nothing is rebuilt.
+void _itemSlicesMigrationTests(SchemaVerifier Function() verifier) {
+  test('v14 -> v15 keeps every row and the nets, nothing is sliced, and the CHECKs hold', () async {
+    const p = '00000000-0000-4000-8000-000000000001';
+    const g = '00000000-0000-4000-8000-0000000000a1';
+    const m1 = '00000000-0000-4000-8000-0000000000b1';
+    const m2 = '00000000-0000-4000-8000-0000000000b2';
+    const it = '00000000-0000-4000-8000-0000000000c1';
+    const gone = '00000000-0000-4000-8000-0000000000c2';
+    const i1 = '00000000-0000-4000-8000-0000000000d1';
+    const i2 = '00000000-0000-4000-8000-0000000000d2';
+    final schema = await verifier().schemaAt(14);
+    final raw = schema.rawDatabase;
+    for (final sql in [
+      'INSERT INTO local_meta (id, created_schema_version, created_at) VALUES (1, 14, 1000)',
+      "INSERT INTO local_profile (id, display_name, created_at, updated_at) VALUES ('$p', 'Mona', 1, 1)",
+      "INSERT INTO expense_groups (id, owner_user_id, name, type, created_at, updated_at) VALUES ('$g', '$p', 'Trip', 'TRIP', 1, 1)",
+      "INSERT INTO members (id, group_id, display_name, name_key, user_id, sort_order, role, created_at) VALUES ('$m1', '$g', 'Mona', 'mona', '$p', 1, 'OWNER', 1)",
+      "INSERT INTO members (id, group_id, display_name, name_key, sort_order, created_at) VALUES ('$m2', '$g', 'Ali', 'ali', 2, 1)",
+      "INSERT INTO expenses (id, group_id, title, split_type, total_minor, expense_date, subtotal_minor, service_minor, tax_minor, adjustment_minor, discount_minor, delivery_minor, created_by_user_id, created_at, updated_at) VALUES ('$it', '$g', 'Dinner', 'ITEMIZED', 3000, '2026-11-10', 3000, 0, 0, 0, 0, 0, '$p', 1, 1)",
+      "INSERT INTO expense_payers (expense_id, member_id, amount_minor) VALUES ('$it', '$m2', 3000)",
+      "INSERT INTO expense_splits (expense_id, member_id, owed_minor, items_minor, service_minor, tax_minor, adjustment_minor, discount_minor, delivery_minor) VALUES ('$it', '$m1', 1000, 1000, 0, 0, 0, 0, 0), ('$it', '$m2', 2000, 2000, 0, 0, 0, 0, 0)",
+      "INSERT INTO expense_items (id, expense_id, name, amount_minor, sort_order, quantity, unit_amount_minor) VALUES ('$i1', '$it', 'Pizza', 2000, 0, 2, 1000), ('$i2', '$it', 'Salad', 1000, 1, 1, 1000)",
+      "INSERT INTO expense_item_assignees (item_id, member_id) VALUES ('$i1', '$m1'), ('$i1', '$m2'), ('$i2', '$m2')",
+      "INSERT INTO expenses (id, group_id, title, split_type, total_minor, expense_date, created_by_user_id, created_at, updated_at, deleted_at, version) VALUES ('$gone', '$g', 'Taxi', 'EQUAL', 900, '2026-11-01', '$p', 1, 2, 2, 2)",
+      "INSERT INTO expense_payers (expense_id, member_id, amount_minor) VALUES ('$gone', '$m1', 900)",
+      "INSERT INTO expense_splits (expense_id, member_id, owed_minor) VALUES ('$gone', '$m1', 450), ('$gone', '$m2', 450)",
+      "INSERT INTO expense_revisions (id, expense_id, version, change_type, snapshot, changed_by_user_id, changed_at) VALUES ('00000000-0000-4000-8000-0000000000e1', '$it', 1, 'CREATE', '{\"id\":\"$it\"}', '$p', 1)",
+      "INSERT INTO settlements (id, group_id, from_member_id, to_member_id, amount_minor, settled_on, created_by_user_id, created_at, status, declared_at, confirmed_at) VALUES ('00000000-0000-4000-8000-0000000000f1', '$g', '$m1', '$m2', 700, '2026-11-12', '$p', 1, 'CONFIRMED', 1, 1)",
+    ]) {
+      raw.execute(sql);
+    }
+    const queries = [
+      'SELECT * FROM expenses ORDER BY id',
+      'SELECT * FROM expense_payers ORDER BY expense_id, member_id',
+      'SELECT * FROM expense_splits ORDER BY expense_id, member_id',
+      'SELECT id, expense_id, name, amount_minor, sort_order, quantity, unit_amount_minor FROM expense_items ORDER BY id',
+      'SELECT item_id, member_id FROM expense_item_assignees ORDER BY item_id, member_id',
+      'SELECT * FROM expense_revisions ORDER BY id',
+      'SELECT * FROM settlements ORDER BY id',
+      'SELECT * FROM members ORDER BY id',
+    ];
+    List<Object?> dump() => [for (final q in queries) for (final r in raw.select(q)) r.values];
+    // payers - owed over live expenses, plus payments sent, minus payments received.
+    List<Object?> nets() => [
+          for (final r in raw.select('''
+            SELECT COALESCE((SELECT SUM(p.amount_minor) FROM expense_payers p JOIN expenses e ON e.id = p.expense_id
+                             WHERE p.member_id = m.id AND e.deleted_at IS NULL), 0)
+              - COALESCE((SELECT SUM(s.owed_minor) FROM expense_splits s JOIN expenses e ON e.id = s.expense_id
+                          WHERE s.member_id = m.id AND e.deleted_at IS NULL), 0)
+              + COALESCE((SELECT SUM(amount_minor) FROM settlements WHERE from_member_id = m.id AND status = 'CONFIRMED'), 0)
+              - COALESCE((SELECT SUM(amount_minor) FROM settlements WHERE to_member_id = m.id AND status = 'CONFIRMED'), 0) AS net
+            FROM members m ORDER BY m.sort_order'''))
+            r['net'],
+        ];
+    final before = dump();
+    expect(nets(), [-300, 300]);
+
+    final db = LocalDatabase(schema.newConnection());
+    await verifier().migrateAndValidate(db, 15);
+
+    expect(dump(), before);
+    expect(nets(), [-300, 300]);
+    expect(raw.select('SELECT 1 FROM expense_items WHERE slices_per_unit IS NOT NULL'), isEmpty);
+    expect(raw.select('SELECT 1 FROM expense_item_assignees WHERE slices IS NOT NULL'), isEmpty);
+    for (final ok in [2, 16]) {
+      raw.execute('UPDATE expense_items SET slices_per_unit = $ok');
+    }
+    for (final bad in [1, 17]) {
+      expect(() => raw.execute('UPDATE expense_items SET slices_per_unit = $bad'), throwsA(anything), reason: '$bad');
+    }
+    raw.execute('UPDATE expense_item_assignees SET slices = 1');
+    expect(() => raw.execute('UPDATE expense_item_assignees SET slices = 0'), throwsA(anything));
     await db.close();
   });
 }

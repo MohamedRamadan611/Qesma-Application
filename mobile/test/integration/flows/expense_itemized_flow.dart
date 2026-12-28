@@ -182,4 +182,26 @@ Future<void> runExpenseItemizedFlow(ProviderContainer container) async {
   expect((v2Back.itemized.discountMode, v2Back.itemized.discountPercentText), (ChargeMode.percent, '10'));
   expect((v2Back.itemized.serviceMode, v2Back.itemized.serviceAmountText), (ChargeMode.amount, '50'));
   expect(commandKey(buildExpenseCommand(v2Back, edit: true, memberIds: members)!), commandKey(v2Command), reason: 'GET -> form -> request is the same v2 bill');
+
+  // SA25: a pizza split by slices, 4 / 3 / 1 of 8 (255.00): 127.50 / 95.63 / 31.87. Created, read back into the form and
+  // edited to other counts, always as one item.
+  ExpenseFormState pizza(Map<String, int> slices, {int? total}) => bill(title: 'Pizza', total: total).copyWith(
+        itemized: ItemizedDraft(items: [ItemDraft(id: 'z', name: 'Pizza', amountText: '255', slicesPerUnit: 8, slices: slices)]),
+      );
+  final counts = {you: 4, asem: 3, mohsen: 1};
+  final sliced = await preview(pizza(counts));
+  expect(sliced.totalMinor, 25500);
+  expect(sliced.members.map((m) => m.owedMinor).toList(), [12750, 9563, 3187]);
+
+  final pizzaCommand = buildExpenseCommand(pizza(counts, total: 25500), edit: false, memberIds: members)!;
+  final pizzaCreated = await IdempotentAction().run(commandJson(pizzaCommand), (key) => repo.create(gid, pizzaCommand, key));
+  final pizzaBack = formFromExpense(await repo.get(gid, pizzaCreated.expense.id), memberIds: members, fallbackPayerId: you);
+  expect(pizzaBack.itemized.items.single.slicesPerUnit, 8);
+  expect(pizzaBack.itemized.items.single.slices, counts);
+  expect(commandKey(buildExpenseCommand(pizzaBack, edit: true, memberIds: members)!), commandKey(pizzaCommand), reason: 'GET -> form -> request is the same sliced bill');
+
+  final changed = buildExpenseCommand(pizza({you: 2, asem: 6}, total: 25500), edit: true, memberIds: members)!;
+  final edited = await repo.update(gid, pizzaCreated.expense.id, changed);
+  expect(edited.items!.single.assigneeSlices!.map((s) => (s.memberId, s.slices)).toList(), [(you, 2), (asem, 6)]);
+  expect(edited.shares.map((s) => s.owedMinor).toList(), [6375, 19125]);
 }

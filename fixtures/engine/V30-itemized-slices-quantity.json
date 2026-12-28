@@ -1,0 +1,21 @@
+{
+  "name": "V30 itemized by slices: 2 x pizza 255.00, 8 slices per unit, 6/4/4/2",
+  "input": {
+    "members": [ { "id": "A", "sortOrder": 1 }, { "id": "B", "sortOrder": 2 }, { "id": "C", "sortOrder": 3 }, { "id": "D", "sortOrder": 4 } ],
+    "expenses": [
+      { "type": "ITEMIZED",
+        "payers": [ { "memberId": "A", "amountMinor": 51000 } ],
+        "items": [
+          { "name": "Pizza", "quantity": 2, "unitAmountMinor": 25500, "assigneeMemberIds": [ "A", "B", "C", "D" ], "slicesPerUnit": 8,
+            "assigneeSlices": [ { "memberId": "A", "slices": 6 }, { "memberId": "B", "slices": 4 }, { "memberId": "C", "slices": 4 }, { "memberId": "D", "slices": 2 } ] }
+        ],
+        "adjustmentMinor": 0 }
+    ],
+    "settlements": []
+  },
+  "expected": {
+    "expenses": [ { "owed": { "A": 19125, "B": 12750, "C": 12750, "D": 6375 },
+                    "subtotalMinor": 51000, "discountMinor": 0, "serviceMinor": 0, "taxMinor": 0,
+                    "totalMinor": 51000 } ]
+  }
+}

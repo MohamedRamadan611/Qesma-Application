@@ -14,7 +14,7 @@ import '../application/expense_form_state.dart';
 import 'assignee_summary_chip.dart';
 import 'expense_ui.dart';
 import 'itemized_by_person.dart';
-import 'member_picker_sheet.dart';
+import 'item_split_picker.dart';
 import 'status_banner.dart';
 
 /// How the items are handed out: one card per item, or one person at a time (SA16, STANDALONE_SPEC 18.5).
@@ -204,9 +204,14 @@ class _ItemsCardState extends ConsumerState<ItemsCard> {
                         onName: (v) => controller.setItemName(items[i].id, v),
                         onAmount: (v) => controller.setItemAmount(items[i].id, v),
                         onQuantity: (delta) => controller.stepItemQuantity(items[i].id, delta),
-                        onAssignees: (ids) => controller.setAssignees(items[i].id, ids),
+                        onPick: () => pickItemPeople(
+                          context,
+                          item: items[i],
+                          heading: items[i].trimmedName.isEmpty ? l10n.expenseItemizedItemHeading('${i + 1}') : items[i].trimmedName,
+                          members: widget.members,
+                          controller: controller,
+                        ),
                         onDuplicate: atLimit ? null : () => controller.duplicateItem(items[i].id),
-                        onSplit: (map) => controller.splitItemUnits(items[i].id, map),
                         onCollapse: items.length > 1 ? () => setState(() => _expandedId = _none) : null,
                         onRemove: () {
                           final removed = controller.removeItem(items[i].id);
@@ -360,6 +365,8 @@ class ItemSummaryRow extends StatelessWidget {
     final broken = shown && !item.validFor(memberIds);
     final who = names.isEmpty
         ? l10n.expenseItzSummaryNone
+        : item.sliced
+        ? '${slicesSummary(l10n, item, memberIds)} · ${slicesNames(l10n, item, members)}'
         : (names.length == members.length && members.length > 1 ? l10n.expenseItzSummaryAll : names.join(l10n.expenseListSeparator));
     final line = _LineText.of(item);
     return Semantics(
@@ -391,7 +398,7 @@ class ItemSummaryRow extends StatelessWidget {
                           Text(heading, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
                           Text(
                             '× ${ltrIsolate('${item.quantity}')} · $who',
-                            style: theme.textTheme.bodySmall?.copyWith(color: names.isEmpty && shown ? context.colors.error : context.colors.textSecondary),
+                            style: theme.textTheme.bodySmall?.copyWith(color: !item.peopleValid(memberIds) && shown ? context.colors.error : context.colors.textSecondary),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -424,9 +431,8 @@ class ItemCard extends StatefulWidget {
     required this.onName,
     required this.onAmount,
     required this.onQuantity,
-    required this.onAssignees,
+    required this.onPick,
     required this.onDuplicate,
-    required this.onSplit,
     required this.onRemove,
     this.onCollapse,
   });
@@ -438,9 +444,10 @@ class ItemCard extends StatefulWidget {
   final ValueChanged<String> onName;
   final ValueChanged<String> onAmount;
   final ValueChanged<int> onQuantity;
-  final ValueChanged<Set<String>> onAssignees;
+
+  /// Opens the member picker for this item.
+  final VoidCallback onPick;
   final VoidCallback? onDuplicate;
-  final bool Function(Map<String, int>) onSplit;
   final VoidCallback onRemove;
 
   /// Closes the card (null when it is the only item).
@@ -463,28 +470,6 @@ class _ItemCardState extends State<ItemCard> {
 
   String get _heading => widget.item.trimmedName.isEmpty ? AppLocalizations.of(context).expenseItemizedItemHeading('${widget.index}') : widget.item.trimmedName;
 
-  Future<void> _pick() async {
-    final l10n = AppLocalizations.of(context);
-    final memberIds = [for (final m in widget.members) m.id];
-    final chosen = await showMemberPicker(
-      context,
-      title: l10n.expenseItzPickerTitleShort,
-      subtitle: _heading,
-      members: widget.members,
-      selected: widget.item.assigneesAmong(memberIds),
-      quantity: widget.item.quantity,
-      unitPriceMinor: widget.item.amountMinor,
-    );
-    switch (chosen) {
-      case PickedEqual(:final ids):
-        widget.onAssignees(ids);
-      case PickedUnits(:final units):
-        widget.onSplit(units);
-      case null:
-        break;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -492,6 +477,9 @@ class _ItemCardState extends State<ItemCard> {
     final item = widget.item;
     final memberIds = [for (final m in widget.members) m.id];
     final assignees = item.assigneesAmong(memberIds);
+    final peopleError = item.peopleValid(memberIds)
+        ? null
+        : (assignees.isEmpty ? l10n.expenseItemizedNoAssignee : l10n.expenseItzSlicesLeft(l10n.expenseItzSlicesCount(item.slicesLeft(memberIds))));
     final shown = item.touched || widget.showAllErrors;
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
@@ -635,8 +623,15 @@ class _ItemCardState extends State<ItemCard> {
                   // Who shared it: its own full-width row (label above, the names inside), never squeezed beside the price.
                   Text('${l10n.expenseItzWhoShared} *', style: theme.textTheme.labelLarge),
                   const SizedBox(height: QesmaSpacing.xs + 2),
-                  AssigneeSummaryChip(people: people, totalMembers: widget.members.length, hasError: assignees.isEmpty, expand: true, onTap: _pick),
-                  if (assignees.isEmpty)
+                  AssigneeSummaryChip(
+                    people: people,
+                    totalMembers: widget.members.length,
+                    hasError: peopleError != null,
+                    expand: true,
+                    onTap: widget.onPick,
+                    slices: item.sliced && people.isNotEmpty ? (title: slicesSummary(l10n, item, memberIds), names: slicesNames(l10n, item, widget.members)) : null,
+                  ),
+                  if (peopleError != null)
                     Padding(
                       padding: const EdgeInsets.only(top: QesmaSpacing.xs),
                       child: Semantics(
@@ -646,7 +641,7 @@ class _ItemCardState extends State<ItemCard> {
                             ExcludeSemantics(child: Icon(Icons.error_outline, color: context.colors.error, size: 18)),
                             const SizedBox(width: QesmaSpacing.xs),
                             Expanded(
-                              child: Text(l10n.expenseItemizedNoAssignee, style: theme.textTheme.bodySmall?.copyWith(color: context.colors.error)),
+                              child: Text(peopleError, style: theme.textTheme.bodySmall?.copyWith(color: context.colors.error)),
                             ),
                           ],
                         ),

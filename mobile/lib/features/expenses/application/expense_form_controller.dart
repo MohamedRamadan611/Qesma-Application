@@ -392,7 +392,7 @@ class ExpenseFormController extends Notifier<ExpenseFormView> {
     _setItemized(f.itemized.copyWith(items: items));
   }
 
-  /// A copy of the item (same name, price, quantity and people) right after it.
+  /// A copy of the item (same name, price, quantity, people and slices) right after it.
   void duplicateItem(String id) {
     final f = form;
     if (f == null || f.itemized.items.length >= kMaxItems) return;
@@ -436,21 +436,34 @@ class ExpenseFormController extends Notifier<ExpenseFormView> {
   /// The unit price as typed.
   void setItemAmount(String id, String value) => _changeItem(id, (i) => i.copyWith(amountText: value, touched: true));
 
-  void setItemQuantity(String id, int value) =>
-      _changeItem(id, (i) => i.copyWith(quantity: value.clamp(kMinQuantity, kMaxQuantity), touched: true));
+  /// A sliced item is one pizza: raising its quantity clears the split and asks again who shared it (A219). A value that
+  /// changes nothing (stepping below 1) keeps the slices.
+  void setItemQuantity(String id, int value) => _changeItem(id, (i) {
+        final next = value.clamp(kMinQuantity, kMaxQuantity);
+        return i.copyWith(quantity: next, assigneeIds: i.sliced && next != i.quantity ? <String>{} : null, touched: true);
+      });
 
   void stepItemQuantity(String id, int delta) {
     final item = form?.itemized.items.where((i) => i.id == id).firstOrNull;
     if (item != null) setItemQuantity(id, item.quantity + delta);
   }
 
+  /// The member picker's result by slices: [slices] per person of an item cut into [slicesPerUnit]. Ignored above a
+  /// quantity of 1 (A219).
+  void setSlices(String id, int slicesPerUnit, Map<String, int> slices) => _changeItem(id, (i) {
+        if (i.quantity != 1) return i;
+        return i.withSlices(slicesPerUnit, {for (final e in slices.entries) if (e.value > 0) e.key: e.value}).copyWith(touched: true);
+      });
+
+  /// Ignored on a sliced item: a tick has no slice count, so the picker is opened instead.
   void toggleAssignee(String id, String memberId) => _changeItem(id, (i) {
+        if (i.sliced) return i;
         final next = {...i.assigneeIds};
         if (!next.add(memberId)) next.remove(memberId);
         return i.copyWith(assigneeIds: next, touched: true);
       });
 
-  /// The member picker's result: exactly these people share the item.
+  /// The member picker's result: exactly these people share the item equally (this ends a split by slices).
   void setAssignees(String id, Set<String> memberIdSet) => _changeItem(id, (i) => i.copyWith(assigneeIds: {...memberIdSet}, touched: true));
 
   /// Everyone (or nobody) shares the item.
@@ -459,13 +472,13 @@ class ExpenseFormController extends Notifier<ExpenseFormView> {
   /// By-person mode: ticks or unticks one item for one person.
   void toggleAssigneeForPerson(String personId, String itemId) => toggleAssignee(itemId, personId);
 
-  /// By-person mode: puts a person on every item, or takes them off every item.
+  /// By-person mode: puts a person on every item, or takes them off every item (sliced items stay as they are).
   void setPersonOnAllItems(String personId, {required bool on}) {
     final f = form;
     if (f == null) return;
     _setItemized(f.itemized.copyWith(items: [
       for (final i in f.itemized.items)
-        i.copyWith(assigneeIds: on ? {...i.assigneeIds, personId} : ({...i.assigneeIds}..remove(personId)), touched: true),
+        i.sliced ? i : i.copyWith(assigneeIds: on ? {...i.assigneeIds, personId} : ({...i.assigneeIds}..remove(personId)), touched: true),
     ]));
   }
 

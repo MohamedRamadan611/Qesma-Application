@@ -5790,6 +5790,17 @@ class ExpenseItems extends Table with TableInfo<ExpenseItems, ItemRow> {
     $customConstraints:
         'NOT NULL CHECK (unit_amount_minor BETWEEN 1 AND 1000000000000)',
   );
+  static const VerificationMeta _slicesPerUnitMeta = const VerificationMeta(
+    'slicesPerUnit',
+  );
+  late final GeneratedColumn<int> slicesPerUnit = GeneratedColumn<int>(
+    'slices_per_unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (slices_per_unit BETWEEN 2 AND 16)',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5799,6 +5810,7 @@ class ExpenseItems extends Table with TableInfo<ExpenseItems, ItemRow> {
     sortOrder,
     quantity,
     unitAmountMinor,
+    slicesPerUnit,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5869,6 +5881,15 @@ class ExpenseItems extends Table with TableInfo<ExpenseItems, ItemRow> {
     } else if (isInserting) {
       context.missing(_unitAmountMinorMeta);
     }
+    if (data.containsKey('slices_per_unit')) {
+      context.handle(
+        _slicesPerUnitMeta,
+        slicesPerUnit.isAcceptableOrUnknown(
+          data['slices_per_unit']!,
+          _slicesPerUnitMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5910,6 +5931,10 @@ class ExpenseItems extends Table with TableInfo<ExpenseItems, ItemRow> {
         DriftSqlType.int,
         data['${effectivePrefix}unit_amount_minor'],
       )!,
+      slicesPerUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}slices_per_unit'],
+      ),
     );
   }
 
@@ -5939,6 +5964,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
   /// Schema 8 (SA15, Java V21, A172): quantity x unit price = the line amount (999 x 10^12 fits in 64 bits).
   final int quantity;
   final int unitAmountMinor;
+
+  /// Schema 15 (SA24, Java V25, A214, A217): slices per unit, NULL = split equally. The cross-table rules (every
+  /// assignee has slices, they add up to slices_per_unit x quantity) stay in the engine and the validators.
+  final int? slicesPerUnit;
   const ItemRow({
     required this.id,
     required this.expenseId,
@@ -5947,6 +5976,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     required this.sortOrder,
     required this.quantity,
     required this.unitAmountMinor,
+    this.slicesPerUnit,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5958,6 +5988,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     map['sort_order'] = Variable<int>(sortOrder);
     map['quantity'] = Variable<int>(quantity);
     map['unit_amount_minor'] = Variable<int>(unitAmountMinor);
+    if (!nullToAbsent || slicesPerUnit != null) {
+      map['slices_per_unit'] = Variable<int>(slicesPerUnit);
+    }
     return map;
   }
 
@@ -5970,6 +6003,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       sortOrder: Value(sortOrder),
       quantity: Value(quantity),
       unitAmountMinor: Value(unitAmountMinor),
+      slicesPerUnit: slicesPerUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(slicesPerUnit),
     );
   }
 
@@ -5986,6 +6022,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       sortOrder: serializer.fromJson<int>(json['sort_order']),
       quantity: serializer.fromJson<int>(json['quantity']),
       unitAmountMinor: serializer.fromJson<int>(json['unit_amount_minor']),
+      slicesPerUnit: serializer.fromJson<int?>(json['slices_per_unit']),
     );
   }
   @override
@@ -5999,6 +6036,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       'sort_order': serializer.toJson<int>(sortOrder),
       'quantity': serializer.toJson<int>(quantity),
       'unit_amount_minor': serializer.toJson<int>(unitAmountMinor),
+      'slices_per_unit': serializer.toJson<int?>(slicesPerUnit),
     };
   }
 
@@ -6010,6 +6048,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     int? sortOrder,
     int? quantity,
     int? unitAmountMinor,
+    Value<int?> slicesPerUnit = const Value.absent(),
   }) => ItemRow(
     id: id ?? this.id,
     expenseId: expenseId ?? this.expenseId,
@@ -6018,6 +6057,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     sortOrder: sortOrder ?? this.sortOrder,
     quantity: quantity ?? this.quantity,
     unitAmountMinor: unitAmountMinor ?? this.unitAmountMinor,
+    slicesPerUnit: slicesPerUnit.present
+        ? slicesPerUnit.value
+        : this.slicesPerUnit,
   );
   ItemRow copyWithCompanion(ExpenseItemsCompanion data) {
     return ItemRow(
@@ -6032,6 +6074,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       unitAmountMinor: data.unitAmountMinor.present
           ? data.unitAmountMinor.value
           : this.unitAmountMinor,
+      slicesPerUnit: data.slicesPerUnit.present
+          ? data.slicesPerUnit.value
+          : this.slicesPerUnit,
     );
   }
 
@@ -6044,7 +6089,8 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ..write('amountMinor: $amountMinor, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('quantity: $quantity, ')
-          ..write('unitAmountMinor: $unitAmountMinor')
+          ..write('unitAmountMinor: $unitAmountMinor, ')
+          ..write('slicesPerUnit: $slicesPerUnit')
           ..write(')'))
         .toString();
   }
@@ -6058,6 +6104,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     sortOrder,
     quantity,
     unitAmountMinor,
+    slicesPerUnit,
   );
   @override
   bool operator ==(Object other) =>
@@ -6069,7 +6116,8 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           other.amountMinor == this.amountMinor &&
           other.sortOrder == this.sortOrder &&
           other.quantity == this.quantity &&
-          other.unitAmountMinor == this.unitAmountMinor);
+          other.unitAmountMinor == this.unitAmountMinor &&
+          other.slicesPerUnit == this.slicesPerUnit);
 }
 
 class ExpenseItemsCompanion extends UpdateCompanion<ItemRow> {
@@ -6080,6 +6128,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ItemRow> {
   final Value<int> sortOrder;
   final Value<int> quantity;
   final Value<int> unitAmountMinor;
+  final Value<int?> slicesPerUnit;
   final Value<int> rowid;
   const ExpenseItemsCompanion({
     this.id = const Value.absent(),
@@ -6089,6 +6138,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ItemRow> {
     this.sortOrder = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unitAmountMinor = const Value.absent(),
+    this.slicesPerUnit = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExpenseItemsCompanion.insert({
@@ -6099,6 +6149,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ItemRow> {
     required int sortOrder,
     this.quantity = const Value.absent(),
     required int unitAmountMinor,
+    this.slicesPerUnit = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        expenseId = Value(expenseId),
@@ -6114,6 +6165,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ItemRow> {
     Expression<int>? sortOrder,
     Expression<int>? quantity,
     Expression<int>? unitAmountMinor,
+    Expression<int>? slicesPerUnit,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6124,6 +6176,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ItemRow> {
       if (sortOrder != null) 'sort_order': sortOrder,
       if (quantity != null) 'quantity': quantity,
       if (unitAmountMinor != null) 'unit_amount_minor': unitAmountMinor,
+      if (slicesPerUnit != null) 'slices_per_unit': slicesPerUnit,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6136,6 +6189,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ItemRow> {
     Value<int>? sortOrder,
     Value<int>? quantity,
     Value<int>? unitAmountMinor,
+    Value<int?>? slicesPerUnit,
     Value<int>? rowid,
   }) {
     return ExpenseItemsCompanion(
@@ -6146,6 +6200,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ItemRow> {
       sortOrder: sortOrder ?? this.sortOrder,
       quantity: quantity ?? this.quantity,
       unitAmountMinor: unitAmountMinor ?? this.unitAmountMinor,
+      slicesPerUnit: slicesPerUnit ?? this.slicesPerUnit,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6174,6 +6229,9 @@ class ExpenseItemsCompanion extends UpdateCompanion<ItemRow> {
     if (unitAmountMinor.present) {
       map['unit_amount_minor'] = Variable<int>(unitAmountMinor.value);
     }
+    if (slicesPerUnit.present) {
+      map['slices_per_unit'] = Variable<int>(slicesPerUnit.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6190,6 +6248,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ItemRow> {
           ..write('sortOrder: $sortOrder, ')
           ..write('quantity: $quantity, ')
           ..write('unitAmountMinor: $unitAmountMinor, ')
+          ..write('slicesPerUnit: $slicesPerUnit, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6222,8 +6281,17 @@ class ExpenseItemAssignees extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL REFERENCES members(id)',
   );
+  static const VerificationMeta _slicesMeta = const VerificationMeta('slices');
+  late final GeneratedColumn<int> slices = GeneratedColumn<int>(
+    'slices',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (slices >= 1)',
+  );
   @override
-  List<GeneratedColumn> get $columns => [itemId, memberId];
+  List<GeneratedColumn> get $columns => [itemId, memberId, slices];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -6252,6 +6320,12 @@ class ExpenseItemAssignees extends Table
     } else if (isInserting) {
       context.missing(_memberIdMeta);
     }
+    if (data.containsKey('slices')) {
+      context.handle(
+        _slicesMeta,
+        slices.isAcceptableOrUnknown(data['slices']!, _slicesMeta),
+      );
+    }
     return context;
   }
 
@@ -6269,6 +6343,10 @@ class ExpenseItemAssignees extends Table
         DriftSqlType.string,
         data['${effectivePrefix}member_id'],
       )!,
+      slices: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}slices'],
+      ),
     );
   }
 
@@ -6290,12 +6368,22 @@ class ExpenseItemAssignees extends Table
 class AssigneeRow extends DataClass implements Insertable<AssigneeRow> {
   final String itemId;
   final String memberId;
-  const AssigneeRow({required this.itemId, required this.memberId});
+
+  /// Schema 15 (SA24, Java V25): this person's slices of a sliced item, NULL on an equal one.
+  final int? slices;
+  const AssigneeRow({
+    required this.itemId,
+    required this.memberId,
+    this.slices,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['item_id'] = Variable<String>(itemId);
     map['member_id'] = Variable<String>(memberId);
+    if (!nullToAbsent || slices != null) {
+      map['slices'] = Variable<int>(slices);
+    }
     return map;
   }
 
@@ -6303,6 +6391,9 @@ class AssigneeRow extends DataClass implements Insertable<AssigneeRow> {
     return ExpenseItemAssigneesCompanion(
       itemId: Value(itemId),
       memberId: Value(memberId),
+      slices: slices == null && nullToAbsent
+          ? const Value.absent()
+          : Value(slices),
     );
   }
 
@@ -6314,6 +6405,7 @@ class AssigneeRow extends DataClass implements Insertable<AssigneeRow> {
     return AssigneeRow(
       itemId: serializer.fromJson<String>(json['item_id']),
       memberId: serializer.fromJson<String>(json['member_id']),
+      slices: serializer.fromJson<int?>(json['slices']),
     );
   }
   @override
@@ -6322,17 +6414,24 @@ class AssigneeRow extends DataClass implements Insertable<AssigneeRow> {
     return <String, dynamic>{
       'item_id': serializer.toJson<String>(itemId),
       'member_id': serializer.toJson<String>(memberId),
+      'slices': serializer.toJson<int?>(slices),
     };
   }
 
-  AssigneeRow copyWith({String? itemId, String? memberId}) => AssigneeRow(
+  AssigneeRow copyWith({
+    String? itemId,
+    String? memberId,
+    Value<int?> slices = const Value.absent(),
+  }) => AssigneeRow(
     itemId: itemId ?? this.itemId,
     memberId: memberId ?? this.memberId,
+    slices: slices.present ? slices.value : this.slices,
   );
   AssigneeRow copyWithCompanion(ExpenseItemAssigneesCompanion data) {
     return AssigneeRow(
       itemId: data.itemId.present ? data.itemId.value : this.itemId,
       memberId: data.memberId.present ? data.memberId.value : this.memberId,
+      slices: data.slices.present ? data.slices.value : this.slices,
     );
   }
 
@@ -6340,44 +6439,51 @@ class AssigneeRow extends DataClass implements Insertable<AssigneeRow> {
   String toString() {
     return (StringBuffer('AssigneeRow(')
           ..write('itemId: $itemId, ')
-          ..write('memberId: $memberId')
+          ..write('memberId: $memberId, ')
+          ..write('slices: $slices')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(itemId, memberId);
+  int get hashCode => Object.hash(itemId, memberId, slices);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is AssigneeRow &&
           other.itemId == this.itemId &&
-          other.memberId == this.memberId);
+          other.memberId == this.memberId &&
+          other.slices == this.slices);
 }
 
 class ExpenseItemAssigneesCompanion extends UpdateCompanion<AssigneeRow> {
   final Value<String> itemId;
   final Value<String> memberId;
+  final Value<int?> slices;
   final Value<int> rowid;
   const ExpenseItemAssigneesCompanion({
     this.itemId = const Value.absent(),
     this.memberId = const Value.absent(),
+    this.slices = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExpenseItemAssigneesCompanion.insert({
     required String itemId,
     required String memberId,
+    this.slices = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : itemId = Value(itemId),
        memberId = Value(memberId);
   static Insertable<AssigneeRow> custom({
     Expression<String>? itemId,
     Expression<String>? memberId,
+    Expression<int>? slices,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (itemId != null) 'item_id': itemId,
       if (memberId != null) 'member_id': memberId,
+      if (slices != null) 'slices': slices,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6385,11 +6491,13 @@ class ExpenseItemAssigneesCompanion extends UpdateCompanion<AssigneeRow> {
   ExpenseItemAssigneesCompanion copyWith({
     Value<String>? itemId,
     Value<String>? memberId,
+    Value<int?>? slices,
     Value<int>? rowid,
   }) {
     return ExpenseItemAssigneesCompanion(
       itemId: itemId ?? this.itemId,
       memberId: memberId ?? this.memberId,
+      slices: slices ?? this.slices,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6403,6 +6511,9 @@ class ExpenseItemAssigneesCompanion extends UpdateCompanion<AssigneeRow> {
     if (memberId.present) {
       map['member_id'] = Variable<String>(memberId.value);
     }
+    if (slices.present) {
+      map['slices'] = Variable<int>(slices.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6414,6 +6525,7 @@ class ExpenseItemAssigneesCompanion extends UpdateCompanion<AssigneeRow> {
     return (StringBuffer('ExpenseItemAssigneesCompanion(')
           ..write('itemId: $itemId, ')
           ..write('memberId: $memberId, ')
+          ..write('slices: $slices, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14405,6 +14517,7 @@ typedef $ExpenseItemsCreateCompanionBuilder = ExpenseItemsCompanion Function({
   required int sortOrder,
   Value<int> quantity,
   required int unitAmountMinor,
+  Value<int?> slicesPerUnit,
   Value<int> rowid,
 });
 typedef $ExpenseItemsUpdateCompanionBuilder = ExpenseItemsCompanion Function({
@@ -14415,6 +14528,7 @@ typedef $ExpenseItemsUpdateCompanionBuilder = ExpenseItemsCompanion Function({
   Value<int> sortOrder,
   Value<int> quantity,
   Value<int> unitAmountMinor,
+  Value<int?> slicesPerUnit,
   Value<int> rowid,
 });
 
@@ -14497,6 +14611,11 @@ class $ExpenseItemsFilterComposer
 
   ColumnFilters<int> get unitAmountMinor => $composableBuilder(
     column: $table.unitAmountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get slicesPerUnit => $composableBuilder(
+    column: $table.slicesPerUnit,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14588,6 +14707,11 @@ class $ExpenseItemsOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get slicesPerUnit => $composableBuilder(
+    column: $table.slicesPerUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $ExpensesOrderingComposer get expenseId {
     final $ExpensesOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -14640,6 +14764,11 @@ class $ExpenseItemsAnnotationComposer
 
   GeneratedColumn<int> get unitAmountMinor => $composableBuilder(
     column: $table.unitAmountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get slicesPerUnit => $composableBuilder(
+    column: $table.slicesPerUnit,
     builder: (column) => column,
   );
 
@@ -14730,6 +14859,7 @@ class $ExpenseItemsTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
                 Value<int> unitAmountMinor = const Value.absent(),
+                Value<int?> slicesPerUnit = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpenseItemsCompanion(
                 id: id,
@@ -14739,6 +14869,7 @@ class $ExpenseItemsTableManager
                 sortOrder: sortOrder,
                 quantity: quantity,
                 unitAmountMinor: unitAmountMinor,
+                slicesPerUnit: slicesPerUnit,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -14750,6 +14881,7 @@ class $ExpenseItemsTableManager
                 required int sortOrder,
                 Value<int> quantity = const Value.absent(),
                 required int unitAmountMinor,
+                Value<int?> slicesPerUnit = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpenseItemsCompanion.insert(
                 id: id,
@@ -14759,6 +14891,7 @@ class $ExpenseItemsTableManager
                 sortOrder: sortOrder,
                 quantity: quantity,
                 unitAmountMinor: unitAmountMinor,
+                slicesPerUnit: slicesPerUnit,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -14854,12 +14987,14 @@ typedef $ExpenseItemAssigneesCreateCompanionBuilder =
     ExpenseItemAssigneesCompanion Function({
       required String itemId,
       required String memberId,
+      Value<int?> slices,
       Value<int> rowid,
     });
 typedef $ExpenseItemAssigneesUpdateCompanionBuilder =
     ExpenseItemAssigneesCompanion Function({
       Value<String> itemId,
       Value<String> memberId,
+      Value<int?> slices,
       Value<int> rowid,
     });
 
@@ -14915,6 +15050,11 @@ class $ExpenseItemAssigneesFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get slices => $composableBuilder(
+    column: $table.slices,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $ExpenseItemsFilterComposer get itemId {
     final $ExpenseItemsFilterComposer composer = $composerBuilder(
       composer: this,
@@ -14971,6 +15111,11 @@ class $ExpenseItemAssigneesOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get slices => $composableBuilder(
+    column: $table.slices,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $ExpenseItemsOrderingComposer get itemId {
     final $ExpenseItemsOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -15027,6 +15172,9 @@ class $ExpenseItemAssigneesAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get slices =>
+      $composableBuilder(column: $table.slices, builder: (column) => column);
+
   $ExpenseItemsAnnotationComposer get itemId {
     final $ExpenseItemsAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -15106,20 +15254,24 @@ class $ExpenseItemAssigneesTableManager
               ({
                 Value<String> itemId = const Value.absent(),
                 Value<String> memberId = const Value.absent(),
+                Value<int?> slices = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpenseItemAssigneesCompanion(
                 itemId: itemId,
                 memberId: memberId,
+                slices: slices,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String itemId,
                 required String memberId,
+                Value<int?> slices = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpenseItemAssigneesCompanion.insert(
                 itemId: itemId,
                 memberId: memberId,
+                slices: slices,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

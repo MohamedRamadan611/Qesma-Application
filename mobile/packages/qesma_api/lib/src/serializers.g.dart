@@ -11,6 +11,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ActivityItem.serializer)
       ..add(ActivityItemTypeEnum.serializer)
       ..add(ActivityPage.serializer)
+      ..add(AssigneeSlicesInput.serializer)
+      ..add(AssigneeSlicesView.serializer)
       ..add(AuthResponse.serializer)
       ..add(BalanceView.serializer)
       ..add(ChangePasswordRequest.serializer)
@@ -162,8 +164,15 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
       ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(AssigneeSlicesInput)]),
+          () => ListBuilder<AssigneeSlicesInput>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(AssigneeSlicesView)]),
+          () => ListBuilder<AssigneeSlicesView>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Unclaimed)]),
           () => ListBuilder<Unclaimed>()))

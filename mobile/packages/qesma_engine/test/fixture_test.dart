@@ -16,11 +16,12 @@ List<File> _fixtureFiles() =>
 String _name(File f) => f.uri.pathSegments.last;
 
 void main() {
-  test('all spec vectors are present (V1-V8 spec 10, V9-V16 STANDALONE_SPEC 18.6, V17-V20 A180, V21-V28 SHARES 19.2)',
+  test('all spec vectors are present (V1-V8 spec 10, V9-V16 STANDALONE_SPEC 18.6, V17-V20 A180, V21-V28 SHARES 19.2, '
+      'V29-V33 slices 23.4)',
       () {
     final names = _fixtureFiles().map(_name).toList();
-    expect(names.length, greaterThanOrEqualTo(28));
-    for (var v = 1; v <= 28; v++) {
+    expect(names.length, greaterThanOrEqualTo(33));
+    for (var v = 1; v <= 33; v++) {
       expect(names.any((n) => n.startsWith('V$v-')), isTrue, reason: 'V$v missing');
     }
   });
@@ -157,7 +158,11 @@ ItemizedInput _itemizedInput(Map<String, dynamic> e, List<MemberRef> members) {
       Item.of(it['name'] as String, [for (final a in it['assigneeMemberIds'] as List<dynamic>) a as String],
           amountMinor: it['amountMinor'] as int?,
           unitAmountMinor: it['unitAmountMinor'] as int?,
-          quantity: it['quantity'] as int?),
+          quantity: it['quantity'] as int?,
+          slicesPerUnit: it['slicesPerUnit'] as int?,
+          assigneeSlices: it['assigneeSlices'] == null
+              ? null
+              : [for (final s in _list(it['assigneeSlices'])) AssigneeSlices(s['memberId'] as String, s['slices'] as int)]),
   ];
   ChargeSpec charge(Object? json) {
     final m = json! as Map<String, dynamic>;

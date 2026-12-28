@@ -3475,9 +3475,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseItzDuplicate => 'Duplicate item';
 
   @override
-  String get expenseItzSplitUnits => 'Split units between people';
-
-  @override
   String get expenseItzDeleteItem => 'Delete item';
 
   @override
@@ -3490,22 +3487,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseItzSplitTitle => 'Split the units';
 
   @override
-  String expenseItzSplitHint(String name, String n) {
-    return 'Enter how many units of \"$name\" each person had ($n in total). It becomes one item per person.';
-  }
-
-  @override
   String expenseItzSplitRemaining(String n) {
     return '$n units left to give';
   }
 
   @override
-  String expenseItzSplitOver(String n) {
-    return '$n units too many';
-  }
-
-  @override
-  String get expenseItzSplitMatches => 'All units are given out';
+  String get expenseItzSplitMatches =>
+      'All assigned. This becomes one item per person.';
 
   @override
   String get expenseItzSplitConfirm => 'Split';
@@ -3767,8 +3755,98 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseItzPickerModeQuantity => 'By quantity';
 
   @override
+  String get expenseItzPickerModeSlices => 'By slices';
+
+  @override
+  String get expenseItzPickerModeSpoken => 'How the item is split';
+
+  @override
+  String get expenseItzSliceSizeLarge => 'Large';
+
+  @override
+  String get expenseItzSliceSizeMedium => 'Medium';
+
+  @override
+  String get expenseItzSliceSizeSmall => 'Small';
+
+  @override
+  String get expenseItzSliceSizeOther => 'Other';
+
+  @override
+  String get expenseItzSliceSizeChoose => 'Choose';
+
+  @override
+  String get expenseItzSliceCustomLabel => 'How many slices in each?';
+
+  @override
+  String get expenseItzSliceSizeLess => 'Fewer slices';
+
+  @override
+  String get expenseItzSliceSizeMore => 'More slices';
+
+  @override
+  String expenseItzSlicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slices',
+      one: '1 slice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expenseItzSlicesNone => 'Set how many slices each person had.';
+
+  @override
+  String get expenseItzSlicesAll => 'All slices are assigned.';
+
+  @override
+  String expenseItzSlicesLeft(String slices) {
+    return '$slices left. Assign all of them.';
+  }
+
+  @override
+  String get expenseItzSlicesGivenCaption => 'slices assigned';
+
+  @override
+  String expenseItzSlicesSummary(String n, String total) {
+    return 'By slices · $n of $total';
+  }
+
+  @override
+  String expenseItzSlicesPersonSpoken(String name, String slices) {
+    return '$name: $slices';
+  }
+
+  @override
+  String expenseItzPersonSlices(String name, String slices) {
+    return '$name · $slices';
+  }
+
+  @override
+  String expenseItzPersonItemSlices(String item, String slices) {
+    return '$item ($slices)';
+  }
+
+  @override
+  String expenseItzSliceLess(String name) {
+    return 'One slice fewer for $name';
+  }
+
+  @override
+  String expenseItzSliceMore(String name) {
+    return 'One more slice for $name';
+  }
+
+  @override
+  String expenseItzIssueItemSlices(String item) {
+    return 'Some slices are not assigned: $item';
+  }
+
+  @override
   String expenseItzPickerDistributed(String x, String n) {
-    return 'Assigned $x of $n';
+    return 'Assigned $x of $n. Assign all of them.';
   }
 
   @override

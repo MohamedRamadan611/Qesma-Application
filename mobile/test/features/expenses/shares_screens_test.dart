@@ -177,6 +177,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Asem')));
         await tester.pumpAndSettle();
+        expect(find.text(l10n.expenseItzPickerModeSlices), findsNothing, reason: 'the shares editor only chooses people');
         await tester.tap(find.text(l10n.expenseItzPickerDone('2')));
         await tester.pumpAndSettle();
         await settleForm(tester);

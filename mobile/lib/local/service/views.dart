@@ -110,6 +110,7 @@ ExpenseView expenseView(ExpenseGraph g, Map<String, int> sortOrders) {
             ..presentTo = s.presentTo == null ? null : dateOf(s.presentTo!)),
       ]);
     if (itemized) {
+      final assignees = [...g.assignees]..sort((a, c) => order(a.memberId).compareTo(order(c.memberId)));
       final items = [...g.items]..sort((a, c) => a.sortOrder.compareTo(c.sortOrder));
       b.items = ListBuilder([
         for (final i in items)
@@ -119,10 +120,21 @@ ExpenseView expenseView(ExpenseGraph g, Map<String, int> sortOrders) {
             ..quantity = i.quantity
             ..unitAmountMinor = i.unitAmountMinor
             ..amountMinor = i.amountMinor
-            ..assigneeMemberIds = ListBuilder(
-              (g.assignees.where((a) => a.itemId == i.id).map((a) => a.memberId).toList()
-                ..sort((x, y) => order(x).compareTo(order(y)))),
-            )),
+            ..assigneeMemberIds = ListBuilder([
+              for (final a in assignees)
+                if (a.itemId == i.id) a.memberId,
+            ])
+            // A212: both null (absent in the JSON) when the item is split equally.
+            ..slicesPerUnit = i.slicesPerUnit
+            ..assigneeSlices = i.slicesPerUnit == null
+                ? null
+                : ListBuilder([
+                    for (final a in assignees)
+                      if (a.itemId == i.id)
+                        AssigneeSlicesView((s) => s
+                          ..memberId = a.memberId
+                          ..slices = a.slices),
+                  ])),
       ]);
       b.charges = ChargesBuilder()
         ..subtotalMinor = e.subtotalMinor

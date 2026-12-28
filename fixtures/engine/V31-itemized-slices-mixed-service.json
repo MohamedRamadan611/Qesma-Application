@@ -1,0 +1,23 @@
+{
+  "name": "V31 itemized: sliced pizza next to an equally shared Pepsi, service 12%",
+  "input": {
+    "members": [ { "id": "A", "sortOrder": 1 }, { "id": "B", "sortOrder": 2 }, { "id": "C", "sortOrder": 3 }, { "id": "D", "sortOrder": 4 } ],
+    "expenses": [
+      { "type": "ITEMIZED",
+        "payers": [ { "memberId": "A", "amountMinor": 34160 } ],
+        "items": [
+          { "name": "Pizza", "quantity": 1, "unitAmountMinor": 25500, "assigneeMemberIds": [ "A", "B", "C", "D" ], "slicesPerUnit": 8,
+            "assigneeSlices": [ { "memberId": "A", "slices": 3 }, { "memberId": "B", "slices": 2 }, { "memberId": "C", "slices": 2 }, { "memberId": "D", "slices": 1 } ] },
+          { "name": "Pepsi", "quantity": 2, "unitAmountMinor": 2500, "assigneeMemberIds": [ "A", "B", "C", "D" ] }
+        ],
+        "service": { "bps": 1200 },
+        "adjustmentMinor": 0 }
+    ],
+    "settlements": []
+  },
+  "expected": {
+    "expenses": [ { "owed": { "A": 12111, "B": 8540, "C": 8540, "D": 4969 },
+                    "subtotalMinor": 30500, "discountMinor": 0, "serviceMinor": 3660, "taxMinor": 0,
+                    "totalMinor": 34160 } ]
+  }
+}

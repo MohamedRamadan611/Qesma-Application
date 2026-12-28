@@ -14,21 +14,39 @@ final class PayerIn {
   }
 }
 
+/// `AssigneeSlicesInput` (BSA5, A212): how many slices of the item one assignee had.
+final class AssigneeSlicesIn {
+  const AssigneeSlicesIn(this.memberId, this.slices);
+  final String? memberId;
+  final int? slices;
+
+  static AssigneeSlicesIn? read(Object? v) {
+    final f = JsonFields.object(v);
+    return f == null ? null : AssigneeSlicesIn(f.uuid('memberId'), f.integer('slices'));
+  }
+}
+
 /// `ItemInput`: legacy [amountMinor] (quantity 1) or [unitAmountMinor] with an optional [quantity] (A172, BSA2).
+/// [slicesPerUnit] and [assigneeSlices] are both set (split by slices) or both absent (split equally) (A212).
 final class ItemIn {
-  const ItemIn(this.name, this.amountMinor, this.assigneeMemberIds, {this.unitAmountMinor, this.quantity});
+  const ItemIn(this.name, this.amountMinor, this.assigneeMemberIds,
+      {this.unitAmountMinor, this.quantity, this.slicesPerUnit, this.assigneeSlices});
   final String? name;
   final int? amountMinor;
   final int? unitAmountMinor;
   final int? quantity;
   final List<String?>? assigneeMemberIds;
+  final int? slicesPerUnit;
+  final List<AssigneeSlicesIn?>? assigneeSlices;
 
   static ItemIn? read(Object? v) {
     final f = JsonFields.object(v);
     return f == null
         ? null
         : ItemIn(f.str('name'), f.integer('amountMinor'), f.uuidList('assigneeMemberIds'),
-            unitAmountMinor: f.integer('unitAmountMinor'), quantity: f.integer('quantity'));
+            unitAmountMinor: f.integer('unitAmountMinor'), quantity: f.integer('quantity'),
+            slicesPerUnit: f.integer('slicesPerUnit'),
+            assigneeSlices: f.list('assigneeSlices')?.map(AssigneeSlicesIn.read).toList());
   }
 }
 

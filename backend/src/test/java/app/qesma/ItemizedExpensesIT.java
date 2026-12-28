@@ -916,4 +916,139 @@ class ItemizedExpensesIT extends AbstractApiIT {
         assertThat(body(v2b)).isEqualTo(body(v2a));
         assertThat(countExpenses(g.get(0))).isEqualTo(2);
     }
+
+    // ---- BSA5: an item split by slices (STANDALONE_SPEC 23, A212-A217) -----------------------------------------
+
+    private static Map<String, Object> slices(String memberId, Object count) {
+        return Map.of("memberId", memberId, "slices", count);
+    }
+
+    /** A 255.00 pizza; {@code size} or {@code slices} null = the field is not sent. */
+    private static Map<String, Object> pizza(Object size, List<Map<String, Object>> slices, String... assignees) {
+        Map<String, Object> m = unitItem("Pizza", 25500, null, assignees);
+        if (size != null) {
+            m.put("slicesPerUnit", size);
+        }
+        if (slices != null) {
+            m.put("assigneeSlices", slices);
+        }
+        return m;
+    }
+
+    private Map<String, Object> pizzaBill(List<String> g, Map<String, Object> item) {
+        return bill(List.of(item), null, null, null, null, g.get(1), 25500L);
+    }
+
+    @Test
+    void aSlicedItemIsSplitStoredAndShownInMemberOrder() throws Exception {
+        Session ali = newUser();
+        List<String> g = abc(ali);
+        String a = g.get(1);
+        String b = g.get(2);
+        String c = g.get(3);
+        Map<String, Object> body = bill(List.of(pizza(8, List.of(slices(c, 2), slices(a, 3), slices(b, 3)), c, a, b),
+                item("Water", 300, a, b, c)), null, null, null, null, a, 25800L);
+
+        JsonNode e = createExpense(ali, g.get(0), body);
+
+        // 9562.5 / 9562.5 / 6375: the leftover piaster goes to the lower sort order; plus 1.00 of water each.
+        assertThat(owed(e.get("shares"))).containsExactly(9663L, 9662L, 6475L);
+        JsonNode item = e.get("items").get(0);
+        assertThat(item.get("slicesPerUnit").asInt()).isEqualTo(8);
+        assertThat(item.get("assigneeSlices").findValuesAsText("memberId")).containsExactly(a, b, c);
+        assertThat(item.get("assigneeSlices").findValuesAsText("slices")).containsExactly("3", "3", "2");
+        assertThat(e.get("items").get(1).get("slicesPerUnit").isNull()).isTrue();
+        assertThat(e.get("items").get(1).get("assigneeSlices").isNull()).isTrue();
+
+        assertThat(preview(ali, g.get(0), body).get("members")).isEqualTo(e.get("shares"));
+        String url = "/api/v1/groups/" + g.get(0) + "/expenses";
+        assertThat(body(call(GET, url + "/" + e.get("id").asText(), ali, null)).get("items")).isEqualTo(e.get("items"));
+        assertThat(body(call(GET, url, ali, null)).at("/items/0/items")).isEqualTo(e.get("items"));
+        assertThat(jdbc.queryForList("select a.slices from expense_item_assignees a join expense_items i on i.id = a.item_id "
+                + "where i.expense_id = ?::uuid and i.sort_order = 1", Integer.class, e.get("id").asText()))
+                .hasSize(3).containsOnlyNulls();
+    }
+
+    @Test
+    void editingBetweenSlicedAndEqualReplacesTheSlicesAndKeepsTheHistory() throws Exception {
+        Session ali = newUser();
+        List<String> g = abc(ali);
+        String a = g.get(1);
+        String b = g.get(2);
+        Map<String, Object> sliced = pizzaBill(g, pizza(8, List.of(slices(a, 6), slices(b, 2)), a, b));
+        Map<String, Object> equal = pizzaBill(g, pizza(null, null, a, b));
+        JsonNode e = createExpense(ali, g.get(0), sliced);
+        assertThat(owed(e.get("shares"))).containsExactly(19125L, 6375L);
+        String url = "/api/v1/groups/" + g.get(0) + "/expenses/" + e.get("id").asText();
+
+        JsonNode v2 = body(call(org.springframework.http.HttpMethod.PUT, url, ali, equal, "If-Match", "\"1\""));
+        assertThat(owed(v2.get("shares"))).containsExactly(12750L, 12750L);
+        assertThat(v2.at("/items/0/slicesPerUnit").isNull()).isTrue();
+        assertThat(jdbc.queryForObject("select count(a.slices) + count(i.slices_per_unit) from expense_item_assignees a "
+                + "join expense_items i on i.id = a.item_id where i.expense_id = ?::uuid", Long.class,
+                e.get("id").asText())).isZero();
+        JsonNode v3 = body(call(org.springframework.http.HttpMethod.PUT, url, ali, sliced, "If-Match", "\"2\""));
+        assertThat(v3.get("shares")).isEqualTo(e.get("shares"));
+
+        // A revision written before V25 has neither field: simulate it on version 2.
+        jdbc.update("""
+                update expense_revisions set snapshot = jsonb_set(snapshot, '{items}', (select jsonb_agg(
+                    i - 'slicesPerUnit' - 'assigneeSlices') from jsonb_array_elements(snapshot->'items') i))
+                where expense_id = ?::uuid and version = 2""", e.get("id").asText());
+        JsonNode history = body(call(GET, url + "/revisions", ali, null));
+        assertThat(history.get(0).at("/snapshot/items")).isEqualTo(e.get("items"));
+        assertThat(history.get(1).at("/snapshot/items/0/slicesPerUnit").isNull()).isTrue();
+        assertThat(history.get(1).at("/snapshot/items/0/assigneeSlices").isNull()).isTrue();
+        assertThat(history.get(2).at("/snapshot/items")).isEqualTo(v3.get("items"));
+    }
+
+    @Test
+    void invalidSlicesAreRejectedByBothEndpoints() throws Exception {
+        Session ali = newUser();
+        List<String> g = abc(ali);
+        String a = g.get(1);
+        String b = g.get(2);
+        String c = g.get(3);
+        String stranger = UUID.randomUUID().toString();
+        Map<String, Object> noCount = pizza(8, List.of(Map.of("memberId", a)), a);
+        Map<String, Object> noMember = pizza(8, List.of(Map.of("slices", 8)), a);
+        for (Map<String, Object> item : List.of(
+                pizza(8, List.of(slices(a, 4), slices(b, 3)), a, b),                  // one below
+                pizza(8, List.of(slices(a, 4), slices(b, 5)), a, b),                  // one above
+                pizza(8, List.of(slices(a, 8), slices(b, 0)), a, b),                  // a zero count
+                pizza(1, List.of(slices(a, 1)), a),
+                pizza(17, List.of(slices(a, 17)), a),
+                pizza(8, null, a),                                                    // size without counts
+                pizza(null, List.of(slices(a, 8)), a),                                // counts without a size
+                pizza(null, List.of(), a),                                            // an empty list is present (A216)
+                pizza(8, List.of(), a),
+                pizza(8, List.of(slices(a, 4), slices(a, 4)), a),                     // a member twice
+                pizza(8, List.of(slices(a, 4), slices(c, 4)), a, b),                  // other members
+                pizza(8, List.of(slices(a, 4), slices(stranger, 4)), a, b),           // an outsider in the counts only
+                pizza(8, List.of(slices(a, 8)), a, b),                                // an assignee without slices
+                noCount, noMember)) {
+            assertCreateAndPreviewReject(ali, g.get(0), pizzaBill(g, item), 422, "VALIDATION_ERROR");
+        }
+        assertCreateAndPreviewReject(ali, g.get(0), pizzaBill(g, pizza(8, List.of(slices(a, 4), slices(stranger, 4)),
+                a, stranger)), 422, "MEMBER_NOT_IN_GROUP");
+    }
+
+    @Test
+    void aSlicedBillReplaysInAnyOrderAndDifferentSlicesAreADifferentRequest() throws Exception {
+        Session ali = newUser();
+        List<String> g = abc(ali);
+        String a = g.get(1);
+        String b = g.get(2);
+        String key = UUID.randomUUID().toString();
+        MvcResult first = postExpense(ali, g.get(0), key, pizzaBill(g, pizza(8, List.of(slices(a, 6), slices(b, 2)), a, b)));
+        MvcResult again = postExpense(ali, g.get(0), key, pizzaBill(g, pizza(8, List.of(slices(b, 2), slices(a, 6)), b, a)));
+        assertThat(status(first)).isEqualTo(201);
+        assertThat(again.getResponse().getHeader("Idempotency-Replayed")).isEqualTo("true");
+        assertThat(body(again)).isEqualTo(body(first));
+        assertThat(code(postExpense(ali, g.get(0), key, pizzaBill(g, pizza(8, List.of(slices(a, 2), slices(b, 6)), a, b)))))
+                .isEqualTo("IDEMPOTENCY_KEY_REUSED");
+        assertThat(code(postExpense(ali, g.get(0), key, pizzaBill(g, pizza(null, null, a, b)))))
+                .isEqualTo("IDEMPOTENCY_KEY_REUSED");
+        assertThat(countExpenses(g.get(0))).isEqualTo(1);
+    }
 }

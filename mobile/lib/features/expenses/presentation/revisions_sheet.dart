@@ -123,6 +123,10 @@ class _RevisionRow extends StatelessWidget {
             label: payersSpoken(l10n, snapshot, nameOf),
             child: ExcludeSemantics(child: Text(nameOfPayers, style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textSecondary))),
           ),
+          // SA25: who had how many slices of each sliced item in this version.
+          for (final item in snapshot.items ?? const <ItemView>[])
+            if (item.slicesPerUnit != null)
+              Text(slicesHistoryLine(l10n, item, nameOf), style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textSecondary)),
           // SA19: a shares snapshot also lists the billing period and each person's units and days present.
           if (snapshot.splitType == 'SHARES') ...[
             if (periodLineOf(l10n, snapshot.periodFrom, snapshot.periodTo) case final period?)

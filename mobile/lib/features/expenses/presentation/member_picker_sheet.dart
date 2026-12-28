@@ -5,10 +5,12 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/theme/palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
-import 'status_banner.dart';
+import '../application/expense_form_state.dart';
+import 'member_picker_counting.dart';
+import 'member_picker_rows.dart';
 
-/// What the picker returns for an item: the same units for everybody who is chosen (equal), or each person's number of
-/// units (by quantity; the controller turns that into one item per person, A172).
+/// What the picker returns: the people who share equally, each person's units (by quantity; the controller turns that
+/// into one item per person, A172), or each person's slices of one item (A212).
 sealed class MemberPick {
   const MemberPick();
 }
@@ -26,27 +28,40 @@ class PickedUnits extends MemberPick {
   final Map<String, int> units;
 }
 
-/// Search is offered above this many members (SA16, STANDALONE_SPEC 18.5).
-const int kPickerSearchThreshold = 8;
+class PickedSlices extends MemberPick {
+  const PickedSlices(this.slicesPerUnit, this.slices);
 
-/// Members whose name contains [query] (case-insensitive, trimmed); everyone while the query is empty.
-List<MemberDto> filterMembers(List<MemberDto> members, String query) {
-  final q = query.trim().toLowerCase();
-  return q.isEmpty ? members : [for (final m in members) if (m.displayName.toLowerCase().contains(q)) m];
+  final int slicesPerUnit;
+
+  /// Member id to slices (only people with at least one); they add up to [slicesPerUnit] (A213).
+  final Map<String, int> slices;
 }
 
-/// Opens the picker for several members (an item's assignees) and returns the choice, or null when dismissed.
-/// Search above 8 members, an all/none toggle, 48 dp rows and a sticky "Done (n)" button. An item with a quantity above
-/// 1 (and more than one member) also offers "by quantity": each person gets a number of the units, and the units given
-/// must add up to the quantity (counts, never money). [unitPriceMinor] is the typed price, shown as typed.
+/// The item being split: given only when the picker is opened for an item, and then it offers more than "equal" (by
+/// slices for a quantity of 1, by quantity above 1; A219).
+class ItemSplit {
+  const ItemSplit({required this.quantity, this.unitPriceMinor, this.slicesPerUnit, this.slices = const {}});
+
+  final int quantity;
+
+  /// The typed price, shown as typed.
+  final int? unitPriceMinor;
+
+  /// How the item is sliced now (null when it is not).
+  final int? slicesPerUnit;
+  final Map<String, int> slices;
+}
+
+/// Opens the picker for several members and returns the choice, or null when dismissed. Search above 8 members, an
+/// all/none toggle, 48 dp rows and a sticky "Done". With [split] (an item, and more than one member) it also offers the
+/// counting modes. Each mode keeps its own draft while the sheet is open, and only "Done" returns one.
 Future<MemberPick?> showMemberPicker(
   BuildContext context, {
   required String title,
   String? subtitle,
   required List<MemberDto> members,
   required Set<String> selected,
-  int quantity = 1,
-  int? unitPriceMinor,
+  ItemSplit? split,
 }) {
   return showModalBottomSheet<MemberPick>(
     context: context,
@@ -55,7 +70,7 @@ Future<MemberPick?> showMemberPicker(
     constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
     builder: (sheetContext) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
-      child: _MultiPickerSheet(title: title, subtitle: subtitle, members: members, initial: selected, quantity: quantity, unitPriceMinor: unitPriceMinor),
+      child: _MultiPickerSheet(title: title, subtitle: subtitle, members: members, initial: selected, split: split),
     ),
   );
 }
@@ -72,48 +87,83 @@ Future<String?> showSingleMemberPicker(
   return showAppBottomSheet<String>(
     context,
     title: title,
-    child: _PickerBody(members: members, initial: {?selectedId}, multi: false, title: title, trailingFor: trailingFor),
+    child: MemberPickList(members: members, initial: {?selectedId}, multi: false, title: title, trailingFor: trailingFor),
   );
 }
 
+enum _PickMode { equal, quantity, slices }
+
 class _MultiPickerSheet extends StatefulWidget {
-  const _MultiPickerSheet({required this.title, this.subtitle, required this.members, required this.initial, required this.quantity, required this.unitPriceMinor});
+  const _MultiPickerSheet({required this.title, this.subtitle, required this.members, required this.initial, required this.split});
 
   final String title;
   final String? subtitle;
   final List<MemberDto> members;
   final Set<String> initial;
-  final int quantity;
-  final int? unitPriceMinor;
+  final ItemSplit? split;
 
   @override
   State<_MultiPickerSheet> createState() => _MultiPickerSheetState();
 }
 
 class _MultiPickerSheetState extends State<_MultiPickerSheet> {
+  static const Set<int> _presets = {8, 6, 4};
+
+  late final List<_PickMode> _modes = switch (widget.split) {
+    final split? when widget.members.length > 1 => [_PickMode.equal, if (split.quantity > 1) _PickMode.quantity else _PickMode.slices],
+    _ => const [_PickMode.equal],
+  };
+  late _PickMode _mode = widget.split?.slicesPerUnit != null && _modes.contains(_PickMode.slices) ? _PickMode.slices : _PickMode.equal;
+
   late Set<String> _selected = {...widget.initial};
-  bool _byQuantity = false;
   final Map<String, int> _units = {};
+  late final Map<String, int> _slices = {...?widget.split?.slices};
+  late int _size = widget.split?.slicesPerUnit ?? kDefaultSlicesPerUnit;
+  late bool _custom = !_presets.contains(_size);
   String _query = '';
 
-  bool get _canSplitUnits => widget.quantity > 1 && widget.members.length > 1;
-  int get _given => _units.values.fold<int>(0, (sum, n) => sum + n);
+  int get _quantity => widget.split?.quantity ?? 1;
 
-  void _step(String id, int delta) {
-    final next = (_units[id] ?? 0) + delta;
-    if (next < 0 || next > widget.quantity) return;
-    setState(() => next == 0 ? _units.remove(id) : _units[id] = next);
+  static int _sum(Map<String, int> counts) => counts.values.fold<int>(0, (sum, n) => sum + n);
+
+  /// One more or one fewer for a person, never below 0 or past [limit] in all.
+  void _step(Map<String, int> counts, String id, int delta, int limit) {
+    final next = (counts[id] ?? 0) + delta;
+    if (next < 0 || (delta > 0 && _sum(counts) >= limit)) return;
+    setState(() => next == 0 ? counts.remove(id) : counts[id] = next);
   }
+
+  /// A size too small for the slices already given starts over; a bigger one keeps them.
+  void _resize(int size) => setState(() {
+    _size = size;
+    if (_sum(_slices) > size) _slices.clear();
+  });
+
+  String _label(AppLocalizations l10n, _PickMode mode) => switch (mode) {
+    _PickMode.equal => l10n.expenseItzPickerModeEqual,
+    _PickMode.quantity => l10n.expenseItzPickerModeQuantity,
+    _PickMode.slices => l10n.expenseItzPickerModeSlices,
+  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final quantityMode = _byQuantity && _canSplitUnits;
-    final doneEnabled = !quantityMode || (_given == widget.quantity && _units.isNotEmpty);
-    final names = quantityMode
-        ? [for (final m in widget.members) if ((_units[m.id] ?? 0) > 0) '${m.displayName} ×${ltrIsolate('${_units[m.id]}')}']
-        : [for (final m in widget.members) if (_selected.contains(m.id)) m.displayName];
-    final count = quantityMode ? _units.length : _selected.length;
+    final given = _sum(_mode == _PickMode.slices ? _slices : _units);
+    final names = switch (_mode) {
+      _PickMode.equal => [for (final m in widget.members) if (_selected.contains(m.id)) m.displayName],
+      _PickMode.quantity => [for (final m in widget.members) if ((_units[m.id] ?? 0) > 0) '${m.displayName} ×${ltrIsolate('${_units[m.id]}')}'],
+      _PickMode.slices => const <String>[], // the drawing and the rows show it
+    };
+    final (doneLabel, doneEnabled) = switch (_mode) {
+      _PickMode.equal => (l10n.expenseItzPickerDone('${_selected.length}'), true),
+      _PickMode.quantity => (l10n.expenseItzPickerDone('${_units.length}'), given == _quantity),
+      _PickMode.slices => (l10n.expenseItzPickerDone(l10n.expenseItzSlicesCount(given)), given == _size),
+    };
+    MemberPick answer() => switch (_mode) {
+      _PickMode.equal => PickedEqual(_selected),
+      _PickMode.quantity => PickedUnits({..._units}),
+      _PickMode.slices => PickedSlices(_size, {..._slices}),
+    };
     return AppBottomSheet(
       title: widget.title,
       subtitle: widget.subtitle,
@@ -126,308 +176,69 @@ class _MultiPickerSheetState extends State<_MultiPickerSheet> {
               padding: const EdgeInsets.only(bottom: QesmaSpacing.sm),
               child: Semantics(
                 liveRegion: true,
-                child: Text('${l10n.expenseItzPickerCount('$count', '${widget.members.length}')} · ${names.join(l10n.expenseListSeparator)}', maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.textSecondary)),
+                child: Text(
+                  '${l10n.expenseItzPickerCount('${names.length}', '${widget.members.length}')} · ${names.join(l10n.expenseListSeparator)}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.textSecondary),
+                ),
               ),
             ),
-          AppButton(
-        label: l10n.expenseItzPickerDone('${quantityMode ? _units.length : _selected.length}'),
-        icon: Icons.check,
-        onPressed: doneEnabled ? () => Navigator.of(context).pop(quantityMode ? PickedUnits(Map<String, int>.of(_units)) : PickedEqual(_selected)) : null,
-          ),
+          AppButton(label: doneLabel, icon: Icons.check, onPressed: doneEnabled ? () => Navigator.of(context).pop(answer()) : null),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_canSplitUnits) ...[
+          if (_modes.length > 1) ...[
             Semantics(
               container: true,
-              label: l10n.expenseItzModeLabel,
-              child: SegmentedButton<bool>(
+              label: l10n.expenseItzPickerModeSpoken,
+              child: SegmentedButton<_PickMode>(
                 showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: false, label: Text(l10n.expenseItzPickerModeEqual)),
-                  ButtonSegment(value: true, label: Text(l10n.expenseItzPickerModeQuantity)),
-                ],
-                selected: {_byQuantity},
-                onSelectionChanged: (value) => setState(() => _byQuantity = value.first),
+                segments: [for (final mode in _modes) ButtonSegment(value: mode, label: Text(_label(l10n, mode)))],
+                selected: {_mode},
+                onSelectionChanged: (value) => setState(() {
+                  _mode = value.first;
+                  _query = '';
+                }),
                 style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, kMinTouch))),
               ),
             ),
             const SizedBox(height: QesmaSpacing.md),
           ],
-          if (quantityMode)
-            _QuantityBody(
-              quantity: widget.quantity,
-              unitPriceMinor: widget.unitPriceMinor,
+          switch (_mode) {
+            _PickMode.equal => MemberPickList(members: widget.members, initial: _selected, multi: true, title: widget.title, onChanged: (value) => setState(() => _selected = value)),
+            _PickMode.quantity => QuantityBody(
+              quantity: _quantity,
+              unitPriceMinor: widget.split?.unitPriceMinor,
               members: widget.members,
               units: _units,
+              given: given,
               query: _query,
               onQuery: (value) => setState(() => _query = value),
-              onStep: _step,
+              onStep: (id, delta) => _step(_units, id, delta, _quantity),
               onClear: () => setState(_units.clear),
-            )
-          else
-            _PickerBody(members: widget.members, initial: _selected, multi: true, title: widget.title, onChanged: (value) => setState(() => _selected = value)),
-        ],
-      ),
-    );
-  }
-}
-
-/// "By quantity": how many of the units are given out (a count, status with icon and words), the typed line, a row with
-/// a stepper per person, and who got what. Nothing here is money arithmetic: the quantity line is shown as typed.
-class _QuantityBody extends StatelessWidget {
-  const _QuantityBody({
-    required this.quantity,
-    required this.unitPriceMinor,
-    required this.members,
-    required this.units,
-    required this.query,
-    required this.onQuery,
-    required this.onStep,
-    required this.onClear,
-  });
-
-  final int quantity;
-  final int? unitPriceMinor;
-  final List<MemberDto> members;
-  final Map<String, int> units;
-  final String query;
-  final ValueChanged<String> onQuery;
-  final void Function(String id, int delta) onStep;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final given = units.values.fold<int>(0, (sum, n) => sum + n);
-    final left = quantity - given;
-    final (icon, text, tone) = left == 0
-        ? (Icons.check_circle_outline, l10n.expenseItzSplitMatches, BannerTone.success)
-        : left > 0
-            ? (Icons.warning_amber_rounded, l10n.expenseItzPickerDistributed('$given', '$quantity'), BannerTone.warning)
-            : (Icons.error_outline, l10n.expenseItzSplitOver('${-left}'), BannerTone.error);
-    final shown = filterMembers(members, query);
-    final who = [for (final m in members) if ((units[m.id] ?? 0) > 0) '${m.displayName} ×${ltrIsolate('${units[m.id]}')}'];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        StatusBanner(icon: icon, text: text, tone: tone),
-        const SizedBox(height: QesmaSpacing.sm),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                unitPriceMinor == null ? '${l10n.expenseItzQuantityLabel} ${ltrIsolate('$quantity')}' : l10n.expenseItzPickerQtyLine(ltrIsolate('$quantity'), moneyDisplay(l10n, unitPriceMinor!)),
-                style: theme.textTheme.bodyMedium?.copyWith(color: context.colors.textSecondary),
-              ),
             ),
-            TextButton(onPressed: units.isEmpty ? null : onClear, child: Text(l10n.expenseItzPickerClearAll)),
-          ],
-        ),
-        if (members.length > kPickerSearchThreshold) ...[
-          MemberSearchField(onChanged: onQuery),
-          const SizedBox(height: QesmaSpacing.sm),
-        ],
-        for (final member in shown) _UnitRow(member: member, units: units[member.id] ?? 0, onStep: (d) => onStep(member.id, d)),
-        if (who.isNotEmpty) ...[
-          const SizedBox(height: QesmaSpacing.sm),
-          Semantics(liveRegion: true, child: Text(who.join(l10n.expenseListSeparator), style: theme.textTheme.bodyMedium)),
-          const SizedBox(height: QesmaSpacing.xs),
-          Text(l10n.expenseItzSplitHint(l10n.expenseItzSplitUnits, '$quantity'), style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textSecondary)),
-        ],
-      ],
-    );
-  }
-}
-
-class _UnitRow extends StatelessWidget {
-  const _UnitRow({required this.member, required this.units, required this.onStep});
-
-  final MemberDto member;
-  final int units;
-  final ValueChanged<int> onStep;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Semantics(
-      container: true,
-      label: l10n.expenseItzSplitPersonSpoken(member.displayName, '$units'),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: kMinTouch),
-        child: Row(
-          children: [
-            ExcludeSemantics(child: MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 36)),
-            const SizedBox(width: QesmaSpacing.sm + 4),
-            Expanded(child: ExcludeSemantics(child: Text(member.displayName, style: theme.textTheme.titleMedium))),
-            IconButton(icon: const Icon(Icons.remove_circle_outline), tooltip: l10n.expenseItzQuantityMinus, onPressed: units > 0 ? () => onStep(-1) : null),
-            ExcludeSemantics(child: SizedBox(width: 28, child: Center(child: Text(ltrIsolate('$units'), style: theme.textTheme.titleMedium)))),
-            IconButton(icon: const Icon(Icons.add_circle_outline), tooltip: l10n.expenseItzQuantityPlus, onPressed: () => onStep(1)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Search, all/none and the 48 dp rows.
-class _PickerBody extends StatefulWidget {
-  const _PickerBody({required this.members, required this.initial, required this.multi, required this.title, this.onChanged, this.trailingFor});
-
-  final List<MemberDto> members;
-  final Set<String> initial;
-  final bool multi;
-  final String title;
-  final ValueChanged<Set<String>>? onChanged;
-  final Widget? Function(String memberId)? trailingFor;
-
-  @override
-  State<_PickerBody> createState() => _PickerBodyState();
-}
-
-class _PickerBodyState extends State<_PickerBody> {
-  late Set<String> _selected = {...widget.initial};
-  String _query = '';
-
-  void _set(Set<String> value) {
-    setState(() => _selected = value);
-    widget.onChanged?.call(value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final shown = filterMembers(widget.members, _query);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.members.length > kPickerSearchThreshold) ...[
-          MemberSearchField(onChanged: (value) => setState(() => _query = value)),
-          const SizedBox(height: QesmaSpacing.sm),
-        ],
-        if (widget.multi) ...[
-          Wrap(
-            spacing: QesmaSpacing.sm,
-            runSpacing: QesmaSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              AppChoiceChip(
-                label: l10n.expenseItzPickerAll,
-                selected: _selected.length == widget.members.length,
-                onSelected: (_) => _set({for (final m in widget.members) m.id}),
-              ),
-              AppChoiceChip(label: l10n.expenseItzPickerNone, selected: false, onSelected: (_) => _set(<String>{})),
-              Semantics(
-                liveRegion: true,
-                child: Text(l10n.expenseItzPickerCount('${_selected.length}', '${widget.members.length}'), style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textSecondary)),
-              ),
-            ],
-          ),
-          const SizedBox(height: QesmaSpacing.sm),
-        ],
-        if (shown.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(QesmaSpacing.md),
-            child: Text(l10n.expenseItzPickerNoResults, style: theme.textTheme.bodyMedium?.copyWith(color: context.colors.textSecondary)),
-          ),
-        for (final member in shown)
-          MemberPickRow(
-            member: member,
-            selected: _selected.contains(member.id),
-            multi: widget.multi,
-            trailing: widget.trailingFor?.call(member.id),
-            onTap: () {
-              if (!widget.multi) {
-                Navigator.of(context).pop(member.id);
-                return;
-              }
-              final next = {..._selected};
-              if (!next.add(member.id)) next.remove(member.id);
-              _set(next);
-            },
-          ),
-      ],
-    );
-  }
-}
-
-/// The search box shown above [kPickerSearchThreshold] members (picker and paid-by sheet).
-class MemberSearchField extends StatelessWidget {
-  const MemberSearchField({super.key, required this.onChanged});
-
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Semantics(
-      textField: true,
-      label: l10n.expenseItzPickerSearch,
-      child: TextField(
-        onChanged: onChanged,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: l10n.expenseItzPickerSearch,
-          prefixIcon: const ExcludeSemantics(child: Icon(Icons.search)),
-        ),
-      ),
-    );
-  }
-}
-
-/// One member row: avatar, name, a check (box when [multi], tick when single) and an optional trailing widget. 48 dp.
-class MemberPickRow extends StatelessWidget {
-  const MemberPickRow({super.key, required this.member, required this.selected, required this.multi, required this.onTap, this.trailing});
-
-  final MemberDto member;
-  final bool selected;
-  final bool multi;
-  final VoidCallback onTap;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Semantics(
-      container: true,
-      checked: multi ? selected : null,
-      selected: multi ? null : selected,
-      inMutuallyExclusiveGroup: !multi,
-      button: !multi,
-      label: member.isYou ? '${member.displayName} ${l10n.membersYouTag}' : member.displayName,
-      onTap: onTap,
-      child: ExcludeSemantics(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(QesmaRadii.control),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: kMinTouch),
-            child: Row(
-              children: [
-                if (multi) Checkbox(value: selected, onChanged: (_) => onTap()) else SizedBox(width: kMinTouch, child: selected ? Icon(Icons.check, color: context.colors.primary) : null),
-                MemberAvatar(memberId: member.id, name: member.displayName, avatarKey: member.avatarKey, size: 36),
-                const SizedBox(width: QesmaSpacing.sm + 4),
-                Expanded(
-                  child: Wrap(
-                    spacing: QesmaSpacing.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(member.displayName, style: theme.textTheme.titleMedium),
-                      if (member.isYou) AppTag(label: l10n.membersYouTag, tone: AppTagTone.primary),
-                    ],
-                  ),
-                ),
-                ?trailing,
-              ],
+            _PickMode.slices => SlicesBody(
+              size: _size,
+              custom: _custom,
+              members: widget.members,
+              slices: _slices,
+              given: given,
+              query: _query,
+              onPreset: (size) {
+                _custom = false;
+                _resize(size);
+              },
+              onCustom: () => setState(() => _custom = true),
+              onCustomSize: _resize,
+              onQuery: (value) => setState(() => _query = value),
+              onStep: (id, delta) => _step(_slices, id, delta, _size),
+              onClear: () => setState(_slices.clear),
             ),
-          ),
-        ),
+          },
+        ],
       ),
     );
   }

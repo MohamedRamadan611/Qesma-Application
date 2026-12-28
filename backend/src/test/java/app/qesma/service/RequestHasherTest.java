@@ -213,6 +213,26 @@ class RequestHasherTest {
         assertThat(hashes).hasSize(5);
     }
 
+    // ---- BSA5 (A212): slices are hashed only when present; aPreBsa2ItemizedRequestKeepsItsHash covers the absent case
+
+    private String slicedHash(int size, ExpenseCommand.AssigneeSlicesInput... slices) {
+        return h(ExpenseValidator.validate(legacyCommand(List.of(
+                new ExpenseCommand.ItemInput("Pizza", 200L, null, null, List.of(A, B), size, List.of(slices))))));
+    }
+
+    @Test
+    void sliceOrderDoesNotChangeTheHashButSizeCountsAndSlicingDo() {
+        ExpenseCommand.AssigneeSlicesInput a3 = new ExpenseCommand.AssigneeSlicesInput(A, 3);
+        ExpenseCommand.AssigneeSlicesInput b5 = new ExpenseCommand.AssigneeSlicesInput(B, 5);
+        String base = slicedHash(8, a3, b5);
+        assertThat(slicedHash(8, b5, a3)).isEqualTo(base);
+        assertThat(java.util.Set.of(base,
+                slicedHash(8, new ExpenseCommand.AssigneeSlicesInput(A, 5), new ExpenseCommand.AssigneeSlicesInput(B, 3)),
+                slicedHash(4, new ExpenseCommand.AssigneeSlicesInput(A, 2), new ExpenseCommand.AssigneeSlicesInput(B, 2)),
+                h(ExpenseValidator.validate(legacyCommand(List.of(
+                        new ExpenseCommand.ItemInput("Pizza", 200L, List.of(A, B)))))))).hasSize(4);
+    }
+
     @Test
     void amountsAreNotConfusedAcrossMembers() {
         // swapping which member holds which amount is a different request even though the multiset is equal

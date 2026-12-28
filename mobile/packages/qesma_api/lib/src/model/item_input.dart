@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:qesma_api/src/model/assignee_slices_input.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -14,8 +15,10 @@ part 'item_input.g.dart';
 /// Properties:
 /// * [amountMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
 /// * [assigneeMemberIds] 
+/// * [assigneeSlices] 
 /// * [name] 
 /// * [quantity] 
+/// * [slicesPerUnit] 
 /// * [unitAmountMinor] - Integer minor units (piasters: 1 EGP = 100). Never a decimal.
 @BuiltValue()
 abstract class ItemInput implements Built<ItemInput, ItemInputBuilder> {
@@ -26,11 +29,17 @@ abstract class ItemInput implements Built<ItemInput, ItemInputBuilder> {
   @BuiltValueField(wireName: r'assigneeMemberIds')
   BuiltList<String> get assigneeMemberIds;
 
+  @BuiltValueField(wireName: r'assigneeSlices')
+  BuiltList<AssigneeSlicesInput>? get assigneeSlices;
+
   @BuiltValueField(wireName: r'name')
   String get name;
 
   @BuiltValueField(wireName: r'quantity')
   int? get quantity;
+
+  @BuiltValueField(wireName: r'slicesPerUnit')
+  int? get slicesPerUnit;
 
   /// Integer minor units (piasters: 1 EGP = 100). Never a decimal.
   @BuiltValueField(wireName: r'unitAmountMinor')
@@ -71,6 +80,13 @@ class _$ItemInputSerializer implements PrimitiveSerializer<ItemInput> {
       object.assigneeMemberIds,
       specifiedType: const FullType(BuiltList, [FullType(String)]),
     );
+    if (object.assigneeSlices != null) {
+      yield r'assigneeSlices';
+      yield serializers.serialize(
+        object.assigneeSlices,
+        specifiedType: const FullType(BuiltList, [FullType(AssigneeSlicesInput)]),
+      );
+    }
     yield r'name';
     yield serializers.serialize(
       object.name,
@@ -80,6 +96,13 @@ class _$ItemInputSerializer implements PrimitiveSerializer<ItemInput> {
       yield r'quantity';
       yield serializers.serialize(
         object.quantity,
+        specifiedType: const FullType(int),
+      );
+    }
+    if (object.slicesPerUnit != null) {
+      yield r'slicesPerUnit';
+      yield serializers.serialize(
+        object.slicesPerUnit,
         specifiedType: const FullType(int),
       );
     }
@@ -127,6 +150,13 @@ class _$ItemInputSerializer implements PrimitiveSerializer<ItemInput> {
           ) as BuiltList<String>;
           result.assigneeMemberIds.replace(valueDes);
           break;
+        case r'assigneeSlices':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(AssigneeSlicesInput)]),
+          ) as BuiltList<AssigneeSlicesInput>;
+          result.assigneeSlices.replace(valueDes);
+          break;
         case r'name':
           final valueDes = serializers.deserialize(
             value,
@@ -140,6 +170,13 @@ class _$ItemInputSerializer implements PrimitiveSerializer<ItemInput> {
             specifiedType: const FullType(int),
           ) as int;
           result.quantity = valueDes;
+          break;
+        case r'slicesPerUnit':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.slicesPerUnit = valueDes;
           break;
         case r'unitAmountMinor':
           final valueDes = serializers.deserialize(

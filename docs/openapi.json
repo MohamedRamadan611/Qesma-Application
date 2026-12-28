@@ -47,6 +47,34 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "AssigneeSlicesInput" : {
+        "properties" : {
+          "memberId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "slices" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "memberId", "slices" ],
+        "type" : "object"
+      },
+      "AssigneeSlicesView" : {
+        "properties" : {
+          "memberId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "slices" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "memberId", "slices" ],
+        "type" : "object"
+      },
       "AuthResponse" : {
         "properties" : {
           "accessToken" : {
@@ -787,10 +815,20 @@
             },
             "type" : "array"
           },
+          "assigneeSlices" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AssigneeSlicesInput"
+            },
+            "type" : "array"
+          },
           "name" : {
             "type" : "string"
           },
           "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "slicesPerUnit" : {
             "format" : "int32",
             "type" : "integer"
           },
@@ -817,6 +855,13 @@
             },
             "type" : "array"
           },
+          "assigneeSlices" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AssigneeSlicesView"
+            },
+            "nullable" : true,
+            "type" : "array"
+          },
           "id" : {
             "format" : "uuid",
             "type" : "string"
@@ -826,6 +871,11 @@
           },
           "quantity" : {
             "format" : "int32",
+            "type" : "integer"
+          },
+          "slicesPerUnit" : {
+            "format" : "int32",
+            "nullable" : true,
             "type" : "integer"
           },
           "unitAmountMinor" : {

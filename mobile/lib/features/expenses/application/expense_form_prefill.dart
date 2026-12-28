@@ -78,6 +78,23 @@ SharesDraft _sharesFrom(ExpenseView expense, List<String> memberIds) {
   );
 }
 
+/// A sliced item opens with its size and counts. The contract also allows slices on a quantity above 1, which this app
+/// never offers (A219): such an item opens with nobody chosen, so the user splits it again instead of the app changing
+/// what people owe.
+ItemDraft _itemFrom(String id, ItemView item) {
+  final size = item.slicesPerUnit;
+  final draft = ItemDraft(
+    id: id,
+    name: item.name,
+    amountText: Money.formatPlain(item.unitAmountMinor),
+    quantity: item.quantity,
+    assigneeIds: size == null ? item.assigneeMemberIds.toSet() : const {},
+    touched: true,
+  );
+  if (size == null || item.quantity != 1) return draft;
+  return draft.withSlices(size, {for (final s in item.assigneeSlices ?? const <AssigneeSlicesView>[]) s.memberId: s.slices});
+}
+
 ItemizedDraft _itemizedFrom(ExpenseView expense, Charges? charges) {
   final discount = charges?.discount;
   final service = charges?.service;
@@ -88,17 +105,7 @@ ItemizedDraft _itemizedFrom(ExpenseView expense, Charges? charges) {
   // A charge saved with a rate opens as a percentage; one saved as an amount opens as an amount (A171, A173).
   ChargeMode modeOf(bool on, int? bps) => on && bps == null ? ChargeMode.amount : ChargeMode.percent;
   return ItemizedDraft(
-    items: [
-      for (var i = 0; i < items.length; i++)
-        ItemDraft(
-          id: 'saved-$i',
-          name: items[i].name,
-          amountText: Money.formatPlain(items[i].unitAmountMinor),
-          quantity: items[i].quantity,
-          assigneeIds: items[i].assigneeMemberIds.toSet(),
-          touched: true,
-        ),
-    ],
+    items: [for (var i = 0; i < items.length; i++) _itemFrom('saved-$i', items[i])],
     discountOn: discount != null,
     discountMode: modeOf(discount != null, discount?.bps),
     discountPercentText: discount?.bps == null ? '' : Bps.format(discount!.bps!),

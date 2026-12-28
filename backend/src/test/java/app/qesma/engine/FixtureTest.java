@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import app.qesma.engine.BalanceCalculator.ExpenseLedgerEntry;
 import app.qesma.engine.BalanceCalculator.SettlementEntry;
+import app.qesma.engine.ItemizedCalculator.AssigneeSlices;
 import app.qesma.engine.ItemizedCalculator.ChargeSpec;
 import app.qesma.engine.ItemizedCalculator.Item;
 import app.qesma.engine.ItemizedCalculator.ItemizedInput;
@@ -28,7 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 /**
- * Runs every shared vector in /fixtures/engine (spec section 10, V1-V8; STANDALONE_SPEC 18.6, V9-V16). Format:
+ * Runs every shared vector in /fixtures/engine (spec section 10, V1-V8; STANDALONE_SPEC 18.6, 19.2 and 23.4, V9-V33). Format:
  * { name, input: { members, expenses[], settlements[] }, expected: { expenses[], nets, transfers } }.
  * Only the keys present under "expected" are asserted, so a future Dart engine can reuse the files.
  */
@@ -43,8 +44,8 @@ class FixtureTest {
         try (Stream<Path> s = Files.list(DIR)) {
             names = s.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".json")).toList();
         }
-        assertThat(names).hasSizeGreaterThanOrEqualTo(28);
-        for (int v = 1; v <= 28; v++) {
+        assertThat(names).hasSizeGreaterThanOrEqualTo(33);
+        for (int v = 1; v <= 33; v++) {
             String prefix = "V" + v + "-";
             assertThat(names).as("vector %s", prefix).anyMatch(n -> n.startsWith(prefix));
         }
@@ -195,7 +196,8 @@ class FixtureTest {
             List<String> assignees = new ArrayList<>();
             it.get("assigneeMemberIds").forEach(a -> assignees.add(a.asText()));
             items.add(Item.of(it.get("name").asText(), longOrNull(it, "amountMinor"),
-                    longOrNull(it, "unitAmountMinor"), intOrNull(it, "quantity"), assignees));
+                    longOrNull(it, "unitAmountMinor"), intOrNull(it, "quantity"), assignees, intOrNull(it, "slicesPerUnit"),
+                    assigneeSlices(it)));
         }
         ChargeSpec service = null;
         if (e.hasNonNull("serviceBps")) {
@@ -211,6 +213,17 @@ class FixtureTest {
         ChargeSpec discount = e.hasNonNull("discount") ? charge(e.get("discount")) : null;
         return new ItemizedInput(members, items, discount, service, tax, e.path("adjustmentMinor").asLong(0),
                 e.path("deliveryMinor").asLong(0));
+    }
+
+    /** Slices per assignee (STANDALONE_SPEC 23, V29-V33); null when the key is absent. */
+    private static List<AssigneeSlices> assigneeSlices(JsonNode item) {
+        if (!item.has("assigneeSlices")) {
+            return null;
+        }
+        List<AssigneeSlices> slices = new ArrayList<>();
+        item.get("assigneeSlices").forEach(s -> slices.add(
+                new AssigneeSlices(s.get("memberId").asText(), s.get("slices").asInt())));
+        return slices;
     }
 
     /** SHARES participants (STANDALONE_SPEC 19, V21-V28); the sortOrder comes from {@code members}. */

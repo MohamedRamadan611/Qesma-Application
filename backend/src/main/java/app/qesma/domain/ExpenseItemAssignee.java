@@ -27,15 +27,20 @@ public class ExpenseItemAssignee implements Persistable<ExpenseItemAssignee.Key>
     @Column(name = "member_id", nullable = false, updatable = false)
     private UUID memberId;
 
+    /** Set exactly on the assignees of a sliced item (A212, V25); null = an equal part. */
+    @Column(name = "slices", updatable = false)
+    private Integer slices;
+
     @Transient
     private boolean isNew = true;
 
     protected ExpenseItemAssignee() {
     }
 
-    public ExpenseItemAssignee(UUID itemId, UUID memberId) {
+    public ExpenseItemAssignee(UUID itemId, UUID memberId, Integer slices) {
         this.itemId = itemId;
         this.memberId = memberId;
+        this.slices = slices;
     }
 
     @Override
@@ -60,6 +65,10 @@ public class ExpenseItemAssignee implements Persistable<ExpenseItemAssignee.Key>
 
     public UUID getMemberId() {
         return memberId;
+    }
+
+    public Integer getSlices() {
+        return slices;
     }
 
     /** Composite primary key (item_id, member_id). */

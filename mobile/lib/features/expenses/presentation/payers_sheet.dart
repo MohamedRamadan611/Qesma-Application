@@ -11,7 +11,7 @@ import '../application/expense_command_builder.dart';
 import '../application/expense_form_controller.dart';
 import '../application/expense_form_state.dart';
 import '../application/expense_preview_controller.dart';
-import 'member_picker_sheet.dart';
+import 'member_picker_rows.dart';
 import 'status_banner.dart';
 import '../../../core/theme/palette.dart';
 

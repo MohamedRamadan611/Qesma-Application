@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -17,6 +18,9 @@ public final class ItemizedCalculator {
     /** Item quantity bounds (A172). */
     public static final int MIN_QUANTITY = 1;
     public static final int MAX_QUANTITY = 999;
+    /** Slices per unit bounds (A214). */
+    public static final int MIN_SLICES_PER_UNIT = 2;
+    public static final int MAX_SLICES_PER_UNIT = 16;
     /** A discount percentage is 0.01% .. 99.99% (A171): 100% would make the bill free. */
     public static final int MAX_DISCOUNT_BPS = Bps.MAX_BPS - 1;
 
@@ -81,8 +85,21 @@ public final class ItemizedCalculator {
         }
     }
 
-    /** One bill line: {@code quantity x unitAmountMinor}, split equally among its assignees (A172). */
-    public record Item(String name, int quantity, long unitAmountMinor, List<String> assigneeMemberIds) {
+    /** How many slices of a sliced item one assignee had (A212). */
+    public record AssigneeSlices(String memberId, int slices) {
+    }
+
+    /**
+     * One bill line: {@code quantity x unitAmountMinor}, split among its assignees (A172): equally, or by slices when
+     * {@code slicesPerUnit} and {@code assigneeSlices} are set (A212, STANDALONE_SPEC 23); both null = equal.
+     */
+    public record Item(String name, int quantity, long unitAmountMinor, List<String> assigneeMemberIds,
+                       Integer slicesPerUnit, List<AssigneeSlices> assigneeSlices) {
+
+        /** A line split equally. */
+        public Item(String name, int quantity, long unitAmountMinor, List<String> assigneeMemberIds) {
+            this(name, quantity, unitAmountMinor, assigneeMemberIds, null, null);
+        }
 
         /** A legacy line given by its amount: quantity 1. */
         public Item(String name, long amountMinor, List<String> assigneeMemberIds) {
@@ -96,6 +113,13 @@ public final class ItemizedCalculator {
          */
         public static Item of(String name, Long amountMinor, Long unitAmountMinor, Integer quantity,
                               List<String> assigneeMemberIds) {
+            return of(name, amountMinor, unitAmountMinor, quantity, assigneeMemberIds, null, null);
+        }
+
+        /** The same shape rule with the optional slices, which {@link #slicesByMember} checks. */
+        public static Item of(String name, Long amountMinor, Long unitAmountMinor, Integer quantity,
+                              List<String> assigneeMemberIds, Integer slicesPerUnit,
+                              List<AssigneeSlices> assigneeSlices) {
             if (amountMinor != null && unitAmountMinor != null) {
                 throw EngineException.invalid("An item has either amountMinor or unitAmountMinor, not both");
             }
@@ -103,12 +127,50 @@ public final class ItemizedCalculator {
                 if (quantity != null) {
                     throw EngineException.invalid("quantity goes with unitAmountMinor, not with amountMinor");
                 }
-                return new Item(name, 1, amountMinor, assigneeMemberIds);
+                return new Item(name, 1, amountMinor, assigneeMemberIds, slicesPerUnit, assigneeSlices);
             }
             if (unitAmountMinor == null) {
                 throw EngineException.invalid("An item needs amountMinor or unitAmountMinor");
             }
-            return new Item(name, quantity == null ? 1 : quantity, unitAmountMinor, assigneeMemberIds);
+            return new Item(name, quantity == null ? 1 : quantity, unitAmountMinor, assigneeMemberIds, slicesPerUnit,
+                    assigneeSlices);
+        }
+
+        /**
+         * The slice rules (STANDALONE_SPEC 23.1, A213, A214): size and counts together or not at all, size 2..16, every
+         * count at least 1, exactly the assignees and each once, and all {@code slicesPerUnit x quantity} slices given.
+         *
+         * @return the slices by member id, or null when the item is not sliced
+         */
+        public Map<String, Integer> slicesByMember() {
+            if (slicesPerUnit == null && assigneeSlices == null) {
+                return null;
+            }
+            if (slicesPerUnit == null || assigneeSlices == null) {
+                throw EngineException.invalid("slicesPerUnit and assigneeSlices must both be set or both be absent");
+            }
+            if (slicesPerUnit < MIN_SLICES_PER_UNIT || slicesPerUnit > MAX_SLICES_PER_UNIT) {
+                throw EngineException.invalid("slicesPerUnit must be between " + MIN_SLICES_PER_UNIT + " and "
+                        + MAX_SLICES_PER_UNIT);
+            }
+            Map<String, Integer> byMember = new LinkedHashMap<>();
+            long given = 0;
+            for (AssigneeSlices s : assigneeSlices) {
+                if (s.slices() < 1) {
+                    throw EngineException.invalid("Every slices count must be at least 1");
+                }
+                if (byMember.put(s.memberId(), s.slices()) != null) {
+                    throw EngineException.invalid("Duplicate member in assigneeSlices");
+                }
+                given = Exact.add(given, s.slices());
+            }
+            if (assigneeMemberIds == null || !byMember.keySet().equals(new HashSet<>(assigneeMemberIds))) {
+                throw EngineException.invalid("assigneeSlices must name exactly the members of assigneeMemberIds");
+            }
+            if (given != Exact.multiply(slicesPerUnit, quantity)) {
+                throw EngineException.invalid("The slices must add up to slicesPerUnit x quantity");
+            }
+            return byMember;
         }
 
         /** The line amount, computed exactly; overflow is a {@code VALIDATION_ERROR} (A13). */
@@ -210,12 +272,13 @@ public final class ItemizedCalculator {
             throw EngineException.invalid("deliveryMinor must be between 0 and " + Limits.MAX_AMOUNT_MINOR);
         }
 
-        // Step 1: item shares, equal LRM among each item's assignees.
+        // Step 1: item shares, LRM among each item's assignees: weight 1 each, or their slices (A212).
         long[] itemsMinor = new long[n];
         boolean[] hasItem = new boolean[n];
         long subtotal = 0;
         for (Item item : in.items()) {
             long line = lineAmount(item);
+            Map<String, Integer> slices = item.slicesByMember();
             List<String> ids = item.assigneeMemberIds();
             if (ids == null || ids.isEmpty()) {
                 throw EngineException.invalid("Every item needs at least one assignee");
@@ -237,7 +300,7 @@ public final class ItemizedCalculator {
             long[] weights = new long[idx.size()];
             int[] order = new int[idx.size()];
             for (int k = 0; k < idx.size(); k++) {
-                weights[k] = 1;
+                weights[k] = slices == null ? 1 : slices.get(roster.get(idx.get(k)).id());
                 order[k] = sortOrders[idx.get(k)];
             }
             long[] shares = Lrm.allocate(line, weights, order);

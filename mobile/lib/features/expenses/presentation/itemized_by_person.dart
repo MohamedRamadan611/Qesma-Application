@@ -9,6 +9,7 @@ import '../../../core/widgets/widgets.dart';
 import '../application/expense_form_controller.dart';
 import '../application/expense_form_state.dart';
 import 'expense_ui.dart';
+import 'item_split_picker.dart';
 import 'itemized_items_card.dart' show LabeledStepper;
 
 /// "By person" (the redesign): one card per member who has items, with their items, "copy an existing item" chips for
@@ -58,12 +59,13 @@ class ByPersonView extends ConsumerWidget {
     final String? open = personId == null ? (withItems.firstOrNull ?? members.first).id : (members.any((m) => m.id == personId) ? personId : null);
     final nobody = [
       for (var i = 0; i < items.length; i++)
-        if (items[i].assigneesAmong(memberIds).isEmpty) (i, items[i]),
+        if (!items[i].peopleValid(memberIds)) (i, items[i]),
     ];
 
     Widget card(MemberDto m) => _PersonCard(
       key: ValueKey('person-${m.id}'),
       member: m,
+      members: members,
       items: items,
       owedMinor: _owed(m.id),
       open: m.id == open,
@@ -88,7 +90,9 @@ class ByPersonView extends ConsumerWidget {
                   const SizedBox(width: QesmaSpacing.xs),
                   Expanded(
                     child: Text(
-                      l10n.expenseItzPersonUnassigned(item.trimmedName.isEmpty ? l10n.expenseItemizedItemHeading('${index + 1}') : item.trimmedName),
+                      (item.assigneesAmong(memberIds).isEmpty ? l10n.expenseItzPersonUnassigned : l10n.expenseItzIssueItemSlices)(
+                        item.trimmedName.isEmpty ? l10n.expenseItemizedItemHeading('${index + 1}') : item.trimmedName,
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(color: context.colors.error),
                     ),
                   ),
@@ -165,6 +169,7 @@ class _PersonCard extends StatelessWidget {
   const _PersonCard({
     super.key,
     required this.member,
+    required this.members,
     required this.items,
     required this.owedMinor,
     required this.open,
@@ -173,6 +178,7 @@ class _PersonCard extends StatelessWidget {
   });
 
   final MemberDto member;
+  final List<MemberDto> members;
   final List<ItemDraft> items;
   final int? owedMinor;
   final bool open;
@@ -264,6 +270,7 @@ class _PersonCard extends StatelessWidget {
                       heading: headingOf(index, item),
                       removeTooltip: l10n.expenseItzPersonRemoveItem(headingOf(index, item), member.displayName),
                       controller: controller,
+                      members: members,
                       personId: member.id,
                     ),
                     const SizedBox(height: QesmaSpacing.sm),
@@ -284,7 +291,10 @@ class _PersonCard extends StatelessWidget {
                             child: AppChoiceChip(
                               label: item.amountMinor == null ? headingOf(index, item) : '${headingOf(index, item)} · ${plainAmount(item.amountMinor!)}',
                               selected: false,
-                              onSelected: (_) => controller.toggleAssigneeForPerson(member.id, item.id),
+                              // A sliced item needs a number of slices, which a tick does not have.
+                              onSelected: (_) => item.sliced
+                                  ? pickItemPeople(context, item: item, heading: headingOf(index, item), members: members, controller: controller)
+                                  : controller.toggleAssigneeForPerson(member.id, item.id),
                             ),
                           ),
                       ],
@@ -438,6 +448,7 @@ class _PersonItemFields extends StatefulWidget {
     required this.heading,
     required this.removeTooltip,
     required this.controller,
+    required this.members,
     required this.personId,
   });
 
@@ -445,6 +456,7 @@ class _PersonItemFields extends StatefulWidget {
   final String heading;
   final String removeTooltip;
   final ExpenseFormController controller;
+  final List<MemberDto> members;
   final String personId;
 
   @override
@@ -462,6 +474,21 @@ class _PersonItemFieldsState extends State<_PersonItemFields> {
     super.dispose();
   }
 
+  /// A sliced item is changed in the picker, applied only by its "Done": a tick has no slice count, and a new quantity
+  /// ends the slices (the item would otherwise vanish from this card in the middle of a tap).
+  void _pick({int? quantity, String? without}) => pickItemPeople(
+    context,
+    item: widget.item,
+    heading: widget.heading,
+    members: widget.members,
+    controller: widget.controller,
+    quantity: quantity,
+    without: without,
+  );
+
+  void _step(int delta) =>
+      widget.item.sliced ? _pick(quantity: widget.item.quantity + delta) : widget.controller.stepItemQuantity(widget.item.id, delta);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -478,7 +505,7 @@ class _PersonItemFieldsState extends State<_PersonItemFields> {
       errorText: shown && item.amountMinor == null ? l10n.expenseItemizedAmountInvalid : null,
       onChanged: (v) => widget.controller.setItemAmount(item.id, v),
     );
-    final stepper = LabeledStepper(quantity: item.quantity, name: widget.heading, onStep: (d) => widget.controller.stepItemQuantity(item.id, d));
+    final stepper = LabeledStepper(quantity: item.quantity, name: widget.heading, onStep: _step);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: context.colors.card,
@@ -510,7 +537,7 @@ class _PersonItemFieldsState extends State<_PersonItemFields> {
                   child: IconButton(
                     icon: const Icon(Icons.remove_circle_outline),
                     tooltip: widget.removeTooltip,
-                    onPressed: () => widget.controller.toggleAssigneeForPerson(widget.personId, item.id),
+                    onPressed: () => item.sliced ? _pick(without: widget.personId) : widget.controller.toggleAssigneeForPerson(widget.personId, item.id),
                   ),
                 ),
               ],
@@ -534,6 +561,17 @@ class _PersonItemFieldsState extends State<_PersonItemFields> {
                   stepper,
                 ],
               ),
+            if (item.slices[widget.personId] case final slices?) ...[
+              const SizedBox(height: QesmaSpacing.xs),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.local_pizza_outlined, size: 20),
+                  label: Text('${l10n.expenseItzPickerModeSlices} · ${l10n.expenseItzSlicesCount(slices)}'),
+                  onPressed: _pick,
+                ),
+              ),
+            ],
           ],
         ),
       ),

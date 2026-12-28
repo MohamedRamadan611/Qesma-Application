@@ -131,6 +131,8 @@ Class | Method | HTTP request | Description
 
  - [ActivityItem](doc/ActivityItem.md)
  - [ActivityPage](doc/ActivityPage.md)
+ - [AssigneeSlicesInput](doc/AssigneeSlicesInput.md)
+ - [AssigneeSlicesView](doc/AssigneeSlicesView.md)
  - [AuthResponse](doc/AuthResponse.md)
  - [BalanceView](doc/BalanceView.md)
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)

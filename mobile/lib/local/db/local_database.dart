@@ -60,7 +60,7 @@ class LocalDatabase extends _$LocalDatabase {
   final int Function() _clock;
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -222,6 +222,12 @@ class LocalDatabase extends _$LocalDatabase {
             await m.addColumn(schema.expenseGroups, schema.expenseGroups.remindersMuted);
             await m.addColumn(schema.localMeta, schema.localMeta.remindersEnabled);
             await m.addColumn(schema.localMeta, schema.localMeta.reminderPermissionAsked);
+          },
+          // SA24: an item split by slices, mirroring Java V25 (A212, A217). Two nullable columns with column CHECKs, NULL
+          // on every existing row (= split equally); nothing is rebuilt and balances cannot move.
+          from14To15: (m, schema) async {
+            await m.addColumn(schema.expenseItems, schema.expenseItems.slicesPerUnit);
+            await m.addColumn(schema.expenseItemAssignees, schema.expenseItemAssignees.slices);
           },
         );
 }

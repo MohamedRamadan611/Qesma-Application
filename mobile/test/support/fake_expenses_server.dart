@@ -349,6 +349,8 @@ class FakeExpensesServer extends FakeGroupsServer {
           'unitAmountMinor': calc.items[i]['unitAmountMinor'],
           'amountMinor': calc.items[i]['amountMinor'],
           'assigneeMemberIds': calc.items[i]['assigneeMemberIds'],
+          'slicesPerUnit': ?calc.items[i]['slicesPerUnit'],
+          'assigneeSlices': ?calc.items[i]['assigneeSlices'],
         },
     ];
     json['charges'] = {
@@ -598,9 +600,33 @@ class FakeExpensesServer extends FakeGroupsServer {
         fail('MEMBER_NOT_IN_GROUP');
         return null;
       }
+      // A212, A213: both or neither; the slices name exactly the assignees and add up to size x quantity.
+      final size = item['slicesPerUnit'] as int?;
+      final slices = (item['assigneeSlices'] as List?)?.cast<Map<String, dynamic>>();
+      final weights = {for (final s in slices ?? const <Map<String, dynamic>>[]) s['memberId'] as String: s['slices'] as int};
+      if ((size == null) != (slices == null) ||
+          (size != null &&
+              (size < 2 ||
+                  size > 16 ||
+                  weights.length != slices!.length ||
+                  weights.length != assignees.length ||
+                  !assignees.every(weights.containsKey) ||
+                  weights.values.any((n) => n < 1) ||
+                  weights.values.fold<int>(0, (a, b) => a + b) != size * quantity))) {
+        fail('VALIDATION_ERROR');
+        return null;
+      }
       subtotal += amount;
-      normalized.add({'name': item['name'], 'quantity': quantity, 'unitAmountMinor': legacy ?? unit, 'amountMinor': amount, 'assigneeMemberIds': item['assigneeMemberIds']});
-      _lrm(amount, {for (final id in assignees) id: 1}).forEach((id, v) => itemsByMember[id] = (itemsByMember[id] ?? 0) + v);
+      normalized.add({
+        'name': item['name'],
+        'quantity': quantity,
+        'unitAmountMinor': legacy ?? unit,
+        'amountMinor': amount,
+        'assigneeMemberIds': item['assigneeMemberIds'],
+        'slicesPerUnit': ?size,
+        'assigneeSlices': ?slices,
+      });
+      _lrm(amount, size != null ? weights : {for (final id in assignees) id: 1}).forEach((id, v) => itemsByMember[id] = (itemsByMember[id] ?? 0) + v);
     }
 
     // A171: one bill discount, a percentage or an amount, 0 < discount < subtotal; allocated over the item shares.

@@ -29,7 +29,9 @@ abstract final class BackupValidator {
   /// expense is checked against the V23 rules and recomputed by the engine before anything is written.
   /// 13 (SA21, A202) added the avatar key of the profile and of members: optional on import (absent = no avatar).
   /// 14 (SA23, A205) added expense_groups.reminders_muted (optional on import, 0); the global switch is a device setting.
-  static const int currentSchemaVersion = 14;
+  /// 15 (SA24, Java V25) added the slices of an item (slices_per_unit, assignee slices): optional on import (absent =
+  /// split equally) and checked against the engine's slice rules (STANDALONE_SPEC 23.1).
+  static const int currentSchemaVersion = 15;
 
   static BackupData parse(Uint8List bytes, {int maxBytes = maxBackupBytes}) {
     if (bytes.isEmpty) throw const BackupException(BackupError.unreadable);
@@ -250,10 +252,16 @@ abstract final class BackupValidator {
       // Schema 8 (SA15): a line before it is 1 x its amount.
       quantity: r.optInteger('quantity', min: Item.minQuantity, max: Item.maxQuantity) ?? 1,
       unitAmountMinor: r.optInteger('unit_amount_minor', min: 1, max: Limits.maxAmountMinor) ?? amountMinor,
+      // Schema 15 (SA24): absent = split equally.
+      slicesPerUnit: r.optInteger('slices_per_unit', min: Item.minSlicesPerUnit, max: Item.maxSlicesPerUnit),
     );
   }
 
-  static AssigneeRow _assignee(_Reader r) => AssigneeRow(itemId: r.id('item_id'), memberId: r.id('member_id'));
+  static AssigneeRow _assignee(_Reader r) => AssigneeRow(
+        itemId: r.id('item_id'),
+        memberId: r.id('member_id'),
+        slices: r.optInteger('slices', min: 1, max: Item.maxSlicesPerUnit * Item.maxQuantity),
+      );
 
   static RevisionRow _revision(_Reader r) {
     final snapshot = r.string('snapshot', min: 2, max: 1 << 22);
@@ -409,6 +417,7 @@ abstract final class BackupValidator {
       itemExpense[it.id] = it.expenseId;
     }
     final assigneeKeys = <String>{};
+    final assigneesBy = <String, List<AssigneeRow>>{};
     for (var i = 0; i < data.assignees.length; i++) {
       final a = data.assignees[i];
       final expenseId = itemExpense[a.itemId];
@@ -417,6 +426,24 @@ abstract final class BackupValidator {
         throw BackupException(BackupError.invalid, 'expense_item_assignees[$i]');
       }
       if (!assigneeKeys.add('${a.itemId}/${a.memberId}')) throw BackupException(BackupError.invalid, 'expense_item_assignees[$i]');
+      (assigneesBy[a.itemId] ??= []).add(a);
+    }
+    // Schema 15 (SA24, A217): the slice rules are the engine's. An assignee without a count is left out of the counts, so
+    // the "exactly the assignees" rule refuses it.
+    for (var i = 0; i < data.items.length; i++) {
+      final it = data.items[i];
+      final rows = assigneesBy[it.id] ?? const <AssigneeRow>[];
+      final counts = [
+        for (final a in rows)
+          if (a.slices != null) AssigneeSlices(a.memberId, a.slices!),
+      ];
+      try {
+        Item.unit(it.name, it.quantity, it.unitAmountMinor, [for (final a in rows) a.memberId],
+                slicesPerUnit: it.slicesPerUnit, assigneeSlices: counts.isEmpty ? null : counts)
+            .slicesByMember();
+      } on EngineException {
+        throw BackupException(BackupError.invalid, 'expense_items[$i].slices_per_unit');
+      }
     }
 
     for (var i = 0; i < data.expenses.length; i++) {

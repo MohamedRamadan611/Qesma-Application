@@ -109,3 +109,10 @@ Responses (all new fields nullable):
 - Revisions written before BSA3 read back with the new fields null.
 
 The app compiles against the regenerated client with no UI change: `SplitType` gains `shares` (label only, not offered by the form), and the Edit button of a SHARES expense is disabled until the editor exists (SA19) rather than reopening it as EQUAL. The Dart engine and local backend runners skip V21–V28 (`SA18: SHARES parity`) until SA18 ports them.
+
+## BSA5 (item split by slices) contract changes
+No new operations (STANDALONE_SPEC 23; A212–A217; regenerated with `mobile/tool/generate_api.sh`).
+- `ItemInput`: optional `slicesPerUnit` (2..16) with `assigneeSlices[]` (new `AssigneeSlicesInput {memberId, slices}`, whole slices ≥ 1), both or neither. `assigneeMemberIds` stays required and names the same members. The slices must add up to `slicesPerUnit × quantity` (a legacy `amountMinor` line is quantity 1). Breaking a rule is 422 `VALIDATION_ERROR`.
+- `ItemView`: `slicesPerUnit` and `assigneeSlices[]` (new `AssigneeSlicesView`, in member sort order), both null when the item is split equally and on revisions written before BSA5.
+
+The app compiles against the regenerated client with no UI change. The local backend serves both fields since SA24 (drift schema 15); no screen sends them yet. Until SA25 the bill editor rebuilds its items without slices, so saving an edit of a sliced bill (from the server or a restored backup) turns it into an equal split.
